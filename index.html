@@ -317,6 +317,24 @@ section[id],div[id].page section[id],#contact,#case-studies{scroll-margin-top:84
 .logowall .lw{min-height:84px;padding:10px}
 .es-emblem{width:72px;height:72px}
 .badge-link{color:var(--accent);font-weight:700;white-space:nowrap}
+.atl-block{display:flex;flex-direction:column;gap:14px;margin-top:12px;padding:28px;border-radius:8px;background:var(--bg-soft)}
+.atl-block h3{font-size:1.45rem}
+.atl-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.atl-col{background:var(--surface);border-radius:8px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px;border-top:3px solid #1868DB;min-width:0}
+.atl-col h4{margin:0;font:700 1rem var(--display);color:var(--fg)}
+.atl-col p{color:var(--muted);font-size:.88rem}
+.atl-apps{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.atl-apps span{font:600 .74rem var(--body);background:#E9F2FF;color:#0C4AA6;border-radius:4px;padding:3px 7px}
+.dp-sub{font-size:1.25rem;margin-top:18px}
+.teams{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.tm{background:var(--surface);box-shadow:var(--shadow);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;border-left:3px solid #F0668A;min-width:0}
+.tm b{font:700 .95rem var(--display);color:var(--fg)}
+.tm span{font-size:.85rem;color:var(--muted)}
+.esc{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));counter-reset:e}
+.esc li{counter-increment:e;background:var(--surface);box-shadow:var(--shadow);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;position:relative;min-width:0}
+.esc li::before{content:counter(e);font:700 .72rem var(--body);color:#fff;background:#15202B;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;margin-bottom:4px}
+.esc b{font:700 .9rem var(--display);color:var(--fg)}
+.esc span{font-size:.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -435,34 +453,25 @@ section[id],div[id].page section[id],#contact,#case-studies{scroll-margin-top:84
   <h2 class="pgroup-lg">Business</h2>
   <section class="stack" id="delpulse-detail">
     <div class="dp-lockup" role="img" aria-label="DelPulse"><svg class="plogo-lg" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#15202B"/><path d="M3 18h6l2.5-6 3.5 12 3-17 2.5 11H29" fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="dpw">Del<svg viewBox="0 0 56 32" aria-hidden="true"><path d="M2 18H16L20 8L26 28L31 4L35 18H54" fill="none" stroke="#F0668A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Pulse</span></div>
-    <span class="eyebrow">DelPulse · delpulse.co.uk</span>
-    <h2>DelPulse: from funding decision to live service, in one workspace.</h2>
+    <span class="eyebrow">AtlasPulse · the DelPulse Method on Atlassian</span>
+    <h2>One operating model designed for healthcare, run on Atlassian.</h2>
     <div class="dp-status"><span class="st-live">Method · live in the NHS</span><span class="st-pre">Platform · pre-launch, demo available</span></div>
     <p class="badge"><span aria-hidden="true">✓</span><span>Our NHS work using the DelPulse method is recognised by Atlassian as a verified solution, built specifically to deliver healthcare product change safely and improve operational and financial efficiency. <a class="badge-link" href="https://delpulse.co.uk/atlassian" target="_blank" rel="noopener">See it on Atlassian →</a></span></p>
-    <div class="btns"><a class="btn primary" href="https://demo.delpulse.co.uk" target="_blank" rel="noopener">Try the DelPulse demo</a><a class="btn" href="https://delpulse.co.uk" target="_blank" rel="noopener">See the DelPulse Map</a><a class="btn" href="https://delpulse.co.uk/atlassian" target="_blank" rel="noopener">DelPulse with Atlassian</a><a class="btn" href="#contact">Book a walkthrough</a></div>
-    <p class="lede">DelPulse is Agile Elite's product operating model and the platform that runs it. It gives projects, products and live services each the way of working that suits them, and connects them, so leadership, the PMO, programmes, product teams and service teams all work from the same picture. The DelPulse method is live in the NHS today. The platform that runs it is in pre-launch: you can explore the demo now, and the model can be configured for any complex organisation.</p>
-    <div class="modes">
-      <div><h3>Projects</h3><p>A business case, approval gates, go-live and stabilisation, aligned with PRINCE2. At gate G5 open work, actions and benefits pass to a named product owner and team.</p></div>
-      <div><h3>Products</h3><p>Product teams take demand through one front door, order it by value and safety, and improve continuously in Scrum or Kanban.</p></div>
-      <div><h3>Live services</h3><p>Service teams work from a queue, aligned with ITIL 4, with routes for requests, incidents, emergencies and recurring problems.</p></div>
-    </div>
-    <ul class="rules">
-      <li><strong>Start small, add layers</strong><span>Essential for one to three product teams, then Organisation, Network for several organisations sharing a roadmap, and Portfolio for funding decisions across them.</span></li>
-      <li><strong>Twelve practices as levers</strong><span>Lean, Kanban, Scrum, lean portfolio management, user-centred design, DevSecOps, ITIL 4, safety and compliance, OKRs, cost of delay and benefits realisation, with SAFe used only for coordination at network scale.</span></li>
-      <li><strong>Governance built in</strong><span>27 roles, gates the platform checks, records with approval and a four-eyes rule, run-in-the-platform events, and an audit trail that cannot be edited.</span></li>
-      <li><strong>Its own work tracker</strong><span>Capabilities, epics, features and stories with boards, sprints and a value index, or an Atlassian backbone where Jira and Confluence already run delivery.</span></li>
-    </ul>
-    <div class="grid">
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 36V12"/><path d="M15 13h17l-4 6 4 6H15"/></g></svg><h3>Leading the organisation</h3><p>Leaders see the whole portfolio and where delivery stands, without chasing status reports.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="10" height="10" rx="2"/><rect x="26" y="12" width="10" height="10" rx="2"/><rect x="12" y="26" width="10" height="10" rx="2"/><rect x="26" y="26" width="10" height="10" rx="2"/></g></svg><h3>Portfolio and PMO</h3><p>Prioritise, govern and track the full portfolio of change in one place.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15h14M19 24h17M14 33h13"/></g></svg><h3>Programmes and projects</h3><p>Plan and run programmes and the projects inside them, with dependencies visible.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13h24l-9 11v9l-6 3V24z"/></g></svg><h3>Products, demand to value</h3><p>Follow each product from incoming demand through delivery to the value it returns.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="4"/><circle cx="31" cy="18" r="4"/><path d="M11 34c0-5 3-8 7-8s7 3 7 8M24 34c0-5 3-8 7-8s7 3 7 8"/></g></svg><h3>Delivery teams</h3><p>Day-to-day work for the teams doing the delivery, tied to the plans above them.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25h7l3-7 5 14 4-10 2 3h7"/></g></svg><h3>Keeping services running</h3><p>Service operations sit alongside change, so live services and new work are managed together.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="24" r="8"/><circle cx="29" cy="24" r="8"/></g></svg><h3>Working across organisations</h3><p>Partners and suppliers can work in the same delivery picture.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 27l6-6"/><path d="M19 23l-3 3a5 5 0 0 0 7 7l3-3"/><path d="M29 25l3-3a5 5 0 0 0-7-7l-3 3"/></g></svg><h3>Set up and connected</h3><p>Configure DelPulse to your way of working and connect it to the tools you already use.</p></div>
-      <div class="card prod"><svg class="plogo ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#15202B"/><g fill="none" stroke="#F0668A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12l12 6-12 6-12-6z"/><path d="M12 24l12 6 12-6"/><path d="M12 30l12 6 12-6"/></g></svg><h3>From Essential to everything</h3><p>Start with the Essential edition and grow into the full platform as you need it.</p></div>
-    </div>
+    <p class="lede">The DelPulse Method joins projects, products, teams and the live service into one operating model. AtlasPulse shows how every role, event, artifact and board runs on Atlassian's collections. Projects and products both run in Jira, so the handover happens inside one tool. The roles and events are recommended: the model is adapted to fit your organisation's structure.</p>
+    <div class="btns"><a class="btn primary" href="https://delpulse.co.uk/atlassian" target="_blank" rel="noopener">Explore the AtlasPulse map</a><a class="btn" href="https://demo.delpulse.co.uk" target="_blank" rel="noopener">Try the DelPulse demo</a><a class="btn" href="#contact">Book a walkthrough</a></div>
+
+    <h3 class="dp-sub">Every Atlassian collection, from strategy to service</h3>
+    <div class="atl-grid"><div class="atl-col"><h4>Strategy</h4><p>Where investment goes and why: goals, portfolio roll-up, epic funding and benefits.</p><div class="atl-apps"><span>Focus</span><span>Talent</span><span>Align</span></div></div><div class="atl-col"><h4>Product</h4><p>One front door: every request scored with the DelPulse Value Index and risk score, then shaped into the roadmap.</p><div class="atl-apps"><span>Jira Product Discovery</span><span>Feedback</span></div></div><div class="atl-col"><h4>Teamwork</h4><p>Projects on stage-and-gate workflows, product Kanban, team boards and Pulses, with business cases and handover packs kept from project into product.</p><div class="atl-apps"><span>Jira</span><span>Confluence</span><span>Loom</span></div></div><div class="atl-col"><h4>Software</h4><p>Code, pipelines and engineering health where the organisation builds its own software.</p><div class="atl-apps"><span>Bitbucket</span><span>Pipelines</span><span>DX</span><span>Rovo Dev</span></div></div><div class="atl-col"><h4>Service</h4><p>The live service: requests, incidents, problems, changes, the CAB, SLAs and an estate map showing the impact of every change.</p><div class="atl-apps"><span>Jira Service Management</span><span>Assets</span><span>Customer Service Management</span></div></div><div class="atl-col"><h4>Rovo agents</h4><p>Five method agents, one job each: Intake Triage, Gate Readiness, Delivery Risk, Board Pack and Handover Pack. They propose; people decide.</p><div class="atl-apps"><span>Rovo</span><span>Rovo agents</span></div></div><div class="atl-col"><h4>Platform</h4><p>One graph of the work, measures read straight from it, security and add-ons.</p><div class="atl-apps"><span>Teamwork Graph</span><span>Forge</span><span>Atlassian Analytics</span><span>Atlassian Guard</span><span>Marketplace</span></div></div></div>
+
+    <h3 class="dp-sub">Teams that work alongside every product</h3>
+    <p class="muted-note" style="font-size:.95rem">Each has its own front door, the same risk scoring, and a say in every feasibility review with its lead times and costs.</p>
+    <div class="teams"><div class="tm"><b>Commercial</b><span>Contracts register; renewals become planned work</span></div><div class="tm"><b>Business intelligence</b><span>Reports and dashboards; benefits measured by a named report</span></div><div class="tm"><b>Data science</b><span>Models go live only after data protection, bias and four-eyes checks</span></div><div class="tm"><b>Cyber security</b><span>Security review at feasibility and before the change board</span></div><div class="tm"><b>Information governance</b><span>Data protection screening and sign-off</span></div><div class="tm"><b>Platform and infrastructure</b><span>Own front door; keeps the estate map current</span></div><div class="tm"><b>Service teams</b><span>Service desk, support and operations: tickets, not Pulses</span></div><div class="tm"><b>Suppliers</b><span>Their changes on the Supplier board, never in Pulses</span></div></div>
+
+    <h3 class="dp-sub">Risk at every level, and one escalation path</h3>
+    <p class="muted-note" style="font-size:.95rem">Every layer has its own risk board beside its main board. Risks move one level at a time: the owner above accepts it or sends it back. Clinical safety above 20 goes to the Clinical Safety Officer the same day.</p>
+    <ol class="esc"><li><b>Team</b><span>Pulse Planning</span></li><li><b>Product</b><span>Product Planning</span></li><li><b>Project or programme</b><span>Project Board</span></li><li><b>Portfolio</b><span>Portfolio Review</span></li><li><b>Leadership</b><span>Corporate risk board</span></li><li><b>Network</b><span>Network configuration</span></li><li><b>Portfolio of Networks</b><span>Optional</span></li></ol>
+
+    <p class="muted-note">Atlassian, Jira, Confluence, Rovo and the other product names are trademarks of Atlassian. DelPulse draws on SAFe, PRINCE2 and ITIL as levers and is not affiliated with their owners.</p>
   </section>
 
   <section class="stack rx-sec" id="rubix-detail">
