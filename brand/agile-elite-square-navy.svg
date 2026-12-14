@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="0" fill="#172B4D"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="64">
+    <path d="M352 400 L512 240 L672 400" stroke="#579DFF"/>
+    <path d="M352 560 L512 400 L672 560" stroke="#2D5BA8"/>
+  </g>
+  <text x="512" y="800" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="132" letter-spacing="-3"><tspan fill="#579DFF">Agile</tspan><tspan fill="#FFFFFF"> Elite</tspan></text>
+</svg>
