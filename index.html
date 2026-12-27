@@ -388,6 +388,16 @@ nav{align-items:center}
 .ho-carry li::before{content:"✓ "}
 @media (max-width:700px){.ho-row{grid-template-columns:1fr}.ho-arrow span::after{content:"↓"}}
 div.page{scroll-margin-top:120px}
+.rx-app{display:flex;flex-direction:column}
+.rx-app[hidden]{display:none}
+.rx-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:10px;font-size:.92rem}
+.rx-bar a{color:var(--fg);font-weight:600;text-decoration:none}
+.rx-bar a:hover{text-decoration:underline}
+.rx-bar-title{opacity:.75}
+.rx-bar-links{display:flex;gap:16px;align-items:center}
+.rx-bar-cta{background:var(--accent);color:var(--accent-ink)!important;padding:6px 12px;border-radius:6px}
+.rx-frame{display:block;width:100%;border:0;border-top:1px solid var(--line);height:calc(100dvh - var(--rx-top,130px));min-height:480px;background:var(--bg)}
+@media (max-width:560px){.rx-bar-title{display:none}.rx-bar{flex-wrap:nowrap;font-size:.84rem;gap:8px}.rx-bar-links{gap:10px}.rx-bar-links a:not(.rx-bar-cta){white-space:nowrap}.rx-bar-cta{padding:5px 9px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -564,7 +574,7 @@ div.page{scroll-margin-top:120px}
       <li><strong>Built on published research</strong><span>Forecasts trace back to public research on the work each role does and on how AI is really used.</span></li>
       <li><strong>Safe by design</strong><span>Teams, not individuals. No performance data. Every suggestion comes with its reasons, and your leaders decide.</span></li>
     </ul>
-    <div class="btns"><a class="btn primary" href="#contact">Register for early access</a></div>
+    <div class="btns"><a class="btn primary" href="#rubix-assessment">Get your free assessment</a><a class="btn" href="#rubix-platform">Explore the platform</a></div>
     <p class="muted-note">Rubik's Cube is a trademark of its owner; Rubi X is not affiliated with or endorsed by it.</p>
   </section>
 
@@ -888,21 +898,52 @@ div.page{scroll-margin-top:120px}
 </div>
 </main>
 
+<!-- RUBI X: free assessment and platform, full width, loaded only when opened -->
+<div class="page rx-app" id="rubix-assessment" hidden>
+  <div class="rx-bar wrap"><a href="#rubix-detail">&larr; Back to Rubi X</a><span class="rx-bar-title">Rubi X free assessment</span><span class="rx-bar-links"><a href="#rubix-platform">Explore the platform</a><a class="rx-bar-cta" href="#contact">Talk to us</a></span></div>
+  <iframe class="rx-frame" title="Rubi X free assessment" data-src="rubix/assessment.html"></iframe>
+</div>
+<div class="page rx-app" id="rubix-platform" hidden>
+  <div class="rx-bar wrap"><a href="#rubix-detail">&larr; Back to Rubi X</a><span class="rx-bar-title">Rubi X platform (sample data)</span><span class="rx-bar-links"><a href="#rubix-assessment">Free assessment</a><a class="rx-bar-cta" href="#contact">Talk to us</a></span></div>
+  <iframe class="rx-frame" title="Rubi X platform" data-src="rubix/platform.html"></iframe>
+</div>
+
 <footer><div class="wrap">
   <span>Agile Elite Ltd · Registered in England and Wales · Company No. 13849789 · VAT registered</span>
   <span><a href="https://www.linkedin.com/in/gerrie-sutherland" target="_blank" rel="noopener" class="foot-link">LinkedIn</a> · © 2026 Agile Elite Ltd</span>
 </div></footer>
 
 <script>
-const pages=["home","products","work-with-us"];
+const pages=["home","products","work-with-us","rubix-assessment","rubix-platform"];
 const anchors={"rubix-detail":"products","contact":"work-with-us","case-studies":"work-with-us","delpulse-detail":"products","fitb-detail":"products","undeniably-detail":"products"};
 function show(){
-  const h=location.hash.slice(1);
+  const full=location.hash.slice(1),h=full.split("/")[0],sub=full.slice(h.length+1);
   const id=pages.includes(h)?h:(anchors[h]||"home");
   pages.forEach(p=>document.getElementById(p).hidden=p!==id);
+  const app=id.startsWith("rubix-");
+  document.querySelector("main").hidden=app;
+  if(app) rxOpen(id,sub);
   document.querySelectorAll("nav a").forEach(a=>a.dataset.page===id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   requestAnimationFrame(()=>{ if(anchors[h]) document.getElementById(h).scrollIntoView(); else window.scrollTo(0,0); });
 }
+/* Rubi X: the assessment and platform run in same-origin frames and talk to this page through rubix/js/bridge.js */
+const rxDest={home:"#rubix-detail",pricing:"#rubix-detail",call:"#contact",proposal:"#contact",assessment:"#rubix-assessment",platform:"#rubix-platform",aispend:"#rubix-platform/aispend"};
+function rxFit(){const bar=document.querySelector(".rx-app:not([hidden]) .rx-bar");const t=document.querySelector("header").offsetHeight+(bar?bar.offsetHeight:0);document.documentElement.style.setProperty("--rx-top",(t+2)+"px");}
+function rxOpen(id,sub){
+  const f=document.querySelector("#"+id+" .rx-frame"),ok=sub&&/^[\w-]{1,60}$/.test(sub);
+  if(!f.getAttribute("src")) f.src=f.dataset.src+(ok?"#"+sub:"");
+  else if(ok){try{ if(f.contentWindow.location.hash.slice(1)!==sub) f.contentWindow.location.hash=sub; }catch(e){}}
+  requestAnimationFrame(rxFit);
+}
+addEventListener("resize",()=>{ if(document.querySelector(".rx-app:not([hidden])")) rxFit(); });
+addEventListener("message",e=>{
+  const f=[...document.querySelectorAll(".rx-frame")].find(x=>x.contentWindow===e.source);
+  if(!f||e.origin!==location.origin||!e.data||typeof e.data.type!=="string") return;
+  const name=f.closest(".rx-app").id;
+  if(e.data.type==="rubix:ready") f.contentWindow.postMessage({type:"rubix:init",shareBase:location.origin+"/#"+name},location.origin);
+  else if(e.data.type==="rubix:nav"&&Object.prototype.hasOwnProperty.call(rxDest,e.data.dest)) location.hash=rxDest[e.data.dest];
+  else if(e.data.type==="rubix:route"&&location.hash.slice(1).split("/")[0]===name){const p=String(e.data.path||"");if(/^[\w-]{0,60}$/.test(p)) history.replaceState(null,"","#"+name+(p?"/"+p:""));}
+});
 addEventListener("hashchange",show);show();
 document.getElementById("copy").addEventListener("click",()=>{
   const t=document.getElementById("email").textContent,out=document.getElementById("copied");

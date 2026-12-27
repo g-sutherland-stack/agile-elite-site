@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="The Rubi X platform demonstration: workforce forecasting, organisational redesign and scenario modelling on sample data.">
+<title>Rubi X Platform</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app shell — fixed left rail of views, working canvas on the right; rail becomes a scrolling tab strip on phones. */
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-2:#EBEFF3; --ink:#152031; --muted:#5A6577; --line:#D8DEE6;
+  --accent:#0A6A5B; --accent-ink:#FFFFFF; --accent-soft:#DCF0EB;
+  --ai:#8E4C05; --ai-soft:#FBEEDB;
+  --good:#167A3C; --good-soft:#DFF3E6; --warn:#8E4C05; --warn-soft:#FBEEDB; --bad:#B42318; --bad-soft:#FBE3E0;
+  --shadow:0 1px 2px rgba(21,32,49,.06),0 4px 14px rgba(21,32,49,.06);
+  --f-display:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E131A; --surface:#151C26; --surface-2:#1C2531; --ink:#E5EAF1; --muted:#98A3B4; --line:#2A3441;
+  --accent:#34B89F; --accent-ink:#042019; --accent-soft:#12352F; --ai:#F0A452; --ai-soft:#3A2A15;
+  --good:#53D68A; --good-soft:#123222; --warn:#F0A452; --warn-soft:#3A2A15; --bad:#F7867B; --bad-soft:#3E1A17;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#151C26; --surface-2:#1C2531; --ink:#E5EAF1; --muted:#98A3B4; --line:#2A3441;
+  --accent:#34B89F; --accent-ink:#042019; --accent-soft:#12352F; --ai:#F0A452; --ai-soft:#3A2A15;
+  --good:#53D68A; --good-soft:#123222; --warn:#F0A452; --warn-soft:#3A2A15; --bad:#F7867B; --bad-soft:#3E1A17;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);margin:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.6rem;font-weight:800} h2{font-size:1.15rem;font-weight:700} h3{font-size:.98rem;font-weight:700}
+p{margin:0} .muted{color:var(--muted)} .num,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font:800 15px var(--f-display)}
+.brand b{font:800 1.05rem var(--f-display)}
+.co{font-size:.78rem;color:var(--muted);padding:0 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 10px 4px}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--surface-2)}
+.nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .count{font:500 .72rem var(--f-mono);color:var(--muted)}
+.viewas{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 0;display:flex;flex-direction:column;gap:6px}
+.viewas label{font-size:.72rem;color:var(--muted)}
+main{min-width:0;padding-block:24px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.head p{max-width:66ch;margin-top:4px}
+.sample-tag{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:2px 10px}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;background-image:radial-gradient(circle at 100% 0, var(--ai-soft), transparent 45%)}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ai);font-weight:600}
+.display{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.12;max-width:24ch;font-weight:800}
+.hero p{max-width:68ch;font-size:1rem}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.hero-stats>div{display:flex;flex-direction:column;gap:2px;border-top:2px solid var(--ai);padding-top:10px}
+.hero-stats .l{font-size:.76rem;color:var(--muted)}
+.hero-stats b{font:700 1.35rem var(--f-display)}
+@media (max-width:760px){.hero-stats{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card.pad0{padding:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .v{font:600 1.5rem var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .l{font-size:.78rem;color:var(--muted)}
+.kpi .d{font-size:.78rem}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ai{background:var(--ai-soft);border-color:transparent;color:var(--ai)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=number],input[type=search],input[type=month],input[type=date],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%}
+textarea{width:100%;resize:vertical}
+input[type=range]{accent-color:var(--accent);width:100%}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.78rem;color:var(--muted);font-weight:500}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.r,th.r{text-align:right} td.num{white-space:nowrap}
+tbody tr:hover{background:var(--surface-2)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.neutral{background:var(--surface-2);color:var(--muted)} .pill.ai{background:var(--ai-soft);color:var(--ai)} .pill.acc{background:var(--accent-soft);color:var(--accent)}
+.avatar{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font:700 .72rem var(--f-display);background:var(--surface-2);color:var(--ink);flex:none}
+.person{display:flex;align-items:center;gap:9px;min-width:0}
+.person .t{display:flex;flex-direction:column;min-width:0}
+.person .t b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person .t span{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar{height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:2px 0}.sbar i{display:block;height:100%;border-radius:99px}.sbar i.c{background:var(--muted)}.sbar i.v{background:var(--accent)}.kc,.kv{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;background:var(--muted)}.kv{background:var(--accent)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar.ai>i{background:var(--ai)}
+.list{display:flex;flex-direction:column}
+.list>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.note{font-size:.8rem;color:var(--muted)}
+.callout{border-radius:10px;padding:10px 12px;background:var(--surface-2);font-size:.86rem}
+.callout.warn{background:var(--warn-soft);color:var(--ink)} .callout.bad{background:var(--bad-soft)} .callout.ai{background:var(--ai-soft)}
+.hidden-val{color:var(--muted);font-style:italic;font-family:var(--f-body)}
+/* org chart */
+.chart-wrap{overflow:auto;padding:8px 0 16px}
+.tree,.tree ul{display:flex;justify-content:center;padding:0;margin:0;list-style:none;position:relative}
+.chart-wrap>.tree{width:max-content;min-width:100%}
+.tree ul{padding-top:18px}
+.tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:18px 6px 0}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:18px;border-top:1.5px solid var(--line)}
+.tree li::after{right:auto;left:50%;border-left:1.5px solid var(--line)}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0 none}
+.tree li:last-child::before{border-right:1.5px solid var(--line);border-radius:0 6px 0 0}
+.tree li:first-child::after{border-radius:6px 0 0 0}
+.tree ul ul::before,.tree>li>ul::before{content:"";position:absolute;top:0;left:50%;height:18px;border-left:1.5px solid var(--line)}
+.tree ul.stack{flex-direction:column;align-items:center;gap:8px;padding-top:18px}
+.tree ul.stack>li{padding:0}
+.tree ul.stack>li::after{display:none}
+.tree ul.stack>li::before{display:block;border:0;border-left:1.5px solid var(--line);border-radius:0;left:50%;right:auto;width:0;height:8px;top:-8px}
+.tree ul.stack>li:first-child::before{display:none}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:168px;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.node:hover{border-color:var(--accent)}
+.node .nm{font-weight:600;font-size:.84rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .tt{font-size:.74rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .meta{display:flex;justify-content:space-between;gap:6px;margin-top:5px;font-size:.72rem}
+.node.risk{border-color:var(--bad)}
+.node.sel{outline:2px solid var(--accent)}
+.dept-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,15,22,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);z-index:41;overflow:auto;padding:20px max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 20px;padding-top:calc(20px + env(safe-area-inset-top, 0px));display:flex;flex-direction:column;gap:14px;box-shadow:-10px 0 30px rgba(0,0,0,.18)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;z-index:60;font-weight:500;max-width:calc(100% - 32px)}
+/* compare */
+.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.cmp .card{display:flex;flex-direction:column;gap:8px}
+.cmp dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:.85rem}
+.cmp dt{color:var(--muted)} .cmp dd{margin:0;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.change{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow:auto;padding:4px}
+.msg{max-width:80ch;padding:10px 12px;border-radius:11px;white-space:pre-wrap;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--accent-soft)}
+.msg.a{align-self:flex-start;background:var(--surface-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 11px;font-size:.82rem;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.hm{display:grid;gap:3px}
+.hm div{height:22px;border-radius:4px;display:grid;place-items:center;font:500 .7rem var(--f-mono)}
+.check{display:flex;gap:9px;align-items:flex-start;padding:6px 0}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.svgchart text{fill:var(--muted);font:11px var(--f-body)}
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;z-index:20;flex-direction:row;align-items:center;padding:8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;gap:10px}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--surface)}
+  .brand b,.co,.nav-label,.nav .count{display:none}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap;padding:6px 10px}
+  .viewas{margin:0;border:0;padding:0;flex-direction:row;align-items:center}
+  .viewas label{display:none}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .kpis.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="rail" aria-label="Sections">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" width="30" height="30"><rect width="64" height="64" rx="15" fill="#152031"/><rect x="11.00" y="11.00" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="26.20" y="11.00" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="42.80" y="9.60" width="11.60" height="11.60" rx="2.8" fill="#F4B465" transform="rotate(18 48.60 15.40)"/><rect x="11.00" y="26.20" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="26.20" y="26.20" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="41.40" y="26.20" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="11.00" y="41.40" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="26.20" y="41.40" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/><rect x="41.40" y="41.40" width="11.60" height="11.60" rx="2.8" fill="#FFFFFF"/></svg><b>Rubi <span style="color:var(--ai)">X</span></b></div>
+    <div class="co">Harbourline Labs · sample company</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="viewas">
+      <label for="viewAs">View as</label>
+      <select id="viewAs" aria-label="View as"></select>
+    </div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+<div id="layer"></div>
+
+<script src="js/config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/bridge.js"></script>
+<script src="data/platform-occupations.js"></script>
+<script>
+"use strict";
+/* ---------- utilities ---------- */
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const TODAY = new Date("2026-11-25T12:00:00");
+const fmt0 = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+const money = n => (n<0?"−$":"$") + fmt0.format(Math.abs(Math.round(n)));
+const kmoney = n => { const a=Math.abs(n), s=n<0?"−$":"$"; return a>=1e6? s+(a/1e6).toFixed(2)+"M" : a>=1e4? s+(a/1e3).toFixed(0)+"k" : s+fmt0.format(Math.round(a)); };
+const signed = n => (n>0?"+":"") + kmoney(n).replace("−","−");
+const pct = n => Math.round(n*100) + "%";
+const uid = p => p + Math.random().toString(36).slice(2,8);
+const initials = n => n.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const yearsSince = d => Math.max(0,(TODAY - new Date(d+"-01T00:00:00"))/(365.25*864e5));
+const tenureLabel = d => { const y=yearsSince(d); return y<1? Math.max(1,Math.round(y*12))+" mo" : y.toFixed(1)+" yrs"; };
+let toastT; function toast(m){ clearTimeout(toastT); let t=$(".toast"); if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.append(t);} t.textContent=m; toastT=setTimeout(()=>t.remove(),2600); }
+
+/* ---------- reference data ---------- */
+const DEPTS = {
+  "Leadership":"#6B7A90","Engineering":"#2F6FDB","Product & Design":"#8B5CF6","Sales":"#0D9488","Marketing":"#D9467A","Operations":"#C27C0E","People":"#4D9A2A"
+};
+// Illustrative employment rules. Simplified general rules for estimates only.
+const COUNTRIES = {
+  US:{name:"United States", onCost:.10, leave:20, noticeW:()=>2, noticeNote:"At-will employment; 2 weeks' pay in lieu is common practice.",
+      sev:(p,y,w)=>({amt:w*Math.max(2,Math.floor(y)), note:"No statutory severance. Assumes a company policy of 1 week per year (minimum 2)."}),
+      collective:{n:50, label:"WARN Act: 60 days' notice for 50+ layoffs at a site with 100+ staff"}},
+  UK:{name:"United Kingdom", onCost:.16, leave:28, noticeW:y=>Math.max(1,Math.min(12,Math.floor(y))), noticeNote:"Statutory minimum: 1 week per full year of service, up to 12 weeks.",
+      sev:(p,y,w)=>({amt: y>=2? Math.min(w,900)*Math.min(20,Math.floor(y)) : 0, note:"Statutory redundancy needs 2+ years' service: about 1 week's pay (capped) per year, up to 20 years."}),
+      collective:{n:20, label:"Collective consultation for 20+ redundancies within 90 days at one site"}},
+  DE:{name:"Germany", onCost:.21, leave:28, noticeW:y=> y<2?4 : y<5?4.3 : y<8?8.7 : y<10?13 : 17.4, noticeNote:"Statutory notice rises with tenure, from 4 weeks to 7 months.",
+      sev:(p,y,w)=>({amt:p.salary*0.5*Math.max(1,Math.round(y)), note:"Customary negotiated settlement of about half a month's pay per year of service."}),
+      collective:{n:5, label:"Works council must be heard before any dismissal; mass-dismissal notice from 5+ in small sites"}},
+  BR:{name:"Brazil", onCost:.36, leave:30, noticeW:y=>(30+3*Math.min(20,Math.floor(y)))/7, noticeNote:"30 days plus 3 days per full year, up to 90 days.",
+      sev:(p,y,w)=>({amt:0.4*0.08*p.salary*Math.round(y*12) + p.salary*(TODAY.getMonth()+1)/12, note:"40% FGTS penalty on deposits, plus proportional 13th salary. Accrued vacation +⅓ not included."}),
+      collective:{n:10, label:"Mass dismissals need prior union negotiation (STF ruling)"}},
+  RS:{name:"Serbia", onCost:.17, leave:20, noticeW:()=>2.2, noticeNote:"8 to 30 days depending on contract and reason; 15 days assumed.",
+      sev:(p,y,w)=>({amt:p.salary/3*Math.max(1,Math.floor(y)), note:"Redundancy pay of at least ⅓ of monthly pay per year of service."}),
+      collective:{n:10, label:"Redundancy programme required for 10+ exits within 30 days"}},
+  MX:{name:"Mexico", onCost:.30, leave:12, noticeW:()=>0, noticeNote:"No notice period; severance applies to unjustified dismissal.",
+      sev:(p,y,w)=>{const d=p.salary/30; return {amt:p.salary*3 + d*20*Math.max(1,Math.floor(y)) + d*12*Math.max(1,Math.floor(y)), note:"3 months' pay + 20 days per year + 12-day seniority premium per year."};},
+      collective:{n:Infinity, label:"Collective terminations need labour authority approval"}},
+  CZ:{name:"Czechia", onCost:.338, leave:20, noticeW:()=>8.7, noticeNote:"2 months' notice.",
+      sev:(p,y,w)=>({amt:p.salary*(y<1?1:y<2?2:3), note:"Redundancy pay of 1, 2 or 3 months' pay by tenure."}),
+      collective:{n:10, label:"Collective redundancy rules for 10+ exits within 30 days at 20–100 staff"}}
+};
+// Task profiles: [task, hours a week, share AI can do today, task type]. Task type sets how fast AI capability grows.
+const FAMILIES = {
+  leader:[["Stakeholder & board meetings",12,.1,"human"],["Planning & reporting",8,.5,"text"],["1:1s & coaching",8,.05,"human"],["Hiring decisions",5,.25,"judgment"],["Email & admin",7,.6,"text"]],
+  engineer:[["Writing & reviewing code",18,.45,"code"],["Debugging & on-call",8,.3,"code"],["Docs & tests",6,.6,"text"],["Planning meetings",6,.1,"human"],["Architecture",2,.2,"judgment"]],
+  qa:[["Writing automated tests",14,.6,"code"],["Manual & exploratory testing",12,.45,"code"],["Bug reports",6,.55,"text"],["Meetings",8,.1,"human"]],
+  product:[["Specs & docs",10,.55,"text"],["Customer interviews",8,.2,"human"],["Meetings",10,.1,"human"],["Analytics",6,.5,"judgment"],["Prioritisation",6,.2,"judgment"]],
+  design:[["UI design",16,.3,"judgment"],["Prototyping",8,.4,"code"],["Research",6,.3,"human"],["Meetings",6,.1,"human"],["Handoff & docs",4,.5,"text"]],
+  sales:[["Calls & demos",14,.1,"human"],["Prospect research",8,.7,"text"],["Outreach writing",8,.65,"text"],["Proposals",5,.5,"text"],["CRM updates",5,.8,"text"]],
+  marketing:[["Content drafting",12,.65,"text"],["Campaign operations",8,.5,"text"],["Design assets",8,.4,"judgment"],["Analytics & reports",6,.6,"text"],["Meetings",6,.1,"human"]],
+  finance:[["Bookkeeping & reconciliation",10,.7,"text"],["Reporting",8,.6,"text"],["Vendor & admin",8,.5,"text"],["Analysis",8,.35,"judgment"],["Meetings",6,.1,"human"]],
+  support:[["Answering tickets",20,.6,"text"],["Triage & routing",6,.75,"text"],["Escalations",6,.2,"human"],["Help-centre articles",4,.65,"text"],["Meetings",4,.1,"human"]],
+  people:[["Employee relations",10,.05,"human"],["Recruiting admin",8,.6,"text"],["Employee questions",8,.55,"text"],["Programmes",8,.3,"judgment"],["Policy & compliance",6,.3,"judgment"]]
+};
+// How far AI capability is expected to close the gap to each task type's ceiling, today / 12 months / 36 months.
+const KIND = {text:{c:.9,r:[0,.5,.85],label:"Writing, research & admin"},code:{c:.85,r:[0,.4,.75],label:"Code & structured work"},judgment:{c:.6,r:[0,.3,.6],label:"Judgment & analysis"},human:{c:.3,r:[0,.2,.45],label:"Relationships & live conversation"}};
+const HZ = {now:{i:0,label:"Today"},y1:{i:1,label:"12 months"},y3:{i:2,label:"36 months"}};
+const PACE = {slower:{mid:60,ceil:"slow",label:"Conservative"},expected:{mid:36,ceil:"beta",label:"Expected"},faster:{mid:18,ceil:"gamma",label:"Accelerated"}};
+/* Realisation: the share of potential time savings that can realistically be redirected to other work.
+   A Rubi X planning assumption (not a research finding); adjustable in the forecast controls. */
+const REALISE_OPTIONS=[.25,.5,.75], REALISE_DEFAULT=.5;
+const HZM = {now:0,y1:12,y3:36};
+const diffusion = (hz,pace) => { const P=PACE[pace], F=t=>1/(1+Math.exp(-(t-P.mid)/12)); return (F(HZM[hz])-F(0))/(1-F(0)); };
+const DEFAULT_ADOPT = {"Leadership":.9,"Engineering":1.2,"Product & Design":1.1,"Sales":1,"Marketing":1.1,"Operations":.9,"People":.9}; // relative to a typical company
+const STRAT = {
+  conservative:{label:"Augment",redesign:.33,consolidate:false,atRisk:false,desc:"Give every affected role AI tools and new responsibilities. Team shapes stay as they are."},
+  balanced:{label:"Redesign & redeploy",redesign:.24,consolidate:true,atRisk:false,desc:"Redesign the most affected roles, combine work that now needs fewer people, and move those people into growth roles. No role is cut."},
+  transformative:{label:"Restructure",redesign:.2,consolidate:true,atRisk:true,desc:"Rebuild teams around AI. Where work shrinks and no growth role fits, the role is flagged for a people decision with its exit cost and legal steps."}
+};
+const FAMLABEL = {sales:"sales",support:"support",finance:"finance",marketing:"marketing",qa:"QA",engineer:"engineering",people:"people-team",product:"product",design:"design",leader:"leadership"};
+const newTitleFor = p => p.family==="sales"&&/success/i.test(p.title)? "Customer Success Manager, AI-assisted" : p.family==="sales"&&/development/i.test(p.title)? "Pipeline Development Rep, AI-assisted" : NEWTITLE[p.family];
+const NEWTITLE = {sales:"Account Executive, AI-assisted pipeline",support:"AI Support Supervisor",finance:"Finance Automation Analyst",marketing:"Content & AI Operations Lead",qa:"AI Quality & Evaluation Engineer",engineer:"Engineer, AI-assisted delivery",people:"People Operations Partner, AI service desk",product:"Product Manager, AI features",design:"Product Designer, AI workflows",leader:null};
+const GROWTH = {
+  sales:{title:"Customer Success Manager",dept:"Sales",mgr:"p5",why:"Selling time AI could save can move to retention and expansion revenue."},
+  marketing:{title:"Lifecycle Marketing Manager",dept:"Marketing",mgr:"p6",why:"Content production shrinks; retention and lifecycle need an owner."},
+  support:{title:"Customer Onboarding Specialist",dept:"Sales",mgr:"p5",why:"Routine tickets move to AI; customers still need a person to get set up."},
+  finance:{title:"Revenue Operations Analyst",dept:"Operations",mgr:"p2",why:"Bookkeeping automates; pricing and pipeline analysis needs a finance mind."},
+  qa:{title:"AI Evaluation Engineer",dept:"Engineering",mgr:"p7",why:"Someone has to test what the AI tools and agents produce."},
+  engineer:{title:"Automation Engineer",dept:"Engineering",mgr:"p3",why:"Builds and maintains the AI workflows the rest of the company now depends on."},
+  people:{title:"Reskilling & Learning Partner",dept:"People",mgr:"p4",why:"Every redesigned role needs a training plan."},
+  design:{title:"AI Experience Designer",dept:"Product & Design",mgr:"p14",why:"AI features need designing as much as screens do."},
+  product:{title:"AI Product Manager",dept:"Product & Design",mgr:"p3",why:"Owns where AI goes into the product."}
+};
+/* ---------- Published research data (built from O*NET 31.0, Eloundou et al. 2023, Anthropic Economic Index, Microsoft Working with AI) ---------- */
+const SOC_BY_ID = {p1:"11-1011.00",p2:"11-1021.00",p3:"11-3021.00",p4:"11-3121.00",p5:"11-2022.00",p6:"11-2021.00",p7:"11-3021.00",p8:"15-1252.00",p9:"15-1252.00",p10:"15-1254.00",p11:"15-1243.00",p12:"15-1253.00",p13:"15-1244.00",p14:"15-1299.09",p15:"15-1255.00",p16:"41-3091.00",p17:"41-3091.00",p18:"41-3091.00",p19:"41-3091.00",p20:"27-3043.00",p21:"13-1161.01",p22:"27-1024.00",p23:"11-3031.00",p24:"15-2031.00",p25:"43-4051.00",p26:"13-1071.00",p27:"13-1071.00"};
+const TITLE_RULES = [
+  [/chief exec|\bceo\b|founder/i,"11-1011.00"],[/\bcoo\b|chief operating|general manager|head of operations|operations director/i,"11-1021.00"],
+  [/\bcto\b|chief tech|engineering manager|head of engineering|it manager|vp engineering/i,"11-3021.00"],[/\bcfo\b|finance (manager|director|lead)|controller|head of finance/i,"11-3031.00"],
+  [/head of people|hr (manager|director)|chief people|people director/i,"11-3121.00"],[/learning|training (manager|lead)/i,"11-3131.00"],[/head of sales|sales (manager|director)|vp sales/i,"11-2022.00"],
+  [/head of marketing|marketing (manager|director)|cmo\b/i,"11-2021.00"],[/recruit|talent|people partner|hr (partner|specialist|generalist)|people ops/i,"13-1071.00"],
+  [/project manager|programme manager|program manager|delivery manager|scrum/i,"13-1082.00"],[/product manager|product owner/i,"15-1299.09"],[/consultant|business analyst|strategy/i,"13-1111.00"],
+  [/seo|sem\b|performance market|paid (media|search|social)|growth market/i,"13-1161.01"],[/marketing|market research|brand|growth/i,"13-1161.00"],[/content|copywriter|writer|editor/i,"27-3043.00"],
+  [/technical writer|documentation/i,"27-3042.00"],[/\bpr\b|public relations|communications|comms/i,"27-3031.00"],[/accountant|audit/i,"13-2011.00"],[/bookkeep|accounts (payable|receivable)|payroll/i,"43-3031.00"],
+  [/financial analyst|fp&a|investment/i,"13-2051.00"],[/data scien|machine learning|ml engineer/i,"15-2051.00"],[/data engineer|database|analytics engineer/i,"15-1243.00"],
+  [/devops|sre|site reliab|platform engineer|sysadmin|infrastructure/i,"15-1244.00"],[/security/i,"15-1212.00"],[/\bqa\b|quality|test/i,"15-1253.00"],
+  [/front.?end|web developer/i,"15-1254.00"],[/engineer|developer|programmer/i,"15-1252.00"],[/product designer|ux|ui designer|interaction/i,"15-1255.00"],[/designer|graphic|creative/i,"27-1024.00"],
+  [/operations analyst|ops analyst|operations research/i,"15-2031.00"],[/systems analyst/i,"15-1211.00"],[/it support|helpdesk|service desk/i,"15-1232.00"],
+  [/support|customer service|customer care|help/i,"43-4051.00"],[/account executive|sales|business development|\bsdr\b|\bbdr\b|account manager|customer success/i,"41-3091.00"],
+  [/lawyer|counsel|solicitor|attorney/i,"23-1011.00"],[/paralegal|legal assistant/i,"23-2011.00"],[/office manager|team lead|supervisor/i,"43-1011.00"],[/assistant|admin|secretar|receptionist/i,"43-6014.00"]
+];
+const matchSoc = title => (TITLE_RULES.find(([re])=>re.test(title||""))||[])[1] || null;
+
+const ROLES = {
+  "Owner":{cost:"all", label:"Owner (sees everything)"},
+  "Finance":{cost:"all", label:"Finance lead"},
+  "People lead":{cost:"all", label:"People lead"},
+  "Manager":{cost:"team", label:"Manager: Lukas Brandt (own team only)", managerId:"p7"},
+  "Employee":{cost:"none", label:"Employee (directory only)"}
+};
+
+function seed(){
+  const P = (id,name,title,dept,country,managerId,salary,start,family)=>({id,name,title,dept,country,managerId,salary,start,family,status:"active"});
+  return {
+    v:3, viewAs:"Owner", tokens:3, chartMode:"chart",
+    people:[
+      P("p1","Amara Okafor","Chief Executive Officer","Leadership","US",null,16000,"2019-03","leader"),
+      P("p2","Daniel Brooks","Chief Operating Officer","Leadership","US","p1",14000,"2019-09","leader"),
+      P("p3","Sofia Weber","Chief Technology Officer","Engineering","DE","p1",13500,"2020-01","leader"),
+      P("p4","Priya Raman","Head of People","People","UK","p2",9800,"2021-02","people"),
+      P("p5","Tomás Reyes","Head of Sales","Sales","MX","p1",9000,"2020-06","leader"),
+      P("p6","Grace Mensah","Head of Marketing","Marketing","UK","p1",10500,"2021-05","leader"),
+      P("p7","Lukas Brandt","Engineering Manager","Engineering","DE","p3",9600,"2020-04","leader"),
+      P("p8","Jana Nováková","Senior Backend Engineer","Engineering","CZ","p7",6200,"2021-01","engineer"),
+      P("p9","Marko Ilić","Backend Engineer","Engineering","RS","p7",4300,"2022-03","engineer"),
+      P("p10","Ana Jovanović","Frontend Engineer","Engineering","RS","p7",4100,"2023-02","engineer"),
+      P("p11","Felipe Costa","Data Engineer","Engineering","BR","p7",4800,"2022-08","engineer"),
+      P("p12","Chloe Bennett","QA Engineer","Engineering","UK","p7",4600,"2023-06","qa"),
+      P("p13","Rafael Souza","DevOps Engineer","Engineering","BR","p3",5200,"2021-09","engineer"),
+      P("p14","Mei Tanaka","Product Manager","Product & Design","US","p3",10200,"2022-01","product"),
+      P("p15","Oliver Hart","Product Designer","Product & Design","UK","p14",5600,"2022-11","design"),
+      P("p16","Lucía Hernández","Account Executive","Sales","MX","p5",3800,"2022-05","sales"),
+      P("p17","Diego Ramírez","Account Executive","Sales","MX","p5",3600,"2023-09","sales"),
+      P("p18","Ethan Clarke","Sales Development Rep","Sales","US","p5",4700,"2024-04","sales"),
+      P("p19","Nora Fischer","Customer Success Manager","Sales","DE","p5",5400,"2021-11","sales"),
+      P("p20","Isabela Lima","Content Marketer","Marketing","BR","p6",3200,"2023-03","marketing"),
+      P("p21","Petr Dvořák","Performance Marketer","Marketing","CZ","p6",3900,"2022-07","marketing"),
+      P("p22","Zoe Adams","Marketing Designer","Marketing","US","p6",6100,"2024-01","design"),
+      P("p23","Samuel Ortiz","Finance Manager","Operations","US","p2",8200,"2020-10","finance"),
+      P("p24","Aisha Rahman","Operations Analyst","Operations","UK","p2",4700,"2023-01","finance"),
+      P("p25","Bojan Stanković","Support Specialist","Operations","RS","p2",2600,"2024-02","support"),
+      P("p26","Laura Kowalski","People Partner","People","DE","p4",5200,"2022-09","people"),
+      P("p27","Kemi Adeyemi","Recruiter","People","UK","p4",4300,"2024-06","people")
+    ],
+    knowledge:[
+      {id:"k1",item:"Billing service",owner:"p8",backup:"p9",crit:"High",source:"GitHub",docs:14},
+      {id:"k2",item:"Data warehouse pipelines",owner:"p11",backup:null,crit:"High",source:"GitHub",docs:3},
+      {id:"k3",item:"AWS infrastructure & secrets rotation",owner:"p13",backup:null,crit:"High",source:"Notion",docs:5},
+      {id:"k4",item:"Release process",owner:"p7",backup:"p13",crit:"Medium",source:"Notion",docs:8},
+      {id:"k5",item:"Design system",owner:"p15",backup:null,crit:"Medium",source:"Google Drive",docs:22},
+      {id:"k6",item:"Mexico key accounts (Grupo Altavista, Ferremax)",owner:"p16",backup:"p5",crit:"High",source:"HubSpot",docs:31},
+      {id:"k7",item:"Enterprise renewals (DACH)",owner:"p19",backup:null,crit:"High",source:"HubSpot",docs:19},
+      {id:"k8",item:"Paid ads accounts & budgets",owner:"p21",backup:null,crit:"Medium",source:"Google Drive",docs:6},
+      {id:"k9",item:"Month-end close",owner:"p23",backup:null,crit:"High",source:"QuickBooks",docs:4},
+      {id:"k10",item:"Payroll provider admin",owner:"p26",backup:"p4",crit:"High",source:"Deel",docs:7},
+      {id:"k11",item:"Support macros & help centre",owner:"p25",backup:"p24",crit:"Low",source:"Notion",docs:40},
+      {id:"k12",item:"Investor reporting",owner:"p2",backup:"p23",crit:"Medium",source:"Google Drive",docs:12},
+      {id:"k13",item:"Hiring pipeline (ATS)",owner:"p27",backup:"p26",crit:"Low",source:"Google Drive",docs:9},
+      {id:"k14",item:"Pricing model spreadsheet",owner:"p14",backup:null,crit:"Medium",source:"Google Drive",docs:2}
+    ],
+    tools:[
+      {id:"t1",name:"Google Workspace",cat:"Productivity",cost:14,seats:27},
+      {id:"t2",name:"Slack",cat:"Communication",cost:8.75,seats:27},
+      {id:"t3",name:"GitHub",cat:"Engineering",cost:21,seats:9},
+      {id:"t4",name:"AWS",cat:"Engineering",cost:6400,seats:1},
+      {id:"t5",name:"HubSpot Sales",cat:"Sales",cost:100,seats:6},
+      {id:"t6",name:"Figma",cat:"Design",cost:45,seats:3},
+      {id:"t7",name:"Notion",cat:"Productivity",cost:10,seats:27},
+      {id:"t8",name:"Deel",cat:"People",cost:49,seats:18},
+      {id:"t9",name:"ChatGPT Team",cat:"AI",cost:30,seats:11},
+      {id:"t10",name:"Zendesk",cat:"Support",cost:55,seats:2},
+      {id:"t11",name:"QuickBooks",cat:"Finance",cost:200,seats:1}
+    ],
+    integrations:[
+      {id:"bamboohr",name:"BambooHR",cat:"HR system",on:true,detail:"People, titles, managers, start dates"},
+      {id:"rippling",name:"Rippling",cat:"HR system",on:false,detail:"People, payroll, devices"},
+      {id:"hibob",name:"HiBob",cat:"HR system",on:false,detail:"People, time off"},
+      {id:"personio",name:"Personio",cat:"HR system",on:false,detail:"People, time off, documents"},
+      {id:"deel",name:"Deel",cat:"Payroll",on:true,detail:"Salaries, employer costs, contracts"},
+      {id:"gusto",name:"Gusto",cat:"Payroll",on:false,detail:"US payroll and benefits"},
+      {id:"quickbooks",name:"QuickBooks",cat:"Finance",on:true,detail:"Software and vendor spend"},
+      {id:"xero",name:"Xero",cat:"Finance",on:false,detail:"Software and vendor spend"},
+      {id:"gdrive",name:"Google Drive",cat:"Files & email",on:true,detail:"Document ownership (read-only)"},
+      {id:"gmail",name:"Gmail",cat:"Files & email",on:false,detail:"Relationship map from metadata only"},
+      {id:"onedrive",name:"OneDrive & SharePoint",cat:"Files & email",on:false,detail:"Document ownership (read-only)"},
+      {id:"outlook",name:"Outlook",cat:"Files & email",on:false,detail:"Relationship map from metadata only"},
+      {id:"dropbox",name:"Dropbox",cat:"Files & email",on:false,detail:"Document ownership (read-only)"},
+      {id:"slack",name:"Slack",cat:"Work tools",on:true,detail:"Team-level activity patterns"},
+      {id:"teams",name:"Microsoft Teams",cat:"Work tools",on:false,detail:"Team-level activity patterns"},
+      {id:"github",name:"GitHub",cat:"Work tools",on:true,detail:"Code ownership and review load"},
+      {id:"jira",name:"Jira",cat:"Work tools",on:false,detail:"Work ownership"},
+      {id:"linear",name:"Linear",cat:"Work tools",on:false,detail:"Work ownership"},
+      {id:"notion",name:"Notion",cat:"Work tools",on:true,detail:"Runbooks and docs ownership"},
+      {id:"confluence",name:"Confluence",cat:"Work tools",on:false,detail:"Runbooks and docs ownership"},
+      {id:"hubspot",name:"HubSpot",cat:"CRM",on:true,detail:"Account ownership"},
+      {id:"salesforce",name:"Salesforce",cat:"CRM",on:false,detail:"Account ownership"},
+      {id:"okta",name:"Okta",cat:"Identity",on:false,detail:"Single sign-on and access removal"}
+    ],
+    cases:[
+      {id:"c1",title:"Role change for Diego Ramírez (MX)",type:"Legal",status:"Open",opened:"2026-11-12",person:"p17",log:["Opened from scenario “Sales: consolidate Mexico”.","Instant estimate attached: severance ≈ 3 months + 32 days."],expert:false},
+      {id:"c2",title:"Contractor-to-employee conversion (RS)",type:"Payroll",status:"With expert",opened:"2026-10-28",person:"p25",log:["Expert session booked with a Serbia payroll specialist.","Draft contract under review."],expert:true},
+      {id:"c3",title:"German works council briefing template",type:"Legal",status:"Closed",opened:"2026-08-04",person:null,log:["Template agreed and stored."],expert:true}
+    ],
+    absences:[
+      {id:"a1",person:"p9",type:"Vacation",from:"2026-11-23",to:"2026-11-27"},
+      {id:"a2",person:"p10",type:"Vacation",from:"2026-11-24",to:"2026-11-28"},
+      {id:"a3",person:"p8",type:"Sick",from:"2026-11-25",to:"2026-11-25"},
+      {id:"a4",person:"p16",type:"Vacation",from:"2026-12-21",to:"2027-01-02"},
+      {id:"a5",person:"p4",type:"Parental",from:"2026-12-01",to:"2027-03-31"},
+      {id:"a6",person:"p21",type:"Vacation",from:"2026-11-30",to:"2026-12-04"},
+      {id:"a7",person:"p19",type:"Vacation",from:"2026-08-03",to:"2026-08-21"},
+      {id:"a8",person:"p13",type:"Vacation",from:"2026-07-13",to:"2026-07-24"}
+    ],
+    scenarios:[
+      {id:"s1",name:"Sales: consolidate Mexico",changes:[{t:"remove",id:"p17"},{t:"ai",id:"p16",pct:.35,tool:60},{t:"salary",id:"p16",salary:4300}]},
+      {id:"s2",name:"Engineering: AI-assisted delivery",changes:[{t:"ai",id:"p8",pct:.3,tool:40},{t:"ai",id:"p9",pct:.3,tool:40},{t:"ai",id:"p10",pct:.3,tool:40},{t:"ai",id:"p12",pct:.4,tool:40},{t:"add",nid:"n1",title:"Platform Engineer",dept:"Engineering",country:"BR",salary:5000,managerId:"p3"}]},
+      {id:"s3",name:"Back-office automation",changes:[{t:"ai",id:"p24",pct:.45,tool:80},{t:"ai",id:"p25",pct:.5,tool:120},{t:"remove",id:"p25"}]}
+    ],
+    compare:["s1","s2"], activeScenario:"s1",
+    lifecycle:[
+      {id:"l1",kind:"Joiner",person:"p27",date:"2024-06",done:["Contract signed","Laptop shipped","Accounts created","Buddy assigned","30-day check-in"]},
+      {id:"l2",kind:"Leaver",person:"p25",date:"2026-12-31",done:["Handover pack created"]}
+    ],
+    audit:[
+      {at:"2026-11-24 16:02",who:"Owner",what:"Created scenario “Back-office automation”"},
+      {at:"2026-11-20 09:41",who:"People lead",what:"Synced 27 people from BambooHR"},
+      {at:"2026-11-12 11:15",who:"Owner",what:"Opened compliance case “Role change for Diego Ramírez (MX)”"}
+    ],
+    chat:[]
+  };
+}
+const KEY="groundplan-v3";
+let S; try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
+if(S&&typeof S==="object"){ try{ (function walk(o){ if(o&&typeof o==="object") for(const k of Object.keys(o)){ if(k==="chat") continue; if(typeof o[k]==="string") o[k]=o[k].replace(/[<>"`]/g,""); else walk(o[k]); } })(S); }catch(e){ S=null; } }
+if(!S||S.v!==3) S=seed();
+function withDefaults(){
+  S.hz=S.hz||"y1"; S.pace=S.pace||"expected"; S.strategy=S.strategy||"balanced"; S.rdView=S.rdView||"moves";
+  S.adopt=Object.assign({},DEFAULT_ADOPT,(S.adoptV===2?S.adopt:{})); S.adoptV=2; S.saving=S.saving||.5; S.realise=REALISE_OPTIONS.includes(S.realise)?S.realise:REALISE_DEFAULT;
+  S.people.forEach(p=>{ if(!p.soc) p.soc=SOC_BY_ID[p.id]||matchSoc(p.title); });
+  if(!S.integrations.some(i=>i.id==="zendesk")) S.integrations.push({id:"zendesk",name:"Zendesk",cat:"Work tools",on:false,detail:"Ticket volumes and categories"});
+  if(!S.integrations.some(i=>i.id==="aiusage")) S.integrations.push({id:"aiusage",name:"ChatGPT / Copilot admin",cat:"Work tools",on:false,detail:"Actual AI tool usage by team"});
+}
+withDefaults();
+/* Text people type (names, titles, notes, scenario names) is rendered into HTML in many places, so markup
+   characters are stripped from every stored string, on load and on every save. Chat messages are rendered as text. */
+function stripMarkup(o){ if(typeof o==="string") return o.replace(/[<>"`]/g,""); if(Array.isArray(o)) return o.map(stripMarkup); if(o&&typeof o==="object"){ for(const k of Object.keys(o)) if(k!=="chat") o[k]=stripMarkup(o[k]); return o; } return o; }
+function save(){ stripMarkup(S); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function log(what){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); S.audit.unshift({at:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,who:S.viewAs,what}); S.audit=S.audit.slice(0,200); save(); }
+
+/* ---------- model ---------- */
+const byId = id => S.people.find(p=>p.id===id);
+const active = () => S.people.filter(p=>p.status==="active");
+const reportsOf = id => active().filter(p=>p.managerId===id);
+const subtree = id => { const out=[]; const walk=i=>reportsOf(i).forEach(r=>{out.push(r.id);walk(r.id);}); walk(id); return out; };
+const loaded = p => p.salary*(1+COUNTRIES[p.country].onCost);
+const weekly = p => p.salary*12/52;
+function exitCost(p){
+  const c=COUNTRIES[p.country], y=yearsSince(p.start), w=weekly(p);
+  const nw=c.noticeW(y), notice=nw*w, s=c.sev(p,y,w);
+  return {noticeWeeks:nw, notice, severance:s.amt, total:notice+s.amt, noticeNote:c.noticeNote, sevNote:s.note};
+}
+const hireCost = salary => salary*12*0.15 + 2000;
+function aiProfile(p){ const f=forecast(p,"now"); return {tasks:f.rows.map(r=>[r.name,+r.h.toFixed(1),+r.now.toFixed(2)]),hrs:f.hrs,exposure:f.share,freeable:f.shift}; }
+function canSeeCost(p){ const r=ROLES[S.viewAs]; if(r.cost==="all") return true; if(r.cost==="team") return p && (p.id===r.managerId || subtree(r.managerId).includes(p.id)); return false; }
+const canSeeTotals = () => ROLES[S.viewAs].cost==="all";
+const showCost = (p,v) => canSeeCost(p)? `<span class="num">${money(v)}</span>` : `<span class="hidden-val">Hidden</span>`;
+const toolsMonthly = () => S.tools.reduce((a,t)=>a+t.cost*t.seats,0);
+const singlePoints = () => S.knowledge.filter(k=>!k.backup && byId(k.owner)?.status==="active");
+function personRisk(p){ const own=S.knowledge.filter(k=>k.owner===p.id); const solo=own.filter(k=>!k.backup); const score=solo.reduce((a,k)=>a+(k.crit==="High"?3:k.crit==="Medium"?2:1),0)+own.length*0.5; return {own,solo,score}; }
+
+/* ---------- AI impact forecast ---------- */
+function expAt(e,kind,hz){ const k=KIND[kind]||KIND.text; const r=Math.min(1,k.r[HZ[hz].i]*(PACE[S.pace].mid<30?1.4:PACE[S.pace].mid>45?.6:1)); return e>=k.c? e : e+(k.c-e)*r; }
+function forecast(p,hz){
+  hz=hz||S.hz; const ad=S.adopt[p.dept] ?? 1, sv=S.saving||.5, L=diffusion(hz,S.pace), occ=OCC[p.soc];
+  let rows;
+  if(occ){ rows=occ.tasks.map(t=>{ const [name,h,al,be,ga,pe,au]=t; const ceil=PACE[S.pace].ceil==="beta"?be:PACE[S.pace].ceil==="gamma"?ga:(al+be)/2; const now=Math.min(pe,ga); const at=Math.min(Math.max(ceil,now), now+Math.max(0,ceil-now)*Math.min(1,L*ad)); return {name,h,now,at,au,beta:be,pen:pe}; }); }
+  else { const tasks=FAMILIES[p.family]||FAMILIES.engineer; rows=tasks.map(t=>({name:t[0],h:t[1],now:t[2]*.5,at:Math.min(.95,expAt(t[2],t[3],hz)*Math.min(1,ad)),au:null,beta:null,pen:null})); }
+  const hrs=rows.reduce((x,t)=>x+t.h,0), exposed=rows.reduce((x,t)=>x+t.h*t.at,0), exposedNow=rows.reduce((x,t)=>x+t.h*t.now,0);
+  const shift=exposed*sv, share=shift/hrs;
+  const auto=rows.reduce((x,t)=>x+t.h*t.at*sv*(t.au??.5),0);
+  const rz=S.realise??REALISE_DEFAULT;
+  return {rows,hrs,shift,share,ad,value:loaded(p)*share,realisable:shift*rz,realValue:loaded(p)*share*rz,human:hrs-shift,exposed:exposed/hrs,exposedNow:exposedNow/hrs,ceiling:rows.reduce((x,t)=>x+t.h*(t.beta??t.at),0)/hrs,auto,assist:shift-auto,occ};
+}
+function confidence(p){ const occ=OCC[p.soc]; const on=id=>S.integrations.find(i=>i.id===id)?.on; if(!occ) return ["Role template","neutral","No matching O*NET occupation; uses a typical profile. Set the occupation on the person to use research data"]; return on("aiusage")? ["Research + your AI usage","good",`O*NET tasks for ${occ.title}, calibrated with your measured AI usage`] : ["Published research","acc",`O*NET tasks for ${occ.title}; exposure from Eloundou et al. and the Anthropic Economic Index`]; }
+function teamForecast(hz){
+  return Object.keys(DEPTS).map(d=>{ const ps=active().filter(p=>p.dept===d); if(!ps.length) return null; const f=ps.map(p=>forecast(p,hz)); const hrs=f.reduce((a,x)=>a+x.hrs,0), shift=f.reduce((a,x)=>a+x.shift,0); return {d,n:ps.length,hrs,shift,share:shift/hrs,value:f.reduce((a,x)=>a+x.value,0),realisable:f.reduce((a,x)=>a+x.realisable,0),realValue:f.reduce((a,x)=>a+x.realValue,0)}; }).filter(Boolean);
+}
+const verdictOf = s => s>=.3?["Redesign the role","bad"]: s>=.2?["Redesign soon","warn"]: s>=.1?["Augment with AI","acc"]:["Mostly human work","good"];
+
+/* ---------- Org redesign engine ---------- */
+function redesign(strategy,hz){
+  strategy=strategy||S.strategy; hz=hz||S.hz; const st=STRAT[strategy];
+  const ppl=active(); const F={}; ppl.forEach(p=>F[p.id]=forecast(p,hz));
+  const moves=[], status={}; ppl.forEach(p=>status[p.id]={kind:"keep",title:p.title,dept:p.dept,managerId:p.managerId});
+  // 1. consolidation: groups of the same role type in one team whose remaining human work fits in fewer people
+  const consolidated=new Set();
+  if(st.consolidate){
+    const groups={}; ppl.filter(p=>p.family!=="leader").forEach(p=>{ (groups[p.dept]=groups[p.dept]||[]).push(p); });
+    Object.entries(groups).filter(([,g])=>g.length>=2).forEach(([dept,g])=>{
+      const pool=g.reduce((a,p)=>a+F[p.id].shift,0), roles=pool*(S.realise??REALISE_DEFAULT)/40, surplus=Math.min(g.length-1,Math.floor(roles));
+      if(surplus<=0) return;
+      const pick=[...g].sort((a,b)=>(!!GROWTH[b.family]-!!GROWTH[a.family]) || personRisk(a).score-personRisk(b).score || F[b.id].share-F[a.id].share).slice(0,surplus);
+      const lead=`AI could save ${dept} about ${Math.round(pool)} h/wk across ${g.length} people. At the ${pct(S.realise??REALISE_DEFAULT)} realisation assumption, about ${roles.toFixed(1)} FTE of that time could realistically be redirected.`;
+      pick.forEach((p,i)=>{ consolidated.add(p.id);
+        const atRisk = st.atRisk && i>=Math.ceil(surplus/2);
+        const gr=GROWTH[p.family]; const mgr=byId(gr?.mgr)?.status==="active"? gr.mgr : p.managerId;
+        if(atRisk||!gr){ if(!st.atRisk) return; status[p.id]={kind:"atrisk",title:p.title,dept:p.dept,managerId:p.managerId}; moves.push({kind:"atrisk",p,why:`${lead} No growth role matched. Shown here as the role least tied to knowledge nobody else holds; the real choice needs a fair, documented selection process.`}); }
+        else { status[p.id]={kind:"redeploy",title:gr.title,dept:gr.dept,managerId:mgr}; moves.push({kind:"redeploy",p,to:gr.title,dept:gr.dept,mgr,why:`${lead} ${gr.why}`}); }
+      });
+      g.filter(p=>!pick.includes(p) && pick.some(x=>x.family===p.family)).forEach(p=>{ consolidated.add(p.id); const nt=F[p.id].share>=st.redesign? newTitleFor(p) : null; if(nt) status[p.id]={...status[p.id],title:nt}; status[p.id].kind="absorb"; moves.push({kind:"absorb",p,to:nt||undefined,why:`Picks up the ${FAMLABEL[p.family]} work of the colleague who moves, with AI potentially saving about ${Math.round(F[p.id].shift)} h/wk of their own tasks.${nt?" The role is redesigned around running and checking AI work.":""}`}); });
+    });
+  }
+  // 2. redesign or augment everyone else
+  ppl.forEach(p=>{ if(consolidated.has(p.id)) return; const f=F[p.id];
+    if(f.share>=st.redesign && newTitleFor(p)){ status[p.id]={...status[p.id],kind:"redesign",title:newTitleFor(p)}; moves.push({kind:"redesign",p,to:newTitleFor(p),why:`AI could save about ${pct(f.share)} of their time (${Math.round(f.shift)} h/wk), mostly on ${f.auto>=f.assist?"tasks it could do on its own":"tasks it could speed up"}. The role could shift towards running and checking that work.`}); }
+    else if(f.share>=.08){ status[p.id].kind="augment"; moves.push({kind:"augment",p,why:`AI tools could save about ${Math.round(f.shift)} h/wk; the role stays the same.`}); }
+  });
+  // 3. a central AI operations role once enough work has moved
+  const totalShift=ppl.reduce((a,p)=>a+F[p.id].shift,0);
+  let aiOps=null;
+  if(totalShift>=200 && strategy!=="conservative"){
+    const fit=m=>["engineer","finance","qa"].includes(m.p.family);
+    const famRank=m=>["qa","finance","engineer"].indexOf(m.p.family);
+    const cand=moves.find(m=>m.kind==="redeploy"&&fit(m)) || moves.find(m=>m.kind==="atrisk"&&fit(m)) || moves.filter(m=>m.kind==="redesign"&&fit(m)).sort((x,y)=>famRank(x)-famRank(y))[0];
+    if(cand){ if(cand.kind==="atrisk"){ cand.kind="redeploy"; cand.why="Their team's remaining work fits fewer people."; }
+      else if(cand.kind==="redesign"){ cand.kind="redeploy"; cand.why=`Their role was already being redesigned around AI (it could save about ${pct(F[cand.p.id].share)} of their time).`; } cand.to="AI Operations Lead"; cand.dept="Operations"; cand.mgr="p2"; cand.why+=" Moves into the new AI Operations Lead role instead: their process knowledge suits it."; status[cand.p.id]={kind:"redeploy",title:"AI Operations Lead",dept:"Operations",managerId:"p2"}; aiOps={internal:cand.p}; }
+    else aiOps={internal:null};
+    moves.push({kind:"newrole",title:"AI Operations Lead",why:`AI could save about ${fmt0.format(totalShift)} h/wk across ${new Set(ppl.filter(p=>F[p.id].shift>=6).map(p=>p.dept)).size} teams. One person should own tools, guardrails, spend and measurement.`,filledBy:aiOps.internal});
+  }
+  // after-org
+  const after=ppl.filter(p=>status[p.id].kind!=="atrisk").map(p=>({...p,title:status[p.id].title,dept:status[p.id].dept,managerId:status[p.id].managerId,kind:status[p.id].kind}));
+  if(aiOps&&!aiOps.internal) after.push({id:"new-aiops",name:"New hire",title:"AI Operations Lead",dept:"Operations",country:"US",managerId:"p2",salary:9000,start:"2027-02",family:"leader",status:"active",kind:"newrole"});
+  // spans of control
+  const spans=[]; after.forEach(m=>{ const n=after.filter(x=>x.managerId===m.id).length; const before=ppl.filter(x=>x.managerId===m.id).length; if(n&& (n<=1||n>=8)) spans.push({m,n,before}); });
+  // money
+  const toolCost=moves.reduce((a,m)=>a+(m.kind==="augment"?40:m.kind==="redesign"||m.kind==="absorb"?60:m.kind==="redeploy"?40:0),0)+(moves.length?500:0);
+  const reskill=moves.filter(m=>m.kind==="redesign"||m.kind==="redeploy").length*1500;
+  const atRisk=moves.filter(m=>m.kind==="atrisk");
+  const exitCosts=atRisk.reduce((a,m)=>a+exitCost(m.p).total,0), payrollSaved=atRisk.reduce((a,m)=>a+loaded(m.p),0);
+  const hireMonthly=aiOps&&!aiOps.internal? 9000*(1+COUNTRIES.US.onCost):0, hireOneOff=aiOps&&!aiOps.internal? hireCost(9000):0;
+  const reinvested=moves.filter(m=>m.kind==="redeploy").reduce((a,m)=>a+loaded(m.p),0);
+  const monthlyDelta=toolCost+hireMonthly-payrollSaved;
+  const teamsBefore=teamForecast(hz);
+  const teamsAfter=Object.keys(DEPTS).map(d=>{ const ps=after.filter(p=>p.dept===d); if(!ps.length&&!teamsBefore.some(t=>t.d===d)) return null; const hrs=ps.reduce((a,p)=>a+(F[p.id]?F[p.id].hrs:40),0); return {d,n:ps.length,hrs}; }).filter(Boolean);
+  return {strategy,hz,moves,after,spans,F,totalShift,toolCost,reskill,exitCosts,payrollSaved,hireMonthly,hireOneOff,reinvested,monthlyDelta,oneOff:reskill+exitCosts+hireOneOff,atRisk,teamsBefore,teamsAfter,aiOps};
+}
+
+function runScenario(sc){
+  let people = active().map(p=>({...p}));
+  const exits=[], hires=[], flags=[], krisk=[];
+  let aiTool=0, freedH=0, freedValue=0, reskill=0;
+  for(const c of sc.changes){
+    if(c.t==="remove"){ const p=people.find(x=>x.id===c.id); if(!p) continue; exits.push({p,cost:exitCost(p)}); people=people.filter(x=>x.id!==c.id); people.forEach(x=>{ if(x.managerId===c.id) x.managerId=p.managerId; }); }
+    else if(c.t==="add"){ const np={id:c.nid,name:"New hire",title:c.title,dept:c.dept,country:c.country,managerId:c.managerId,salary:+c.salary,start:"2027-01",family:"engineer",status:"active"}; people.push(np); hires.push({p:np,cost:hireCost(+c.salary)}); }
+    else if(c.t==="salary"){ const p=people.find(x=>x.id===c.id); if(p) p.salary=+c.salary; }
+    else if(c.t==="move"){ const p=people.find(x=>x.id===c.id); if(p) p.managerId=c.managerId; }
+    else if(c.t==="ai"){ const p=people.find(x=>x.id===c.id); const orig=byId(c.id); if(!orig) continue; const prof=aiProfile(orig); const share=c.forecast? Math.min(.9,c.pct) : Math.min(c.pct,prof.exposure); aiTool+=+c.tool; if(p){ freedH+=prof.hrs*share; freedValue+=loaded(p)*share; } }
+    else if(c.t==="retitle"){ const p=people.find(x=>x.id===c.id); if(p){ p.title=c.title; if(c.dept) p.dept=c.dept; if(c.managerId) p.managerId=c.managerId; reskill+=1500; } }
+    else if(c.t==="tools"){ aiTool+=+c.cost; }
+  }
+  const payroll=people.reduce((a,p)=>a+loaded(p),0);
+  const baseline=active().reduce((a,p)=>a+loaded(p),0);
+  const tools=toolsMonthly()+aiTool;
+  const monthly=payroll+tools, baseMonthly=baseline+toolsMonthly();
+  const oneOff=exits.reduce((a,e)=>a+e.cost.total,0)+hires.reduce((a,h)=>a+h.cost,0)+reskill;
+  const delta=monthly-baseMonthly;
+  const payback= delta<0 ? oneOff/(-delta) : null;
+  // compliance
+  const byC={}; exits.forEach(e=>{ byC[e.p.country]=(byC[e.p.country]||0)+1; });
+  Object.entries(byC).forEach(([cc,n])=>{ const c=COUNTRIES[cc]; flags.push({level: n>=c.collective.n?"bad":"warn", text:`${c.name}: ${n} exit${n>1?"s":""}. ${c.collective.label}.`}); if(cc==="DE") flags.push({level:"warn",text:"Germany: consult the works council before notice is given, where one exists."}); });
+  exits.forEach(e=>{ if(yearsSince(e.p.start)<0.5) flags.push({level:"warn",text:`${e.p.name} is within 6 months of starting; check probation terms.`}); const onLeave=S.absences.find(a=>a.person===e.p.id && a.type==="Parental" && new Date(a.to)>=TODAY); if(onLeave) flags.push({level:"bad",text:`${e.p.name} is on or due parental leave. Dismissal protections apply in most countries.`}); });
+  // knowledge
+  exits.forEach(e=>{ S.knowledge.filter(k=>k.owner===e.p.id).forEach(k=>{ const b=k.backup && !exits.some(x=>x.p.id===k.backup)? byId(k.backup):null; krisk.push({k,owner:e.p,backup:b}); }); });
+  return {people,exits,hires,flags,krisk,payroll,tools,monthly,baseMonthly,delta,oneOff,payback,freedH,freedValue,aiTool,headcount:people.length};
+}
+
+/* ---------- navigation ---------- */
+const VIEWS = [
+  ["Predict & redesign",null],
+  ["overview","Overview"],["ai","AI impact forecast"],["aispend","AI spend & return"],["redesign","Org redesign"],["scenarios","Scenarios"],["method","Method & sources"],
+  ["Your organisation",null],
+  ["people","Org chart"],["costs","Costs"],
+  ["Protect",null],
+  ["knowledge","Knowledge"],["compliance","Compliance"],["lifecycle","Joiners & leavers"],
+  ["Run",null],
+  ["timeoff","Time off"],["health","Team health"],["assistant","Ask Rubi X"],["integrations","Connections"],["access","Access & audit"]
+];
+function current(){ const h=location.hash.slice(1); return VIEWS.some(v=>v[1]&&v[0]===h)? h : "overview"; }
+function renderNav(){
+  const cur=current();
+  const counts={people:active().length, knowledge:singlePoints().length, compliance:S.cases.filter(c=>c.status!=="Closed").length, scenarios:S.scenarios.length};
+  $("#nav").innerHTML = VIEWS.map(([k,l])=> l===null? `<div class="nav-label">${esc(k)}</div>` :
+    `<a href="#${k}" ${k===cur?'aria-current="page"':""}><span>${esc(l)}</span>${counts[k]!=null?`<span class="count">${counts[k]}</span>`:""}</a>`).join("");
+  $("#viewAs").innerHTML = Object.entries(ROLES).map(([k,r])=>`<option value="${esc(k)}" ${k===S.viewAs?"selected":""}>${esc(r.label)}</option>`).join("");
+}
+function render(){
+  renderNav();
+  const v=current();
+  $("#view").innerHTML = (R[v]||R.overview)();
+  if(v==="assistant") paintChat();
+  const cw=$(".chart-wrap"); if(cw) cw.scrollLeft=(cw.scrollWidth-cw.clientWidth)/2;
+}
+/* In-app navigation uses the History API rather than fragment navigation: inside the single-file site the
+   platform runs from a local blob document, where browsers block fragment navigation. */
+function goView(h){ try{ history.pushState(null,"","#"+h); }catch(_){ location.hash=h; return; } render(); window.scrollTo(0,0); if(window.RubixBridge) RubixBridge.route(current()); }
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey) return; const h=a.getAttribute("href").slice(1); if(!h) return; e.preventDefault(); goView(h); });
+window.addEventListener("popstate",()=>{ render(); if(window.RubixBridge) RubixBridge.route(current()); });
+window.addEventListener("hashchange",()=>{ render(); window.scrollTo(0,0); if(window.RubixBridge) RubixBridge.route(current()); });
+$("#viewAs").addEventListener("change",e=>{ S.viewAs=e.target.value; log(`Switched view to ${ROLES[S.viewAs].label}`); render(); toast(`Viewing as ${ROLES[S.viewAs].label}`); });
+
+const head = (title,sub,actions="") => `<div class="head"><div><div class="row"><h1>${esc(title)}</h1><span class="sample-tag">Sample data</span></div><p class="muted">${sub}</p></div><div class="row">${actions}</div></div>`;
+const personCell = (p,sub) => `<div class="person"><span class="avatar" style="box-shadow:inset 0 0 0 2px ${DEPTS[p.dept]||"var(--line)"}">${esc(initials(p.name))}</span><div class="t"><b>${esc(p.name)}</b><span>${esc(sub ?? p.title)}</span></div></div>`;
+const critPill = c => `<span class="pill ${c==="High"?"bad":c==="Medium"?"warn":"neutral"}">${esc(c)}</span>`;
+const lockNote = () => canSeeTotals()? "" : `<div class="callout">You're viewing as <b>${esc(ROLES[S.viewAs].label)}</b>. Pay and cost figures outside your access are hidden, as they would be for that person.</div>`;
+
+/* ---------- views ---------- */
+const R = {};
+
+R.overview = () => {
+  const ppl=active(), monthly=ppl.reduce((a,p)=>a+loaded(p),0)+toolsMonthly();
+  const sp=singlePoints(), highSp=sp.filter(k=>k.crit==="High");
+  const freed=ppl.reduce((a,p)=>a+aiProfile(p).freeable,0), totalH=ppl.reduce((a,p)=>a+aiProfile(p).hrs,0);
+  const openCases=S.cases.filter(c=>c.status!=="Closed");
+  const offNow=S.absences.filter(a=>new Date(a.from)<=TODAY && new Date(a.to+"T23:59:59")>=TODAY);
+  const top=[...ppl].map(p=>({p,r:personRisk(p)})).filter(x=>x.r.score>0).sort((a,b)=>b.r.score-a.r.score).slice(0,5);
+  const depts=Object.keys(DEPTS).map(d=>({d,n:ppl.filter(p=>p.dept===d).length,c:ppl.filter(p=>p.dept===d).reduce((a,p)=>a+loaded(p),0)})).filter(x=>x.n);
+  const maxC=Math.max(...depts.map(x=>x.c));
+  const tf=teamForecast(S.hz).sort((a,b)=>b.share-a.share), rd=redesign(S.strategy,S.hz);
+  const changing=rd.moves.filter(m=>["redesign","redeploy","absorb"].includes(m.kind)).length;
+  return `<section class="hero">
+    <span class="eyebrow">AI is changing how organisations work</span>
+    <h1 class="display">See where AI could reshape your organisation, and plan the redesign before it happens.</h1>
+    <p class="muted">Rubi X forecasts how AI could change the work, role by role and task by task, shows where it could land first, and proposes a new shape for your teams with the cost, legal steps and knowledge risk of every change. This demonstration uses an illustrative 27-person sample company.</p>
+    <div class="row"><a class="btn primary" href="#ai">See the forecast</a><a class="btn" href="#redesign">Redesign the org</a><span class="sample-tag">Sample data · Harbourline Labs</span></div>
+    <div class="hero-stats">
+      <div><span class="l">Hit hardest in ${esc(HZ[S.hz].label.toLowerCase())}</span><b>${esc(tf[0].d)}</b><span class="note">AI could save ${pct(tf[0].share)} of its working time</span></div>
+      <div><span class="l">Potential time saving</span><b class="num">${pct(tf.reduce((a,t)=>a+t.shift,0)/tf.reduce((a,t)=>a+t.hrs,0))}</b><span class="note">${(tf.reduce((a,t)=>a+t.shift,0)/40).toFixed(1)} FTE of time · about ${(tf.reduce((a,t)=>a+t.realisable,0)/40).toFixed(1)} FTE realistically redeployable</span></div>
+      <div><span class="l">Roles to rethink</span><b class="num">${changing}</b><span class="note">with “${esc(STRAT[S.strategy].label)}”${rd.moves.some(m=>m.kind==="newrole")?" · 1 new role":""}</span></div>
+    </div>
+  </section>`+
+  lockNote()+
+  `<div class="grid g4 kpis">
+    <div class="card kpi"><span class="l">People</span><span class="v">${ppl.length}</span><span class="d muted">${Object.keys(COUNTRIES).filter(c=>ppl.some(p=>p.country===c)).length} countries · ${depts.length} teams</span></div>
+    <div class="card kpi"><span class="l">Monthly cost, fully loaded</span><span class="v">${canSeeTotals()?kmoney(monthly):'<span class="hidden-val">Hidden</span>'}</span><span class="d muted">Pay, employer taxes and software</span></div>
+    <div class="card kpi"><span class="l">Single points of failure</span><span class="v" style="color:var(--bad)">${sp.length}</span><span class="d muted">${highSp.length} business-critical with no backup</span></div>
+    <div class="card kpi"><span class="l">Hours AI could save today</span><span class="v" style="color:var(--ai)">${fmt0.format(freed)}</span><span class="d muted">a week, ${pct(freed/totalH)} of all working time</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-h"><h2>Needs attention</h2></div><div class="list">
+      ${highSp.slice(0,3).map(k=>`<div class="spread"><span><b>${esc(k.item)}</b> depends only on ${esc(byId(k.owner).name)}.</span><a class="btn sm" href="#knowledge">Assign a backup</a></div>`).join("")}
+      ${openCases.map(c=>`<div class="spread"><span>Compliance case: <b>${esc(c.title)}</b> · <span class="pill ${c.status==="Open"?"warn":"acc"}">${esc(c.status)}</span></span><a class="btn sm" href="#compliance">Open</a></div>`).join("")}
+      ${offNow.length?`<div class="spread"><span><b>${offNow.length} people off today</b>: ${offNow.map(a=>esc(byId(a.person).name.split(" ")[0])).join(", ")}. Engineering is at ${pct(1-offNow.filter(a=>byId(a.person).dept==="Engineering").length/ppl.filter(p=>p.dept==="Engineering").length)} capacity.</span><a class="btn sm" href="#timeoff">See cover</a></div>`:""}
+    </div></div>
+    <div class="card"><div class="card-h"><h2>Cost by team</h2><a class="btn sm" href="#costs">Details</a></div>
+      ${canSeeTotals()? `<div class="list">${depts.map(x=>`<div><div class="spread"><span class="row" style="gap:6px"><span class="dept-dot" style="background:${DEPTS[x.d]}"></span>${esc(x.d)} <span class="muted">· ${x.n}</span></span><span class="num">${kmoney(x.c)}/mo</span></div><div class="bar" style="margin-top:6px"><i style="width:${x.c/maxC*100}%;background:${DEPTS[x.d]}"></i></div></div>`).join("")}</div>` : `<p class="muted">Team costs are hidden for this view.</p>`}
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-h"><h2>Who holds the most know-how</h2><a class="btn sm" href="#knowledge">Knowledge map</a></div>
+      <div class="list">${top.map(x=>`<div class="spread">${personCell(x.p)}<span class="row"><span class="pill ${x.r.solo.length?"bad":"neutral"}">${x.r.solo.length} without backup</span><button class="btn sm" data-act="handover" data-id="${x.p.id}">Handover pack</button></span></div>`).join("")}</div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Scenarios in progress</h2><a class="btn sm" href="#scenarios">Compare</a></div>
+      <div class="list">${S.scenarios.map(sc=>{const r=runScenario(sc); return `<div class="spread"><span><b>${esc(sc.name)}</b><br><span class="note">${r.headcount} people · ${r.flags.length} compliance flags · ${r.krisk.length} knowledge risks</span></span><span class="num" style="color:${r.delta<0?"var(--good)":"var(--bad)"}">${canSeeTotals()?signed(r.delta*12)+"/yr":""}</span></div>`;}).join("")}</div>
+    </div>
+  </div>`;
+};
+
+R.people = () => {
+  const q=(S.q||"").toLowerCase(), dept=S.fdept||"";
+  const list=active().filter(p=>(!dept||p.dept===dept)&&(!q||(p.name+" "+p.title+" "+p.dept+" "+COUNTRIES[p.country].name).toLowerCase().includes(q)));
+  const sp=new Set(singlePoints().map(k=>k.owner));
+  const node=p=>`<button class="node ${sp.has(p.id)?"risk":""}" data-act="person" data-id="${p.id}" title="${esc(p.name)}"><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="dept-dot" style="background:${DEPTS[p.dept]}"></span><span class="nm">${esc(p.name)}</span></span><span class="tt">${esc(p.title)}</span><span class="meta"><span class="muted">${esc(p.country)} · ${esc(tenureLabel(p.start))}</span>${canSeeCost(p)?`<span class="num">${kmoney(loaded(p))}</span>`:""}</span></button>`;
+  const tree=id=>{ const kids=reportsOf(id); if(!kids.length) return ""; const leaves=kids.every(k=>!reportsOf(k.id).length); return `<ul${leaves&&kids.length>1?' class="stack"':""}>${kids.map(k=>`<li>${node(k)}${tree(k.id)}</li>`).join("")}</ul>`; };
+  const roots=active().filter(p=>!p.managerId||!byId(p.managerId)||byId(p.managerId).status!=="active");
+  const filtered = q||dept;
+  return head("Org chart","Live from your HR system. Red outlines mark people who hold critical knowledge nobody else has.",
+    `<button class="btn" data-act="import">Import CSV</button><button class="btn" data-act="export-people">Export CSV</button><button class="btn primary" data-act="person-new">Add person</button>`)+
+  lockNote()+
+  `<div class="card"><div class="spread" style="margin-bottom:12px">
+     <div class="row"><input type="search" id="q" placeholder="Search name, role, team or country" value="${esc(S.q||"")}" style="width:280px">
+     <select id="fdept"><option value="">All teams</option>${Object.keys(DEPTS).map(d=>`<option ${d===dept?"selected":""}>${esc(d)}</option>`).join("")}</select></div>
+     <div class="seg" role="group" aria-label="Layout"><button data-act="mode" data-id="chart" aria-pressed="${S.chartMode==="chart"&&!filtered}">Chart</button><button data-act="mode" data-id="table" aria-pressed="${S.chartMode==="table"||!!filtered}">Directory</button></div>
+   </div>
+   ${S.chartMode==="chart"&&!filtered? `<div class="chart-wrap"><ul class="tree">${roots.map(r=>`<li>${node(r)}${tree(r.id)}</li>`).join("")}</ul></div>
+     <div class="row note">${Object.entries(DEPTS).map(([d,c])=>`<span class="row" style="gap:5px"><span class="dept-dot" style="background:${c}"></span>${esc(d)}</span>`).join("")}</div>` :
+   `<div class="tbl-wrap"><table><thead><tr><th>Person</th><th>Team</th><th>Country</th><th>Manager</th><th>Tenure</th><th class="r">Monthly cost</th></tr></thead><tbody>
+    ${list.map(p=>`<tr style="cursor:pointer" data-act="person" data-id="${p.id}"><td>${personCell(p)}</td><td>${esc(p.dept)}</td><td>${esc(COUNTRIES[p.country].name)}</td><td>${esc(byId(p.managerId)?.name||"—")}</td><td>${esc(tenureLabel(p.start))}</td><td class="r">${showCost(p,loaded(p))}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nobody matches “${esc(S.q)}”.</td></tr>`}
+   </tbody></table></div>`}
+  </div>`;
+};
+
+R.costs = () => {
+  const ppl=active();
+  if(!canSeeTotals() && ROLES[S.viewAs].cost==="none") return head("Costs","What every role and team really costs.")+lockNote();
+  const visible=ppl.filter(canSeeCost);
+  const pay=visible.reduce((a,p)=>a+p.salary,0), on=visible.reduce((a,p)=>a+loaded(p)-p.salary,0), tools=toolsMonthly();
+  const countries=Object.entries(COUNTRIES).map(([cc,c])=>({cc,c,ps:visible.filter(p=>p.country===cc)})).filter(x=>x.ps.length);
+  const depts=Object.keys(DEPTS).map(d=>{const ps=visible.filter(p=>p.dept===d);return {d,ps,c:ps.reduce((a,p)=>a+loaded(p),0)}}).filter(x=>x.ps.length);
+  const W=640,H=200,max=Math.max(...depts.map(d=>d.c)),bw=W/depts.length;
+  const bars=depts.map((d,i)=>{const h=(d.c/max)*(H-40);return `<rect x="${i*bw+14}" y="${H-24-h}" width="${bw-28}" height="${h}" rx="4" fill="${DEPTS[d.d]}"></rect><text x="${i*bw+bw/2}" y="${H-24-h-6}" text-anchor="middle">${esc(kmoney(d.c))}</text><text x="${i*bw+bw/2}" y="${H-8}" text-anchor="middle">${esc(d.d.replace(" & "," & "))}</text>`}).join("");
+  return head("Costs","Fully loaded cost per person and team: pay plus employer taxes and contributions for each country, plus software. Pulled from payroll and finance, not a spreadsheet.",`<button class="btn" data-act="export-costs">Export CSV</button>`)+
+  lockNote()+
+  `<div class="grid g4 kpis">
+     <div class="card kpi"><span class="l">Gross pay</span><span class="v">${kmoney(pay)}</span><span class="d muted">per month</span></div>
+     <div class="card kpi"><span class="l">Employer on-costs</span><span class="v">${kmoney(on)}</span><span class="d muted">${pct(on/pay)} on top of pay</span></div>
+     <div class="card kpi"><span class="l">Software</span><span class="v">${canSeeTotals()?kmoney(tools):'<span class="hidden-val">Hidden</span>'}</span><span class="d muted">${S.tools.length} tools</span></div>
+     <div class="card kpi"><span class="l">Cost per head</span><span class="v">${kmoney((pay+on+(canSeeTotals()?tools:0))/visible.length)}</span><span class="d muted">per month, average</span></div>
+   </div>
+   <div class="card"><div class="card-h"><h2>Monthly cost by team</h2></div><div class="tbl-wrap"><svg class="svgchart" viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px" role="img" aria-label="Monthly cost by team">${bars}<line x1="0" x2="${W}" y1="${H-24}" y2="${H-24}" stroke="var(--line)"></line></svg></div></div>
+   <div class="grid g2">
+    <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>By country</h2><span class="note">Employer on-cost rates are typical estimates</span></div><div class="tbl-wrap"><table><thead><tr><th>Country</th><th class="r">People</th><th class="r">On-cost</th><th class="r">Monthly</th></tr></thead><tbody>
+     ${countries.map(x=>`<tr><td>${esc(x.c.name)}</td><td class="r num">${x.ps.length}</td><td class="r num">${pct(x.c.onCost)}</td><td class="r num">${money(x.ps.reduce((a,p)=>a+loaded(p),0))}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Software</h2><span class="note">From QuickBooks</span></div><div class="tbl-wrap"><table><thead><tr><th>Tool</th><th class="r">Seats</th><th class="r">Monthly</th><th class="r">Per person using it</th></tr></thead><tbody>
+     ${S.tools.map(t=>`<tr><td>${esc(t.name)} <span class="note">${esc(t.cat)}</span></td><td class="r num">${t.seats}</td><td class="r num">${canSeeTotals()?money(t.cost*t.seats):"—"}</td><td class="r num">${t.seats>1?money(t.cost):"—"}</td></tr>`).join("")}
+    </tbody></table></div></div>
+   </div>
+   <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Every person</h2><span class="note">Exit cost is an instant estimate; see Compliance for the rules used</span></div><div class="tbl-wrap"><table><thead><tr><th>Person</th><th>Country</th><th class="r">Pay</th><th class="r">Fully loaded</th><th class="r">Annual</th><th class="r">Exit cost estimate</th></tr></thead><tbody>
+    ${visible.sort((a,b)=>loaded(b)-loaded(a)).map(p=>`<tr><td>${personCell(p)}</td><td>${esc(p.country)}</td><td class="r num">${money(p.salary)}</td><td class="r num">${money(loaded(p))}</td><td class="r num">${kmoney(loaded(p)*12)}</td><td class="r num">${money(exitCost(p).total)}</td></tr>`).join("")}
+   </tbody></table></div></div>`;
+};
+
+R.scenarios = () => {
+  const sc=S.scenarios.find(s=>s.id===S.activeScenario)||S.scenarios[0];
+  const hide=!canSeeTotals();
+  if(!sc) return head("Scenarios","Model a change before you make it.",`<button class="btn primary" data-act="sc-new">New scenario</button>`)+`<div class="card"><p>No scenarios yet. Start one to compare options side by side.</p></div>`;
+  const r=runScenario(sc);
+  const desc=c=>{ const p=byId(c.id);
+    if(c.t==="remove") return `Remove <b>${esc(p?.name)}</b> (${esc(p?.title)})`;
+    if(c.t==="add") return `Hire <b>${esc(c.title)}</b> in ${esc(COUNTRIES[c.country].name)} at ${hide?"—":money(c.salary)}/mo`;
+    if(c.t==="salary") return `Change <b>${esc(p?.name)}</b>'s pay to ${hide?"—":money(c.salary)}/mo`;
+    if(c.t==="move") return `Move <b>${esc(p?.name)}</b> to report to ${esc(byId(c.managerId)?.name)}`;
+    if(c.t==="ai") return `AI takes on ${pct(c.pct)} of <b>${esc(p?.name)}</b>'s work · tools ${money(c.tool)}/mo`;
+    if(c.t==="retitle") return `<b>${esc(p?.name)}</b> becomes ${esc(c.title)}${c.dept&&c.dept!==p?.dept?` in ${esc(c.dept)}`:""} · reskilling ${hide?"—":money(1500)}`;
+    if(c.t==="tools") return `${esc(c.label||"Shared AI tools")} · ${hide?"—":money(c.cost)}/mo`; };
+  const opts=active().map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.title)}</option>`).join("");
+  const m = v => hide? '<span class="hidden-val">Hidden</span>' : v;
+  const cmpList=S.compare.map(id=>S.scenarios.find(s=>s.id===id)).filter(Boolean);
+  const base={name:"Today",r:{headcount:active().length,monthly:runScenario({changes:[]}).monthly,delta:0,oneOff:0,payback:null,freedH:0,flags:[],krisk:[]}};
+  const cols=[base,...cmpList.map(s=>({name:s.name,r:runScenario(s),id:s.id}))];
+  return head("Scenarios","Try a restructure, a hire or an AI change, and see the cost, the legal steps and the knowledge at risk before anyone is told.",
+    `<button class="btn" data-act="export-board">Board pack (Markdown)</button><button class="btn primary" data-act="sc-new">New scenario</button>`)+lockNote()+
+  `<div class="card"><div class="card-h"><h2>Compare side by side</h2><span class="note">Tick up to three scenarios to compare</span></div>
+    <div class="chips" style="margin-bottom:12px">${S.scenarios.map(s=>`<label class="chip"><input type="checkbox" data-act="cmp" data-id="${s.id}" ${S.compare.includes(s.id)?"checked":""}> ${esc(s.name)}</label>`).join("")}</div>
+    <div class="cmp">${cols.map(c=>`<div class="card"><h3>${esc(c.name)}</h3><dl>
+      <dt>People</dt><dd>${c.r.headcount}</dd>
+      <dt>Monthly run-rate</dt><dd>${m(kmoney(c.r.monthly))}</dd>
+      <dt>Change per year</dt><dd style="color:${c.r.delta<0?"var(--good)":c.r.delta>0?"var(--bad)":"inherit"}">${m(c.r.delta?signed(c.r.delta*12):"—")}</dd>
+      <dt>One-off costs</dt><dd>${m(c.r.oneOff?kmoney(c.r.oneOff):"—")}</dd>
+      <dt>Pays back in</dt><dd>${c.r.payback!=null?c.r.payback.toFixed(1)+" mo":"—"}</dd>
+      <dt>Potential hours saved by AI</dt><dd>${c.r.freedH?fmt0.format(c.r.freedH)+"/wk":"—"}</dd>
+      <dt>Compliance flags</dt><dd>${c.r.flags.length}</dd>
+      <dt>Knowledge at risk</dt><dd>${c.r.krisk.length}</dd></dl>
+      ${c.id?`<button class="btn sm" data-act="sc-open" data-id="${c.id}">Edit</button>`:""}</div>`).join("")}</div>
+  </div>
+  <div class="card"><div class="card-h"><div class="row"><h2>Edit scenario</h2><select id="scPick">${S.scenarios.map(s=>`<option value="${s.id}" ${s.id===sc.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+    <div class="row"><button class="btn sm" data-act="sc-rename">Rename</button><button class="btn sm" data-act="sc-dup">Duplicate</button><button class="btn sm danger" data-act="sc-del">Delete</button></div></div>
+    <div class="grid g2">
+     <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h3>Changes</h3>
+      ${sc.changes.map((c,i)=>`<div class="change"><span>${desc(c)}</span><button class="btn sm" data-act="ch-del" data-id="${i}" aria-label="Remove change">Remove</button></div>`).join("")||`<p class="muted">No changes yet. Add one below.</p>`}
+      <div class="card" style="background:var(--surface-2);border:0">
+       <div class="form-grid">
+        <div class="field"><label for="chType">Change</label><select id="chType"><option value="remove">Remove a role</option><option value="add">Add a role</option><option value="salary">Change pay</option><option value="move">Change manager</option><option value="ai">Hand work to AI</option></select></div>
+        <div class="field" id="fPerson"><label for="chPerson">Person</label><select id="chPerson">${opts}</select></div>
+        <div class="field" id="fTitle" hidden><label for="chTitle">Job title</label><input type="text" id="chTitle" value="Platform Engineer"></div>
+        <div class="field" id="fDept" hidden><label for="chDept">Team</label><select id="chDept">${Object.keys(DEPTS).map(d=>`<option>${esc(d)}</option>`).join("")}</select></div>
+        <div class="field" id="fCountry" hidden><label for="chCountry">Country</label><select id="chCountry">${Object.entries(COUNTRIES).map(([k,c])=>`<option value="${k}">${esc(c.name)}</option>`).join("")}</select></div>
+        <div class="field" id="fSalary" hidden><label for="chSalary">Monthly pay (USD)</label><input type="number" id="chSalary" value="5000" min="0" step="100"></div>
+        <div class="field" id="fMgr" hidden><label for="chMgr">New manager</label><select id="chMgr">${opts}</select></div>
+        <div class="field" id="fPct" hidden><label for="chPct">Share of work for AI</label><select id="chPct">${[.1,.2,.3,.4,.5].map(v=>`<option value="${v}" ${v===.3?"selected":""}>${pct(v)}</option>`).join("")}</select></div>
+        <div class="field" id="fTool" hidden><label for="chTool">AI tool cost per month</label><input type="number" id="chTool" value="40" min="0" step="10"></div>
+       </div>
+       <div class="row" style="margin-top:10px"><button class="btn primary" data-act="ch-add">Add change</button><span class="note" id="chHint"></span></div>
+      </div>
+     </div>
+     <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <h3>Impact</h3>
+      <div class="grid g2">
+       <div class="card kpi"><span class="l">Change per year</span><span class="v" style="color:${r.delta<0?"var(--good)":"var(--bad)"}">${m(signed(r.delta*12))}</span><span class="d muted">${m(kmoney(r.monthly))}/mo after the change</span></div>
+       <div class="card kpi"><span class="l">One-off costs</span><span class="v">${m(kmoney(r.oneOff))}</span><span class="d muted">${r.payback!=null?"Pays back in "+r.payback.toFixed(1)+" months":"Adds cost; no payback"}</span></div>
+      </div>
+      ${r.exits.length?`<div class="callout"><b>Exit costs</b> (instant estimates)<br>${r.exits.map(e=>`${esc(e.p.name)}: notice ${e.cost.noticeWeeks.toFixed(1)} wks ${m(money(e.cost.notice))} + severance ${m(money(e.cost.severance))}`).join("<br>")}</div>`:""}
+      ${r.hires.length?`<div class="callout"><b>Hiring costs</b>: recruiting at 15% of annual pay plus equipment, ${m(money(r.hires.reduce((a,h)=>a+h.cost,0)))}.</div>`:""}
+      ${r.freedH?`<div class="callout ai"><b>${fmt0.format(r.freedH)} hours a week</b> AI could save, worth about ${m(kmoney(r.freedValue))}/mo of time. That's capacity, not cash: it only becomes a saving if you stop hiring or change roles.</div>`:""}
+      ${r.flags.length?`<div class="callout warn"><b>Legal steps to check</b><br>${r.flags.map(f=>`• ${esc(f.text)}`).join("<br>")}<div class="row" style="margin-top:8px"><button class="btn sm" data-act="case-from-sc" data-id="${sc.id}">Open a compliance case</button></div></div>`:""}
+      ${r.krisk.length?`<div class="callout bad"><b>Knowledge that leaves with them</b><br>${r.krisk.map(x=>`• ${esc(x.k.item)} (${esc(x.k.crit)}) — ${x.backup?`backup: ${esc(x.backup.name)}`:"<b>no backup</b>"}`).join("<br>")}<div class="row" style="margin-top:8px">${[...new Set(r.krisk.map(x=>x.owner.id))].map(id=>`<button class="btn sm" data-act="handover" data-id="${id}">Handover pack: ${esc(byId(id).name.split(" ")[0])}</button>`).join("")}</div></div>`:""}
+      <button class="btn ai" data-act="ai-review" data-id="${sc.id}">Review this scenario with AI</button>
+      <div id="aiReview" class="note"></div>
+     </div>
+    </div></div>`;
+};
+
+const controls = () => `<div class="card"><div class="spread">
+   <div class="row"><span class="note">Horizon</span><div class="seg" role="group" aria-label="Horizon">${Object.entries(HZ).map(([k,h])=>`<button data-act="hz" data-id="${k}" aria-pressed="${S.hz===k}">${h.label}</button>`).join("")}</div></div>
+   <div class="row"><span class="note">Adoption scenario</span><div class="seg" role="group" aria-label="Adoption scenario">${Object.entries(PACE).map(([k,h])=>`<button data-act="pace" data-id="${k}" aria-pressed="${S.pace===k}">${h.label}</button>`).join("")}</div></div>
+   <div class="row"><span class="note" title="Eloundou et al. count a task as exposed when AI can cut its time by at least half">Time saved on exposed tasks</span><div class="seg" role="group" aria-label="Time saved">${[.3,.5,.7].map(v=>`<button data-act="saving" data-id="${v}" aria-pressed="${S.saving===v}">${pct(v)}</button>`).join("")}</div></div>
+   <div class="row"><span class="note" title="Rubi X planning assumption: the share of potential time savings that can realistically be redirected to other work">Realisation</span><div class="seg" role="group" aria-label="Realisation">${REALISE_OPTIONS.map(v=>`<button data-act="realise" data-id="${v}" aria-pressed="${S.realise===v}">${pct(v)}</button>`).join("")}</div></div>
+   <button class="btn sm" data-act="toggle-adopt" aria-expanded="${!!S.showAdopt}">Adoption by team</button>
+  </div>
+  ${S.showAdopt?`<div class="form-grid" style="margin-top:12px">${Object.keys(DEPTS).filter(d=>active().some(p=>p.dept===d)).map(d=>`<div class="field"><label for="ad-${esc(d)}">${esc(d)}: <b class="num">${pct(S.adopt[d])}</b> of typical</label><input type="range" id="ad-${esc(d)}" data-adopt="${esc(d)}" min="0.5" max="1.5" step="0.05" value="${S.adopt[d]}"></div>`).join("")}</div><p class="note" style="margin-top:6px">How fast each team adopts compared with a typical company (100% = typical). It scales how quickly the gap between today's observed use and AI's potential closes. Connect AI usage data to measure it.</p>`:""}
+</div>`;
+
+R.ai = () => {
+  const ppl=active(), hz=S.hz;
+  const rows=ppl.map(p=>({p,f:forecast(p,hz),f0:forecast(p,"now")})).sort((a,b)=>b.f.value-a.f.value);
+  const teams=teamForecast(hz).sort((a,b)=>b.share-a.share);
+  const tot=rows.reduce((a,r)=>a+r.f.shift,0), hrs=rows.reduce((a,r)=>a+r.f.hrs,0), val=rows.reduce((a,r)=>a+r.f.value,0);
+  const heat=["now","y1","y3"].map(h=>({h,t:teamForecast(h)}));
+  const cell=s=>{ const a=Math.min(1,s/0.6); return `background:color-mix(in srgb, var(--ai) ${Math.round(a*85)}%, var(--surface-2));color:${a>.55?"var(--surface)":"var(--ink)"}`; };
+  const sel=byId(S.aiSel)||rows[0].p, sf=forecast(sel,hz), conf=confidence(sel);
+  const auto=rows.reduce((a,r)=>a+r.f.auto,0), assist=rows.reduce((a,r)=>a+r.f.assist,0);
+  const kinds=[{label:"AI does the task (automation)",h:auto},{label:"AI helps a person do it (augmentation)",h:assist}];
+  const top=teams[0];
+  return head("AI impact forecast","Where AI could change the work in your organisation, how much, and how soon. Every number breaks down to the tasks behind it, so you can see why. Exposure is not released capacity: see the layers below.",`<a class="btn primary" href="#redesign">Redesign the org</a>`)+
+  controls()+
+  `<div class="grid g4 kpis">
+    <div class="card kpi"><span class="l">Potential time saving · ${esc(HZ[hz].label)}</span><span class="v" style="color:var(--ai)">${pct(tot/hrs)}</span><span class="d muted">${fmt0.format(tot)} of ${fmt0.format(hrs)} hours a week</span></div>
+    <div class="card kpi"><span class="l">Realistically redeployable</span><span class="v">${(tot*S.realise/40).toFixed(1)} FTE</span><span class="d muted">of ${(tot/40).toFixed(1)} FTE potential, at ${pct(S.realise)} realisation. FTE of time, not people</span></div>
+    <div class="card kpi"><span class="l">Value of redeployable time</span><span class="v">${canSeeTotals()?kmoney(val*S.realise):'<span class="hidden-val">Hidden</span>'}</span><span class="d muted">per month at fully loaded cost. Not a cash saving</span></div>
+    <div class="card kpi"><span class="l">Biggest impact</span><span class="v" style="font-size:1.15rem;font-family:var(--f-display)">${esc(top.d)}</span><span class="d muted">${pct(top.share)} of the team's work</span></div>
+  </div>
+  <div class="grid g2">
+   <div class="card"><div class="card-h"><h2>When it could land, by team</h2><span class="note">Share of each team's working time AI could save</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Team</th>${heat.map(x=>`<th class="r">${esc(HZ[x.h].label)}</th>`).join("")}</tr></thead><tbody>
+     ${teams.map(t=>`<tr><td>${esc(t.d)} <span class="note">· ${t.n}</span></td>${heat.map(x=>{const v=x.t.find(y=>y.d===t.d);return `<td class="r"><span class="pill num" style="${cell(v.share)}">${pct(v.share)}</span></td>`}).join("")}</tr>`).join("")}
+    </tbody></table></div></div>
+   <div class="card"><div class="card-h"><h2>How the work moves</h2><span class="note">${esc(HZ[hz].label)}, hours a week</span></div>
+    <div class="list">${kinds.map(k=>`<div><div class="spread"><span>${esc(k.label)}</span><span class="num">${fmt0.format(k.h)} h</span></div><div class="bar ai" style="margin-top:6px"><i style="width:${k.h/Math.max(auto,assist)*100}%"></i></div></div>`).join("")}</div>
+    <p class="note" style="margin-top:10px">Split from how people actually use AI on each task in the Anthropic Economic Index. Where AI does the task, roles can be redesigned; where it helps, the same people get faster.</p>
+    <div class="callout" style="margin-top:10px">Today, observed use covers <b>${pct(rows.reduce((a,r)=>a+r.f.exposedNow*r.f.hrs,0)/hrs)}</b> of working time; AI could theoretically speed up <b>${pct(rows.reduce((a,r)=>a+(r.f.occ?r.f.occ.tasks.reduce((x,t)=>x+t[1]*t[3],0):0),0)/hrs)}</b>. The forecast closes that gap over time.</div></div>
+  </div>
+  <div class="grid g2">
+   <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Where impact could land first</h2><span class="note">Ranked by value of potential time saving</span></div><div class="tbl-wrap"><table><thead><tr><th>Person</th><th>Today → ${esc(HZ[hz].label)}</th><th class="r">Hrs/wk</th><th>Outlook</th></tr></thead><tbody>
+    ${rows.map(({p,f,f0})=>{const v=verdictOf(f.share);return `<tr style="cursor:pointer" data-act="ai-sel" data-id="${p.id}"><td>${personCell(p)}</td><td style="min-width:120px"><div class="bar ai" style="position:relative"><i style="width:${f.share*100}%;opacity:.45;position:absolute"></i><i style="width:${f0.share*100}%;position:absolute"></i></div><span class="note num">${pct(f0.share)} → ${pct(f.share)}</span></td><td class="r num">${f.shift.toFixed(0)}</td><td><span class="pill ${v[1]}">${v[0]}</span></td></tr>`}).join("")}
+   </tbody></table></div></div>
+   <div class="card"><div class="card-h"><h2>${esc(sel.name)}</h2><span class="pill ${conf[1]}" title="${esc(conf[2])}">${esc(conf[0])}</span></div>
+     <p class="muted" style="margin-bottom:6px">${esc(sel.title)} · ${esc(sel.dept)}${sf.occ?` · O*NET: ${esc(sf.occ.title)} (${esc(sel.soc)})`:""}</p>
+     <p style="margin-bottom:10px">By ${esc(HZ[hz].label.toLowerCase())}: <b>${pct(sf.exposed)}</b> of their time is on tasks AI can speed up (today ${pct(sf.exposedNow)}), freeing about <b>${sf.shift.toFixed(0)} h a week</b>.</p>
+     ${sf.occ?`<div class="row" style="margin-bottom:10px"><span class="pill neutral" title="Anthropic Economic Index, labor market impacts (March 2026)">Anthropic observed exposure: ${sf.occ.obs!=null?pct(sf.occ.obs):"n/a"}</span><span class="pill neutral" title="Microsoft Research, Working with AI (2025)">Microsoft AI applicability: ${sf.occ.ms!=null?sf.occ.ms.toFixed(2):"n/a"}</span></div>`:""}
+     <div class="list">${sf.rows.map(t=>`<div><div class="spread" style="align-items:flex-start"><span title="${esc(t.name)}" style="min-width:0;flex:1 1 240px">${esc(t.name.length>95?t.name.slice(0,92)+"…":t.name)} ${t.au!=null?`<span class="pill ${t.au>=.5?"warn":"acc"}" style="font-size:.66rem">${t.au>=.5?"AI does it":"AI helps"}</span>`:""}</span><span class="num note">${t.h.toFixed(1)} h · ${pct(t.now)} → ${pct(t.at)}</span></div><div class="bar ai" style="margin-top:6px;position:relative"><i style="width:${t.at*100}%;opacity:.45;position:absolute"></i><i style="width:${t.now*100}%;position:absolute"></i></div></div>`).join("")}</div>
+     <p class="note" style="margin-top:8px">${esc(conf[2])}. Bars: dark is observed use today, light is the forecast exposure.</p>
+     <div class="row" style="margin-top:12px"><button class="btn" data-act="ai-to-sc" data-id="${sel.id}">Add to a scenario</button><button class="btn ai" data-act="ai-plan" data-id="${sel.id}">Draft a transition plan with AI</button></div>
+     <div id="aiPlan" class="msg a" style="margin-top:12px" hidden></div>
+   </div>
+  </div>
+  <div class="card"><div class="spread"><h3>How the forecast works</h3><a class="btn sm" href="#method">Method & sources</a></div><p class="note" style="margin-top:6px;max-width:90ch">Each job title maps to an O*NET occupation and its real task list, weighted by how often and how important each task is. Each task carries its theoretical AI exposure (Eloundou et al., 2023) and its observed use today (Anthropic Economic Index). The forecast closes the gap between the two along an adoption curve set by the AI-progress setting, adjusted by each team's adoption speed.</p></div>`;
+};
+
+R.redesign = () => {
+  const rd=redesign(), st=STRAT[rd.strategy], hide=!canSeeTotals();
+  const m=v=>hide?'<span class="hidden-val">Hidden</span>':v;
+  const by=k=>rd.moves.filter(x=>x.kind===k);
+  const KL={redesign:["Redesign role","warn"],redeploy:["Move to growth role","acc"],absorb:["Absorb combined work","neutral"],augment:["Augment with AI","good"],newrole:["New role","ai"],atrisk:["Needs a people decision","bad"]};
+  const order=["newrole","redeploy","redesign","absorb","atrisk","augment"];
+  const teamRows=rd.teamsBefore.map(t=>{ const a=rd.teamsAfter.find(x=>x.d===t.d)||{n:0}; const afterShift=rd.after.filter(p=>p.dept===t.d).reduce((s,p)=>s+(rd.F[p.id]?rd.F[p.id].shift:0),0); const afterHrs=rd.after.filter(p=>p.dept===t.d).reduce((s,p)=>s+(rd.F[p.id]?rd.F[p.id].hrs:40),0); return {d:t.d,b:t.n,a:a.n,bh:t.hrs,ah:afterHrs,ai:afterShift}; });
+  rd.teamsAfter.filter(x=>!rd.teamsBefore.some(t=>t.d===x.d)).forEach(x=>teamRows.push({d:x.d,b:0,a:x.n,bh:0,ah:x.hrs,ai:0}));
+  const maxH=Math.max(...teamRows.map(t=>Math.max(t.bh,t.ah)));
+  const after=rd.after;
+  const node=p=>`<div class="node" style="${p.kind&&p.kind!=="keep"&&p.kind!=="augment"?"border-color:var(--ai)":""}"><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="dept-dot" style="background:${DEPTS[p.dept]}"></span><span class="nm">${esc(p.name)}</span></span><span class="tt">${esc(p.title)}</span><span class="meta"><span class="pill ${KL[p.kind]?.[1]||"neutral"}" style="font-size:.66rem">${esc(KL[p.kind]?.[0]||"No change")}</span></span></div>`;
+  const kids=id=>after.filter(x=>x.managerId===id);
+  const tree=id=>{ const k=kids(id); if(!k.length) return ""; const leaves=k.every(x=>!kids(x.id).length); return `<ul${leaves&&k.length>1?' class="stack"':""}>${k.map(x=>`<li>${node(x)}${tree(x.id)}</li>`).join("")}</ul>`; };
+  const roots=after.filter(p=>!p.managerId||!after.some(x=>x.id===p.managerId));
+  return head("Org redesign","A proposed new shape for the organisation, built from the forecast. Pick how far to go; every change says why, what it costs and what it risks. Apply it as a scenario to test it further.",
+    `<button class="btn" data-act="export-redesign">Export plan</button><button class="btn primary" data-act="apply-redesign">Apply as scenario</button>`)+lockNote()+
+  controls()+
+  `<div class="card"><div class="spread"><div class="seg" role="group" aria-label="Approach">${Object.entries(STRAT).map(([k,s])=>`<button data-act="strategy" data-id="${k}" aria-pressed="${S.strategy===k}">${esc(s.label)}</button>`).join("")}</div><span class="note" style="max-width:70ch">${esc(st.desc)}</span></div></div>
+  <div class="grid g4 kpis">
+    <div class="card kpi"><span class="l">Roles changing</span><span class="v">${by("redesign").length+by("redeploy").length+by("absorb").length}</span><span class="d muted">${by("redesign").length} redesigned · ${by("redeploy").length} moved · ${by("absorb").length} absorbing work</span></div>
+    <div class="card kpi"><span class="l">Capacity reinvested in growth</span><span class="v" style="color:var(--good)">${m(kmoney(rd.reinvested))}</span><span class="d muted">per month of people's time moved to growth roles</span></div>
+    <div class="card kpi"><span class="l">Running cost change</span><span class="v" style="color:${rd.monthlyDelta<=0?"var(--good)":"var(--ink)"}">${m(signed(rd.monthlyDelta))}</span><span class="d muted">per month: AI tools${rd.hireMonthly?", new hire":""}${rd.payrollSaved?", roles at risk":""}</span></div>
+    <div class="card kpi"><span class="l">One-off costs</span><span class="v">${m(kmoney(rd.oneOff))}</span><span class="d muted">reskilling${rd.exitCosts?", exits":""}${rd.hireOneOff?", hiring":""}</span></div>
+  </div>
+  ${rd.atRisk.length?`<div class="callout bad"><b>${rd.atRisk.length} role${rd.atRisk.length>1?"s":""} flagged for a people decision.</b> Rubi X suggests who is affected only from workload, never from performance. Before anyone is told, use a fair selection process, check the legal steps in Scenarios and Compliance, and look for redeployment first.</div>`:""}
+  <div class="card"><div class="card-h"><h2>Team shape, before and after</h2><span class="note">Bars: human hours a week · amber: work AI could support after the redesign</span></div>
+    <div class="list">${teamRows.map(t=>`<div><div class="spread"><span class="row" style="gap:6px"><span class="dept-dot" style="background:${DEPTS[t.d]}"></span>${esc(t.d)}</span><span class="num note">${t.b} → <b>${t.a}</b> people</span></div>
+      <div style="display:grid;grid-template-columns:52px 1fr;gap:4px 8px;align-items:center;margin-top:6px;font-size:.72rem" class="muted">
+       <span>Before</span><div class="bar" style="height:10px"><i style="width:${t.bh/maxH*100}%;background:${DEPTS[t.d]}"></i></div>
+       <span>After</span><div class="bar" style="height:10px;display:flex"><i style="width:${(t.ah-t.ai)/maxH*100}%;background:${DEPTS[t.d]};border-radius:99px 0 0 99px"></i><i style="width:${t.ai/maxH*100}%;background:var(--ai);border-radius:0 99px 99px 0"></i></div>
+      </div></div>`).join("")}</div></div>
+  <div class="card"><div class="card-h"><h2>Proposed changes</h2><div class="seg" role="group" aria-label="Layout"><button data-act="rdview" data-id="moves" aria-pressed="${S.rdView==="moves"}">List</button><button data-act="rdview" data-id="chart" aria-pressed="${S.rdView==="chart"}">New org chart</button></div></div>
+   ${S.rdView==="chart"? `<div class="chart-wrap"><ul class="tree">${roots.map(r=>`<li>${node(r)}${tree(r.id)}</li>`).join("")}</ul></div>` :
+   order.filter(k=>by(k).length).map(k=>`<h3 style="margin:14px 0 6px"><span class="pill ${KL[k][1]}">${esc(KL[k][0])}</span> <span class="note">${by(k).length}</span></h3><div class="list">${by(k).map(x=>`<div class="spread" style="align-items:flex-start">${x.p?personCell(x.p, x.to?`${x.p.title} → ${x.to}`:x.p.title):`<div class="person"><span class="avatar" style="background:var(--ai-soft);color:var(--ai)">+</span><div class="t"><b>${esc(x.title)}</b><span>${x.filledBy?"Filled internally by "+esc(x.filledBy.name):"New hire"}</span></div></div>`}<span class="note" style="max-width:52ch;flex:1 1 260px">${esc(x.why)}${x.kind==="atrisk"&&canSeeCost(x.p)?` Exit estimate ${money(exitCost(x.p).total)}.`:""}</span></div>`).join("")}</div>`).join("")}
+  </div>
+  ${rd.spans.length?`<div class="card"><h2>Spans of control</h2><div class="list" style="margin-top:8px">${rd.spans.map(s=>`<div>${esc(s.m.name)} would manage <b>${s.n}</b> ${s.n===1?"person":"people"} (now ${s.before}). ${s.n<=1?"Consider merging this team into a neighbouring one.":"Consider a team lead; AI cuts admin, not coaching time."}</div>`).join("")}</div></div>`:""}
+  <div class="row"><button class="btn ai" data-act="explain-redesign">Explain this redesign for the board</button></div>
+  <div id="rdExplain" class="msg a" hidden></div>`;
+};
+
+/* ---------- AI spend & return ----------
+   Sample data for Harbourline Labs. In a live account: spend from billing and expense claims, licences and
+   active users from each tool's admin page, hours saved from a two-question monthly pulse. */
+const AI_SPEND_TOOLS = [
+  {id:"chatgpt", name:"ChatGPT Team", kind:"assistant", teams:["Leadership","Product & Design","Marketing","Operations","People","Sales"], seats:11, active:9, seat:30, hrs:2.5},
+  {id:"copilot", name:"GitHub Copilot Business", kind:"coding", teams:["Engineering"], seats:8, active:7, seat:19, hrs:3.5},
+  {id:"claude", name:"Claude Team", kind:"assistant", teams:["Product & Design","Marketing"], seats:6, active:3, seat:30, hrs:2},
+  {id:"zendeskai", name:"Zendesk AI agents", kind:"support", teams:["Operations"], seats:2, active:2, seat:50, hrs:4},
+  {id:"gong", name:"Gong", kind:"sales", teams:["Sales"], seats:5, active:3, seat:120, hrs:1},
+  {id:"otter", name:"Otter Business", kind:"meeting", teams:["Leadership","Sales","People"], seats:8, active:3, seat:20, hrs:.5},
+  {id:"fireflies", name:"Fireflies", kind:"meeting", teams:["Sales"], seats:4, active:1, seat:19, hrs:.5},
+  {id:"grammarly", name:"Grammarly Business", kind:"writing", teams:["Marketing"], seats:4, active:4, seat:15, hrs:1}
+];
+const AI_KIND = {assistant:"General assistant",coding:"Coding",support:"Customer support",sales:"Sales calls",meeting:"Meeting notes",writing:"Writing"};
+const FUND_HINT = {"Engineering":"coding assistants and code review","Sales":"call notes, research and proposal drafting","Operations":"support automation and reporting","Marketing":"drafting and design tools","People":"policy questions, job descriptions and onboarding","Product & Design":"research synthesis and prototyping","Leadership":"briefings, board packs and analysis"};
+const HRS_MONTH = 52*40/12; // working hours in a month
+function aiSpend(){
+  const rz = S.realise ?? REALISE_DEFAULT, ppl = active();
+  const teamN = d => ppl.filter(p=>p.dept===d).length;
+  const teamHourly = ds => { const ps=ppl.filter(p=>ds.includes(p.dept)); return ps.length? ps.reduce((a,p)=>a+loaded(p),0)/ps.length/HRS_MONTH : 0; };
+  const kinds = {}; AI_SPEND_TOOLS.forEach(t=>(kinds[t.kind]=kinds[t.kind]||[]).push(t.name));
+  const pot = {}; teamForecast("y1").forEach(t=>pot[t.d]=t);
+  const rows = AI_SPEND_TOOLS.map(t=>{
+    const cost = t.seats*t.seat, util = t.active/t.seats, hourly = teamHourly(t.teams);
+    const hours = t.active*t.hrs*52/12, value = hours*hourly*rz, ret = cost? value/cost : 0;
+    const reach = t.teams.reduce((a,d)=>a+teamN(d),0), potShare = (()=>{ const ts=t.teams.map(d=>pot[d]).filter(Boolean); const h=ts.reduce((a,x)=>a+x.hrs,0); return h? ts.reduce((a,x)=>a+x.shift,0)/h : 0; })();
+    const keep = Math.min(t.seats, Math.ceil(t.active*1.15)), saveYear = (t.seats-keep)*t.seat*12;
+    const extra = Math.max(0, reach - t.seats), extraValue = extra*(value/Math.max(1,t.active))*.7, extraCost = extra*t.seat;
+    const overlap = kinds[t.kind].length>1 ? kinds[t.kind].filter(n=>n!==t.name) : [];
+    let verdict;
+    if(util < .4 || ret < 1) verdict = {k:"cut", label:"Review or cut", cls:"bad", why: util < .4 ? `Only ${pct(util)} of licences are used.` : `The time it saves is worth less than it costs.`};
+    else if(util < .7) verdict = {k:"size", label:"Right-size", cls:"warn", why:`${t.seats-keep} licences unused: keeping ${keep} leaves headroom for growth.`};
+    else if(ret >= 3 && potShare >= .15 && extra > 0) verdict = {k:"invest", label:"Invest more", cls:"acc", why:`Strong return, well used, and ${extra} more ${extra===1?"person":"people"} in these teams ${extra===1?"has":"have"} high AI potential.`};
+    else verdict = {k:"keep", label:"Keep", cls:"good", why:"Well used and paying for itself."};
+    return {...t, cost, util, hourly, hours, value, ret, reach, potShare, keep, saveYear, extra, extraValue, extraCost, overlap, verdict};
+  });
+  const cost = rows.reduce((a,r)=>a+r.cost,0), value = rows.reduce((a,r)=>a+r.value,0);
+  const unusedYear = rows.reduce((a,r)=>a+(r.seats-r.active)*r.seat*12,0);
+  // Where to fund next: teams with high potential and little of it supported by tools today.
+  const fund = Object.keys(DEPTS).map(d=>{ const f=pot[d]; if(!f) return null;
+    const supported = rows.filter(r=>r.teams.includes(d)).reduce((a,r)=>a + r.active*r.hrs*(teamN(d)/Math.max(1,r.reach)), 0);
+    const potential = f.shift*rz, gap = Math.max(0, potential - supported);
+    return {d, n:f.n, share:f.share, potential, supported, gap, value: gap*52/12*teamHourly([d])};
+  }).filter(Boolean).sort((a,b)=>b.value-a.value);
+  return {rows, cost, value, ret: cost? value/cost : 0, unusedYear, fund, rz};
+}
+R.aispend = () => {
+  const A = aiSpend(), see = canSeeTotals(), M = v => see? money(v) : '<span class="hidden-val">Hidden</span>', KM = v => see? kmoney(v) : '<span class="hidden-val">Hidden</span>';
+  const x = v => (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,"") + "×";
+  const maxBar = Math.max(...A.rows.map(r=>Math.max(r.cost, r.value)));
+  const order = {invest:0, keep:1, size:2, cut:3};
+  const rows = [...A.rows].sort((a,b)=>order[a.verdict.k]-order[b.verdict.k] || b.ret-a.ret);
+  const counts = k => A.rows.filter(r=>r.verdict.k===k).length;
+  return head("AI spend & return","Is each AI tool paying off? What it costs, how many people use it, the time it saves and what that time is worth, with a recommendation to keep, right-size, cut or invest more.")+
+  lockNote()+
+  `<div class="callout" style="margin-bottom:14px"><b>Sample data.</b> In a live account, spend comes from billing and expense claims (AI tools are often bought on cards, outside the software ledger), licences and active users from each tool's admin page, and hours saved from a two-question monthly pulse. Connecting those sources is planned; the <a href="#integrations">connections</a> shown are simulated.</div>
+   <div class="grid g4 kpis">
+     <div class="card kpi"><span class="l">AI tool spend</span><span class="v">${KM(A.cost)}</span><span class="d muted">per month, ${A.rows.length} tools</span></div>
+     <div class="card kpi"><span class="l">Value of time saved</span><span class="v">${KM(A.value)}</span><span class="d muted">per month, pay cost at ${pct(A.rz)} realisation, not cash</span></div>
+     <div class="card kpi"><span class="l">Return on AI spend</span><span class="v">${x(A.ret)}</span><span class="d muted">value of time saved ÷ spend</span></div>
+     <div class="card kpi"><span class="l">Unused licences</span><span class="v">${KM(A.unusedYear)}</span><span class="d muted">a year on licences nobody used last month</span></div>
+   </div>
+   <div class="card"><div class="spread">
+     <div class="row"><span class="note" title="Rubi X planning assumption: the share of reported time savings that turns into useful work elsewhere">Realisation</span><div class="seg" role="group" aria-label="Realisation">${REALISE_OPTIONS.map(v=>`<button data-act="realise" data-id="${v}" aria-pressed="${S.realise===v}">${pct(v)}</button>`).join("")}</div></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill acc">Invest more ${counts("invest")}</span><span class="pill good">Keep ${counts("keep")}</span><span class="pill warn">Right-size ${counts("size")}</span><span class="pill bad">Review or cut ${counts("cut")}</span></div>
+   </div></div>
+   <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Tool by tool</h2><span class="note">Monthly figures</span></div><div class="tbl-wrap"><table><thead><tr><th>Tool</th><th class="r">Licences</th><th class="r">Active</th><th>Cost vs value of time saved</th><th class="r">Return</th><th>Recommendation</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b><br><span class="note">${esc(AI_KIND[r.kind])} · ${esc(r.teams.length>3?"Most teams":r.teams.join(", "))}</span></td>
+      <td class="r num">${r.seats}</td><td class="r num">${r.active}<br><span class="note">${pct(r.util)}</span></td>
+      <td style="min-width:190px"><div class="sbar" aria-hidden="true"><i class="c" style="width:${r.cost/maxBar*100}%"></i></div><div class="sbar" aria-hidden="true"><i class="v" style="width:${r.value/maxBar*100}%"></i></div><span class="note num">Cost ${M(r.cost)} · value ${M(r.value)} · ${fmt0.format(r.hours)} h saved</span></td>
+      <td class="r num"><b>${x(r.ret)}</b></td>
+      <td style="min-width:220px"><span class="pill ${r.verdict.cls}">${r.verdict.label}</span><div class="note" style="margin-top:4px">${esc(r.verdict.why)}${r.verdict.k==="size"&&see?` Saves about ${money(r.saveYear)} a year.`:""}${r.verdict.k==="cut"&&see?` Cutting it would save up to ${money(r.cost*12)} a year.`:""}${r.verdict.k==="invest"&&see?` Extending to ${r.extra} more ${r.extra===1?"person":"people"}: about ${money(r.extraCost)} a month for an estimated ${money(r.extraValue)} of time.`:""}${r.overlap.length?` Overlaps with ${esc(r.overlap.join(", "))}: consider standardising on one.`:""}</div></td></tr>`).join("")}
+   </tbody></table></div><p class="note" style="padding:0 16px 14px">Bars: <span class="kc"></span> monthly cost, <span class="kv"></span> estimated value of time saved. Return = value of time saved ÷ cost.</p></div>
+   <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Where to fund next</h2><span class="note">Teams where AI could save the most time within 12 months that today's tools don't yet support</span></div><div class="tbl-wrap"><table><thead><tr><th>Team</th><th class="r">People</th><th class="r">Potential (12 months)</th><th class="r">Supported today</th><th class="r">Not yet supported</th><th class="r">Worth</th><th>Where to look</th></tr></thead><tbody>
+    ${A.fund.map((f,i)=>`<tr><td><b>${esc(f.d)}</b>${i<2&&f.gap>1?' <span class="pill acc">Fund next</span>':""}</td><td class="r num">${f.n}</td><td class="r num">${fmt0.format(f.potential)} h/wk</td><td class="r num">${fmt0.format(f.supported)} h/wk</td><td class="r num">${fmt0.format(f.gap)} h/wk</td><td class="r num">${M(f.value)}/mo</td><td class="note">${f.gap<1?"Covered today: measure before adding tools":esc(FUND_HINT[f.d]||"General AI assistants")}</td></tr>`).join("")}
+   </tbody></table></div><p class="note" style="padding:0 16px 14px">Potential is the Rubi X forecast at ${pct(A.rz)} realisation (see <a href="#ai">AI impact forecast</a>); supported is the hours people report saving with today's tools. Use it to decide where a pilot is worth funding, then measure it here.</p></div>
+   <div class="card"><h2>How this is worked out</h2><div class="grid g2" style="margin-top:8px">
+     <div class="note"><b>Spend</b> = licences × price per licence. <b>Utilisation</b> = active users in the last 30 days ÷ licences. <b>Right-size</b> keeps active users plus 15% headroom.</div>
+     <div class="note"><b>Value of time saved</b> = active users × hours saved per week (self-reported, which tends to overstate) × the team's fully loaded hourly cost × realisation. It is pay cost, not a cash saving, and it is not a measure of quality.</div>
+     <div class="note"><b>Recommendation</b>: review or cut under 40% utilisation or under 1× return; right-size under 70% utilisation; invest more at 3× or better where the forecast shows high potential and some people still lack the tool (new users assumed to get 70% of today's benefit).</div>
+     <div class="note"><b>Planned:</b> monthly refresh from tool admin pages and billing, actual against forecast by team, and a quarterly AI investment report for the board. These thresholds are Rubi X assumptions, not research findings.</div>
+   </div></div>`;
+};
+
+R.method = () => {
+  const ppl=active(), used=[...new Set(ppl.map(p=>p.soc).filter(c=>OCC[c]))];
+  const L=["now","y1","y3"].map(h=>({h,v:Object.keys(PACE).map(k=>({k,v:diffusion(h,k)}))}));
+  return head("Method & sources","How Rubi X predicts AI's impact, which published research it uses, and where its limits are.")+
+  `<div class="card"><h2>Five layers, kept separate</h2><div class="list" style="margin-top:8px">
+    <div><b>1. AI exposure</b> <span class="pill acc">Published research</span> The share of each task's time that AI could, in principle, speed up by at least half (Eloundou et al., on O*NET tasks). A ceiling, not a forecast.</div>
+    <div><b>2. Observed adoption</b> <span class="pill acc">Published research</span> How much each task is actually seen being done with AI today (Anthropic Economic Index task penetration).</div>
+    <div><b>3. Potential time saving</b> <span class="pill warn">Rubi X model</span> Adoption moves from today towards the ceiling along a logistic curve (conservative, expected or accelerated scenario), multiplied by the time saved on AI-supported tasks (${pct(S.saving)}, adjustable).</div>
+    <div><b>4. Realisable capacity</b> <span class="pill warn">Rubi X assumption</span> Only part of saved time can realistically be redirected: ${pct(S.realise)} by default, adjustable. Shown as full-time equivalents (FTE) of time, never as people or roles to remove.</div>
+    <div><b>5. Financial value</b> <span class="pill warn">Rubi X model</span> Realisable capacity × fully loaded pay. It is the value of time that could be redirected, not a cash saving: it becomes one only if hiring or spending actually changes.</div>
+   </div></div>
+   <div class="card"><h2>How the layers are calculated</h2><div class="list" style="margin-top:8px">
+    <div><b>1. Tasks and time.</b> Each job title is matched to an occupation in O*NET 31.0, the US Department of Labor's database of occupations and tasks. Each task's share of a 40-hour week comes from O*NET's importance and frequency ratings (importance × log of yearly frequency). The top 8 tasks are shown; the rest are grouped as "Other tasks".</div>
+    <div><b>2. Potential exposure.</b> For each task, the share AI could theoretically speed up by at least half, from Eloundou et al. (2023), averaging the human and GPT-4 ratings. The expected scenario uses their β measure (E1 + ½E2); the accelerated scenario uses γ (E1 + E2); the conservative scenario uses the midpoint of α (E1 only) and β.</div>
+    <div><b>3. Observed use today.</b> The task penetration from Anthropic's labor market impacts data (March 2026): how much each task is actually seen being done with AI in work settings, with automated use weighted fully and assisted use half. Each task's split between AI doing it and AI helping comes from the Anthropic Economic Index.</div>
+    <div><b>4. The path between them.</b> Exposure moves from today's observed level towards the potential along a logistic adoption curve. Its midpoint is ${PACE.faster.mid} months away in the accelerated scenario, ${PACE.expected.mid} in the expected scenario and ${PACE.slower.mid} in the conservative scenario (Rubi X assumptions), with each team's adoption speed scaling how much of the gap closes. Potential time saving = AI-supported hours × time saved on those tasks (${pct(S.saving)} now; Eloundou et al. define exposure as at least a 50% time reduction). Realisable capacity = potential time saving × ${pct(S.realise)} realisation.</div>
+   </div></div>
+   <div class="grid g2">
+    <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Share of the gap closed</h2></div><div class="tbl-wrap"><table><thead><tr><th>Horizon</th>${Object.values(PACE).map(p=>`<th class="r">${esc(p.label)}</th>`).join("")}</tr></thead><tbody>${L.map(r=>`<tr><td>${esc(HZ[r.h].label)}</td>${r.v.map(x=>`<td class="r num">${pct(x.v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h2>Cross-checks</h2><p class="note" style="margin-top:6px">For every occupation, Rubi X also shows two independent published scores: Anthropic's occupation-level observed exposure and Microsoft's AI applicability score from Copilot conversations. They measure overlap between AI and the work, not job loss, and Microsoft says so explicitly. Large disagreements are a signal to look closer at that role.</p></div>
+   </div>
+   <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Occupations in use here</h2><span class="note">${used.length} of ${Object.keys(OCC).length} in the built-in library</span></div><div class="tbl-wrap"><table><thead><tr><th>O*NET occupation</th><th class="r">People</th><th class="r">Potential (β)</th><th class="r">Observed today</th><th class="r">Anthropic observed exposure</th><th class="r">Microsoft applicability</th></tr></thead><tbody>
+    ${used.map(c=>{const o=OCC[c];const b=o.tasks.reduce((a,t)=>a+t[1]*t[3],0)/40, n=o.tasks.reduce((a,t)=>a+t[1]*Math.min(t[5],t[4]),0)/40;return `<tr><td>${esc(o.title)} <span class="note mono">${esc(c)}</span></td><td class="r num">${ppl.filter(p=>p.soc===c).length}</td><td class="r num">${pct(b)}</td><td class="r num">${pct(n)}</td><td class="r num">${o.obs!=null?pct(o.obs):"—"}</td><td class="r num">${o.ms!=null?o.ms.toFixed(2):"—"}</td></tr>`}).join("")}
+   </tbody></table></div></div>
+   <div class="card"><h2>Sources</h2><div class="list" style="margin-top:8px">
+    <div><a href="https://www.onetcenter.org/database.html" target="_blank" rel="noopener">O*NET 31.0 Database</a>, US Department of Labor. Task statements and task ratings. CC BY 4.0.</div>
+    <div><a href="https://arxiv.org/abs/2303.10130" target="_blank" rel="noopener">Eloundou, Manning, Mishkin &amp; Rock (2023), GPTs are GPTs</a>. Task-level exposure labels (<a href="https://github.com/openai/GPTs-are-GPTs" target="_blank" rel="noopener">data</a>).</div>
+    <div><a href="https://www.anthropic.com/research/labor-market-impacts" target="_blank" rel="noopener">Anthropic (2026), Labor market impacts of AI</a>, and the <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" target="_blank" rel="noopener">Anthropic Economic Index dataset</a>. Task penetration, occupation observed exposure, automation vs augmentation.</div>
+    <div><a href="https://arxiv.org/abs/2507.07935" target="_blank" rel="noopener">Tomlinson et al. (2025), Working with AI</a>, Microsoft Research (<a href="https://github.com/microsoft/working-with-ai" target="_blank" rel="noopener">data</a>). Occupation AI applicability scores.</div>
+    <div><a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/" target="_blank" rel="noopener">METR (2025), Measuring AI ability to complete long tasks</a>. Context for the accelerated scenario.</div>
+   </div></div>
+   <div class="card"><h2>Limits</h2><div class="list" style="margin-top:8px">
+    <div>Exposure is not job loss. These sources measure where AI overlaps with tasks; most occupations change shape rather than disappear.</div>
+    <div>O*NET describes US occupations. Roles elsewhere are mapped to the closest US equivalent; the ILO's global index (ISCO-08) is the next source to add for non-US staff.</div>
+    <div>Observed use comes from one AI provider's traffic, so today's figures understate total use. Connecting a company's own AI usage data replaces this with measured adoption.</div>
+    <div>The adoption-curve timing is an assumption, not a measured fact. Change the AI-progress setting to see the range.</div>
+    <div>Task time shares come from importance and frequency ratings, not time studies. Connected work tools give a better measure for each company.</div>
+   </div></div>`;
+};
+
+R.knowledge = () => {
+  const ppl=active();
+  const rows=S.knowledge.filter(k=>byId(k.owner)?.status==="active").sort((a,b)=>(!!a.backup-!!b.backup)||(["High","Medium","Low"].indexOf(a.crit)-["High","Medium","Low"].indexOf(b.crit)));
+  const opts=sel=>`<option value="">No backup</option>`+ppl.map(p=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.name)}</option>`).join("");
+  const covered=S.knowledge.filter(k=>k.backup).length;
+  return head("Knowledge","Who owns what your company depends on, who could step in, and a handover pack for anyone who leaves. Ownership is read from connected tools; nothing is copied out of them.",
+    `<button class="btn primary" data-act="k-new">Add knowledge area</button>`)+
+  `<div class="grid g3">
+    <div class="card kpi"><span class="l">Areas covered by a backup</span><span class="v">${covered}/${S.knowledge.length}</span><span class="d"><div class="bar"><i style="width:${covered/S.knowledge.length*100}%"></i></div></span></div>
+    <div class="card kpi"><span class="l">Business-critical, no backup</span><span class="v" style="color:var(--bad)">${rows.filter(k=>!k.backup&&k.crit==="High").length}</span><span class="d muted">Fix these first</span></div>
+    <div class="card kpi"><span class="l">Documents mapped</span><span class="v">${S.knowledge.reduce((a,k)=>a+k.docs,0)}</span><span class="d muted">across ${new Set(S.knowledge.map(k=>k.source)).size} tools</span></div>
+   </div>
+   <div class="card pad0"><div class="tbl-wrap"><table><thead><tr><th>Knowledge area</th><th>Owner</th><th>Importance</th><th>Backup</th><th>Source</th><th></th></tr></thead><tbody>
+    ${rows.map(k=>{const o=byId(k.owner);return `<tr><td><b>${esc(k.item)}</b><br><span class="note">${k.docs} docs</span></td><td>${personCell(o)}</td><td>${critPill(k.crit)}</td><td><select data-act="k-backup" data-id="${k.id}" aria-label="Backup for ${esc(k.item)}" style="${k.backup?"":"border-color:var(--bad)"}">${opts(k.backup)}</select></td><td>${esc(k.source)}</td><td><button class="btn sm" data-act="handover" data-id="${o.id}">Handover pack</button></td></tr>`}).join("")}
+   </tbody></table></div></div>`;
+};
+
+R.compliance = () => {
+  const sel=S.caseSel? S.cases.find(c=>c.id===S.caseSel):null;
+  const p=byId(S.estPerson)||active()[0], e=exitCost(p), cc=COUNTRIES[p.country];
+  return head("Compliance","Instant notice and severance estimates for every country you employ in, a case for each sensitive decision, and an expert when you need one.",
+    `<span class="pill acc">${S.tokens} expert sessions left this month</span><button class="btn primary" data-act="case-new">Open a case</button>`)+
+  `<div class="grid g2">
+    <div class="card"><div class="card-h"><h2>Instant exit estimate</h2><span class="pill neutral">Free, unlimited</span></div>
+      <div class="field" style="margin-bottom:10px"><label for="estPerson">Person</label><select id="estPerson">${active().map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x.name)} · ${esc(COUNTRIES[x.country].name)}</option>`).join("")}</select></div>
+      <dl class="cmp" style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0">
+        <dt class="muted">Country</dt><dd style="margin:0;text-align:right">${esc(cc.name)}</dd>
+        <dt class="muted">Tenure</dt><dd style="margin:0;text-align:right">${esc(tenureLabel(p.start))}</dd>
+        <dt class="muted">Notice</dt><dd style="margin:0;text-align:right" class="num">${e.noticeWeeks.toFixed(1)} weeks · ${canSeeCost(p)?money(e.notice):"Hidden"}</dd>
+        <dt class="muted">Severance</dt><dd style="margin:0;text-align:right" class="num">${canSeeCost(p)?money(e.severance):"Hidden"}</dd>
+        <dt><b>Total estimate</b></dt><dd style="margin:0;text-align:right" class="num"><b>${canSeeCost(p)?money(e.total):"Hidden"}</b></dd>
+      </dl>
+      <div class="callout" style="margin-top:10px">${esc(e.noticeNote)}<br>${esc(e.sevNote)}<br><b>Group exits:</b> ${esc(cc.collective.label)}.</div>
+      <p class="note" style="margin-top:8px">Estimates use simplified general rules and assumed policies. Confirm with a specialist before acting; contracts and local agreements can change the figures.</p>
+    </div>
+    <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Cases</h2><span class="note">Visible only to Owner and People lead</span></div><div class="list" style="padding:0 16px">
+     ${S.cases.map(c=>`<div class="spread"><span><b>${esc(c.title)}</b><br><span class="note">${esc(c.type)} · opened ${esc(c.opened)}</span></span><span class="row"><span class="pill ${c.status==="Open"?"warn":c.status==="Closed"?"neutral":"acc"}">${esc(c.status)}</span><button class="btn sm" data-act="case-open" data-id="${c.id}">Open</button></span></div>`).join("")}
+    </div></div>
+   </div>
+   ${sel?`<div class="card"><div class="card-h"><h2>${esc(sel.title)}</h2><div class="row">
+      <select id="caseStatus" data-id="${sel.id}">${["Open","With expert","Closed"].map(s=>`<option ${s===sel.status?"selected":""}>${s}</option>`).join("")}</select>
+      <button class="btn" data-act="case-expert" data-id="${sel.id}" ${S.tokens<1||sel.expert?"disabled":""}>${sel.expert?"Expert booked":"Book a 30-min expert session"}</button>
+      <button class="btn ai" data-act="case-brief" data-id="${sel.id}">Prepare brief with AI</button></div></div>
+      <div class="list">${sel.log.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
+      <div class="row" style="margin-top:10px"><input type="text" id="caseNote" placeholder="Add a note to this case" style="flex:1"><button class="btn" data-act="case-note" data-id="${sel.id}">Add note</button></div>
+      <div id="caseBrief" class="msg a" style="margin-top:12px" hidden></div></div>`:""}
+   <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Rules used for estimates</h2></div><div class="tbl-wrap"><table><thead><tr><th>Country</th><th class="r">Employer on-cost</th><th>Notice</th><th>Group exits</th><th class="r">Leave days</th></tr></thead><tbody>
+    ${Object.values(COUNTRIES).map(c=>`<tr><td>${esc(c.name)}</td><td class="r num">${pct(c.onCost)}</td><td>${esc(c.noticeNote)}</td><td>${esc(c.collective.label)}</td><td class="r num">${c.leave}</td></tr>`).join("")}
+   </tbody></table></div></div>`;
+};
+
+R.lifecycle = () => {
+  const LISTS={
+    Joiner:["Contract signed","Laptop shipped","Accounts created","Buddy assigned","First-week plan shared","30-day check-in","90-day review"],
+    Leaver:["Handover pack created","Backups confirmed for every area","Knowledge sessions booked","Exit estimate checked","Final pay confirmed","Access removed from connected tools","Equipment returned","Exit interview"]};
+  return head("Joiners & leavers","A checklist for every start and exit, with knowledge transfer built in. Leaver lists include access removal for every connected tool.",
+    `<select id="lcPerson">${active().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><button class="btn" data-act="lc-new" data-id="Leaver">Start offboarding</button><button class="btn primary" data-act="lc-new" data-id="Joiner">Start onboarding</button>`)+
+  `<div class="grid g2">${S.lifecycle.map(l=>{const p=byId(l.person); const items=LISTS[l.kind].concat(l.kind==="Leaver"?S.integrations.filter(i=>i.on).map(i=>"Remove access: "+i.name):[]); const done=items.filter(i=>l.done.includes(i)).length; return `<div class="card"><div class="card-h">${personCell(p,`${l.kind} · ${l.date}`)}<span class="pill ${done===items.length?"good":"acc"}">${done}/${items.length}</span></div>
+     <div class="bar" style="margin-bottom:8px"><i style="width:${done/items.length*100}%"></i></div>
+     ${items.map(i=>`<label class="check ${l.done.includes(i)?"done":""}"><input type="checkbox" data-act="lc-tick" data-id="${l.id}" data-item="${esc(i)}" ${l.done.includes(i)?"checked":""}><span>${esc(i)}</span></label>`).join("")}
+     ${l.kind==="Leaver"?`<button class="btn sm" data-act="handover" data-id="${p.id}" style="margin-top:8px">Open handover pack</button>`:""}</div>`}).join("")}</div>`;
+};
+
+R.timeoff = () => {
+  const ppl=active();
+  const days=[...Array(14)].map((_,i)=>{const d=new Date(TODAY);d.setDate(d.getDate()-2+i);return d;});
+  const isOff=(pid,d)=>S.absences.find(a=>a.person===pid && new Date(a.from+"T00:00:00")<=d && new Date(a.to+"T23:59:59")>=d);
+  const teams=Object.keys(DEPTS).filter(d=>ppl.some(p=>p.dept===d));
+  const used=pid=>S.absences.filter(a=>a.person===pid&&a.type==="Vacation"&&a.from.startsWith("2026")).reduce((s,a)=>s+Math.round((new Date(a.to)-new Date(a.from))/864e5)+1,0);
+  return head("Time off","Who's away, team cover, and leave balances by country rules.",
+    `<button class="btn primary" data-act="abs-new">Record time off</button>`)+
+  `<div class="card"><div class="card-h"><h2>Team cover, next two weeks</h2><span class="note">Share of each team working</span></div><div class="tbl-wrap"><table><thead><tr><th>Team</th>${days.map(d=>`<th class="r" style="${d.getDay()%6===0?"opacity:.5":""}">${d.toLocaleDateString("en-GB",{weekday:"narrow",day:"numeric"})}</th>`).join("")}</tr></thead><tbody>
+    ${teams.map(t=>{const tp=ppl.filter(p=>p.dept===t);return `<tr><td>${esc(t)}</td>${days.map(d=>{ if(d.getDay()%6===0) return `<td></td>`; const off=tp.filter(p=>isOff(p.id,d)).length; const c=1-off/tp.length; return `<td class="r"><span class="pill ${c<.7?"bad":c<1?"warn":"neutral"}" title="${off} off">${pct(c)}</span></td>`}).join("")}</tr>`}).join("")}
+   </tbody></table></div></div>
+   <div class="grid g2">
+    <div class="card"><div class="card-h"><h2>Upcoming and current</h2></div><div class="list">${S.absences.filter(a=>new Date(a.to)>=TODAY).sort((a,b)=>a.from.localeCompare(b.from)).map(a=>`<div class="spread">${personCell(byId(a.person),`${a.type} · ${a.from} to ${a.to}`)}<button class="btn sm" data-act="abs-del" data-id="${a.id}">Remove</button></div>`).join("")}</div></div>
+    <div class="card pad0"><div class="card-h" style="padding:16px 16px 0"><h2>Balances</h2><span class="note">Allowance by country minimum or company policy</span></div><div class="tbl-wrap"><table><thead><tr><th>Person</th><th class="r">Allowance</th><th class="r">Used 2026</th><th class="r">Left</th></tr></thead><tbody>
+     ${ppl.map(p=>{const al=COUNTRIES[p.country].leave,u=used(p.id);return `<tr><td>${personCell(p)}</td><td class="r num">${al}</td><td class="r num">${u}</td><td class="r num">${al-u}</td></tr>`}).join("")}
+    </tbody></table></div></div>
+   </div>`;
+};
+
+R.health = () => {
+  const ppl=active();
+  const M={Engineering:{focus:.52,meet:11.5,after:.18,absence:1.4,trend:[.58,.56,.55,.52]},Sales:{focus:.34,meet:16.2,after:.09,absence:0.9,trend:[.36,.35,.35,.34]},Other:{focus:.44,meet:13.1,after:.07,absence:1.1,trend:[.42,.43,.44,.44]}};
+  const groups=Object.keys(DEPTS).map(d=>({d,n:ppl.filter(p=>p.dept===d).length})).filter(x=>x.n);
+  const shown=groups.filter(g=>g.n>=5), merged=groups.filter(g=>g.n<5);
+  const cards=[...shown.map(g=>({name:g.d,n:g.n,m:M[g.d]||M.Other})),{name:"Other teams combined",n:merged.reduce((a,g)=>a+g.n,0),m:M.Other,note:merged.map(g=>g.d).join(", ")}];
+  const spark=t=>{const w=120,h=30,mn=Math.min(...t)-.02,mx=Math.max(...t)+.02;const pts=t.map((v,i)=>`${i*(w/(t.length-1))},${h-(v-mn)/(mx-mn)*h}`).join(" ");const last=pts.split(" ").pop().split(",");return `<svg viewBox="-2 -2 ${w+4} ${h+4}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"></polyline><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="var(--accent)"></circle></svg>`;};
+  return head("Team health","How teams work, never how one person works. Signals come from calendar and chat patterns and are only shown for groups of 5 or more people.")+
+  `<div class="callout">Privacy rule: no metric is ever shown for an individual or for a group under 5. Smaller teams are combined. Message content is never read; only timing and counts at team level.</div>
+   <div class="grid g3">${cards.map(c=>`<div class="card"><div class="card-h"><h2>${esc(c.name)}</h2><span class="pill neutral">${c.n} people</span></div>
+     ${c.note?`<p class="note" style="margin-bottom:8px">${esc(c.note)}</p>`:""}
+     <div class="list">
+      <div class="spread"><span>Focus time</span><span class="row">${spark(c.m.trend)}<b class="num">${pct(c.m.focus)}</b></span></div>
+      <div class="spread"><span>Meetings per person</span><b class="num">${c.m.meet} h/wk</b></div>
+      <div class="spread"><span>After-hours activity</span><span class="pill ${c.m.after>.15?"warn":"good"}">${pct(c.m.after)}</span></div>
+      <div class="spread"><span>Unplanned absence</span><b class="num">${c.m.absence} days/qtr</b></div>
+     </div>
+     ${c.m.after>.15?`<p class="note" style="margin-top:8px">After-hours work is rising. Check on-call load and release timing.</p>`:""}</div>`).join("")}</div>`;
+};
+
+R.assistant = () => head("Ask Rubi X","Ask anything about your organisation. Answers use only your org chart, costs, knowledge map, scenarios and rules, and say where each fact came from.",`<button class="btn" data-act="chat-clear">Clear conversation</button>`)+
+  `<div class="card"><div class="chat" id="chat" aria-live="polite"></div>
+   <div class="chips" style="margin:12px 0">${["Where will AI hit us hardest in the next year?","How should we reorganise Sales around AI?","Who are our biggest single points of failure?","What would it cost to let go of the two Mexico account executives?","Which roles should we redesign around AI first?","Who is off this week and what's at risk?"].map(q=>`<button class="chip" data-act="ask" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+   <form id="askForm" class="row"><input type="text" id="askBox" placeholder="Ask about people, costs, risks or a change you're considering" style="flex:1" autocomplete="off"><button class="btn primary" type="submit" id="askBtn">Ask</button><button class="btn" type="button" id="stopBtn" hidden>Stop</button></form>
+   <p class="note" id="aiStatus" style="margin-top:8px"></p></div>`;
+
+R.integrations = () => {
+  const cats=[...new Set(S.integrations.map(i=>i.cat))];
+  return head("Connections","Planned: read-only connections to HR, payroll, finance and work tools so the org chart, costs and knowledge map stay current. <b>In this demonstration every connection is simulated with sample data; no live integration is operational yet.</b>")+
+  cats.map(c=>`<div class="card"><div class="card-h"><h2>${esc(c)}</h2></div><div class="grid g3">${S.integrations.filter(i=>i.cat===c).map(i=>`<div class="spread" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><span><b>${esc(i.name)}</b><br><span class="note">${esc(i.detail)}</span>${i.on?`<br><span class="note">Last sync ${i.id==="bamboohr"?"5 min":"1 h"} ago</span>`:""}</span><button class="btn sm ${i.on?"":"primary"}" data-act="int" data-id="${i.id}">${i.on?"Disconnect":"Connect"}</button></div>`).join("")}</div></div>`).join("")+
+  `<p class="note">Prototype: connecting here only simulates the sync with sample data.</p>`;
+};
+
+R.access = () => head("Access & audit","Who can see what, and a record of every change. Switch “View as” in the sidebar to see the product as that person would.")+
+  `<div class="card pad0"><div class="tbl-wrap"><table><thead><tr><th>Role</th><th>Org chart</th><th>Pay & costs</th><th>Scenarios</th><th>Compliance cases</th><th>Team health</th></tr></thead><tbody>
+    <tr><td><b>Owner</b></td><td>All</td><td>All</td><td>Create & edit</td><td>All</td><td>Team level</td></tr>
+    <tr><td><b>Finance lead</b></td><td>All</td><td>All</td><td>View & edit</td><td>None</td><td>Team level</td></tr>
+    <tr><td><b>People lead</b></td><td>All</td><td>All</td><td>Create & edit</td><td>All</td><td>Team level</td></tr>
+    <tr><td><b>Manager</b></td><td>All</td><td>Own team only</td><td>Own team, if invited</td><td>None</td><td>Team level</td></tr>
+    <tr><td><b>Employee</b></td><td>All (directory)</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+   </tbody></table></div></div>
+   <div class="card"><div class="card-h"><h2>Audit log</h2><button class="btn sm danger" data-act="reset">Reset sample data</button></div><div class="list">
+    ${S.audit.slice(0,40).map(a=>`<div class="spread"><span>${esc(a.what)}</span><span class="note mono">${esc(a.at)} · ${esc(a.who)}</span></div>`).join("")}
+   </div></div>
+   <p class="note">Security model for the real product: single sign-on, read-only connections, per-company data isolation, encryption in transit and at rest, and AI that never trains on customer data.</p>`;
+
+/* ---------- drawers ---------- */
+function drawer(html){ $("#layer").innerHTML=`<div class="scrim" data-act="close"></div><div class="drawer" role="dialog" aria-modal="true">${html}</div>`; const f=$("#layer .drawer input, #layer .drawer select, #layer .drawer button"); f&&f.focus(); }
+function closeDrawer(){ $("#layer").innerHTML=""; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeDrawer(); });
+
+function personDrawer(p,isNew){
+  const r=p?personRisk(p):{own:[],solo:[]}, e=p?exitCost(p):null, a=p?aiProfile(p):null;
+  const mgrs=active().filter(x=>!p||x.id!==p.id).map(x=>`<option value="${x.id}" ${p&&p.managerId===x.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  drawer(`<div class="spread"><h2>${isNew?"Add person":esc(p.name)}</h2><button class="btn sm" data-act="close">Close</button></div>
+   ${!isNew?`<div class="row"><span class="pill neutral">${esc(p.dept)}</span><span class="pill neutral">${esc(COUNTRIES[p.country].name)}</span><span class="pill neutral">${esc(tenureLabel(p.start))}</span>${r.solo.length?`<span class="pill bad">${r.solo.length} areas with no backup</span>`:""}</div>
+    <div class="grid g2"><div class="card kpi"><span class="l">Monthly cost</span><span class="v" style="font-size:1.2rem">${showCost(p,loaded(p))}</span><span class="d muted">${canSeeCost(p)?money(p.salary)+" pay + "+pct(COUNTRIES[p.country].onCost)+" on-costs":""}</span></div>
+    <div class="card kpi"><span class="l">Exit cost estimate</span><span class="v" style="font-size:1.2rem">${showCost(p,e.total)}</span><span class="d muted">${e.noticeWeeks.toFixed(1)} wks notice</span></div></div>
+    <div><h3>Reports</h3><p class="muted">${reportsOf(p.id).map(x=>esc(x.name)).join(", ")||"None"}</p></div>
+    <div><h3>Knowledge they own</h3>${r.own.length?r.own.map(k=>`<p>${critPill(k.crit)} ${esc(k.item)} <span class="note">${k.backup?"backup: "+esc(byId(k.backup)?.name):"no backup"}</span></p>`).join(""):'<p class="muted">Nothing mapped yet.</p>'}</div>
+    <div><h3>AI exposure</h3><p class="muted">${pct(a.exposure)} of tasks · about ${a.freeable.toFixed(0)} of ${a.hrs} hours a week</p></div>
+    <div class="row"><button class="btn" data-act="handover" data-id="${p.id}">Handover pack</button><button class="btn" data-act="to-scenario" data-id="${p.id}">Model their exit</button></div><hr style="border:0;border-top:1px solid var(--line);width:100%">`:""}
+   <form id="personForm" class="form-grid" data-id="${p?p.id:""}">
+    <div class="field"><label for="pfName">Name</label><input type="text" id="pfName" required value="${esc(p?.name||"")}"></div>
+    <div class="field"><label for="pfTitle">Job title</label><input type="text" id="pfTitle" required value="${esc(p?.title||"")}"></div>
+    <div class="field"><label for="pfDept">Team</label><select id="pfDept">${Object.keys(DEPTS).map(d=>`<option ${p?.dept===d?"selected":""}>${esc(d)}</option>`).join("")}</select></div>
+    <div class="field"><label for="pfCountry">Country</label><select id="pfCountry">${Object.entries(COUNTRIES).map(([k,c])=>`<option value="${k}" ${p?.country===k?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="field"><label for="pfMgr">Manager</label><select id="pfMgr"><option value="">None</option>${mgrs}</select></div>
+    <div class="field"><label for="pfStart">Start month</label><input type="month" id="pfStart" value="${esc(p?.start||"2026-12")}"></div>
+    <div class="field"><label for="pfSalary">Monthly pay (USD)</label><input type="number" id="pfSalary" min="0" step="100" value="${p?(canSeeCost(p)?p.salary:""):4000}" ${p&&!canSeeCost(p)?"disabled placeholder='Hidden'":""}></div>
+    <div class="field" style="grid-column:1/-1"><label for="pfSoc">O*NET occupation (drives the forecast)</label><select id="pfSoc"><option value="">Match from job title</option>${Object.entries(OCC).sort((a,b)=>a[1].title.localeCompare(b[1].title)).map(([c,o])=>`<option value="${c}" ${p?.soc===c?"selected":""}>${esc(o.title)}</option>`).join("")}</select></div>
+    <div class="field"><label for="pfFamily">Role type</label><select id="pfFamily">${Object.keys(FAMILIES).map(f=>`<option ${p?.family===f?"selected":""}>${f}</option>`).join("")}</select></div>
+    <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">${isNew?"Add person":"Save changes"}</button>${!isNew?`<button class="btn danger" type="button" data-act="person-del" data-id="${p.id}">Remove from org</button>`:""}</div>
+   </form>`);
+}
+
+function handoverMd(p){
+  const r=personRisk(p), reps=reportsOf(p.id), c=COUNTRIES[p.country];
+  const lines=[`# Handover pack: ${p.name}`,`${p.title} · ${p.dept} · ${c.name} · ${tenureLabel(p.start)} at Harbourline Labs`,"",`## What they own`];
+  r.own.forEach(k=>lines.push(`- **${k.item}** (${k.crit}) — ${k.docs} docs in ${k.source}. ${k.backup?`Backup: ${byId(k.backup)?.name}.`:"No backup yet: name one before their last day."}`));
+  if(!r.own.length) lines.push("- No knowledge areas mapped yet.");
+  lines.push("",`## People who depend on them`);
+  lines.push(`- Manager: ${byId(p.managerId)?.name||"none"}`); if(reps.length) lines.push(`- Direct reports: ${reps.map(x=>x.name).join(", ")} (need an interim manager)`);
+  lines.push("",`## Where their work lives`);
+  [...new Set(r.own.map(k=>k.source))].forEach(s=>lines.push(`- ${s}: transfer ownership of files and shared items`));
+  S.integrations.filter(i=>i.on).forEach(i=>lines.push(`- ${i.name}: remove access on the last day`));
+  lines.push("",`## Suggested two-week plan`,`- Week 1: walk-through sessions for each area above, recorded; backups shadow live work.`,`- Week 2: backups lead, ${p.name.split(" ")[0]} reviews; open questions logged in this pack.`,`- Last day: access removed, final pay confirmed, exit interview.`);
+  lines.push("",`## Questions to ask before they go`);
+  r.own.forEach(k=>lines.push(`- ${k.item}: what breaks if nobody touches it for a month? Which steps live only in your head?`));
+  lines.push("- Which outside contacts should hear from us, and who should introduce the new owner?");
+  return lines.join("\n");
+}
+function handoverDrawer(id){
+  const p=byId(id); const md=handoverMd(p);
+  drawer(`<div class="spread"><h2>Handover pack</h2><button class="btn sm" data-act="close">Close</button></div>
+   ${personCell(p)}
+   <div class="row"><button class="btn" data-act="dl-handover" data-id="${p.id}">Download (.md)</button><button class="btn" data-act="copy-handover">Copy text</button><button class="btn ai" data-act="ai-handover" data-id="${p.id}">Add interview questions with AI</button></div>
+   <div class="msg a" id="handoverText" style="max-width:none">${esc(md)}</div>`);
+}
+
+/* ---------- AI (Claude, via the viewer's own account) ---------- */
+let samplePromise=null;
+const getSample = () => samplePromise || (samplePromise = (window.claude?.use? window.claude.use("sample").catch(()=>null) : Promise.resolve(null)));
+let downloadsPromise=null;
+const getDownloads = () => downloadsPromise || (downloadsPromise = (window.claude?.use? window.claude.use("downloads").catch(()=>null) : Promise.resolve(null)));
+let aiOff=false;
+function aiErr(e){ const c=e?.code; if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled"){ aiOff=true; return "AI is turned off for this page. Everything else still works."; } if(c==="rate_limited") return "Too many AI requests just now. Try again in a minute."; if(c==="refused") return "Claude declined that request. Try rephrasing it."; if(c==="cancelled") return "Stopped."; if(c==="prompt_too_large") return "That request was too large. Ask about a smaller part of the organisation."; return "The AI answer was interrupted. Try again."; }
+function orgContext(){
+  const vis=p=>canSeeCost(p);
+  return JSON.stringify({
+    company:"Harbourline Labs (sample)", today:"2026-11-25", viewer_role:S.viewAs,
+    people:active().map(p=>({name:p.name,title:p.title,team:p.dept,country:COUNTRIES[p.country].name,manager:byId(p.managerId)?.name||null,tenure:tenureLabel(p.start),monthly_cost_usd:vis(p)?Math.round(loaded(p)):"hidden",exit_cost_estimate_usd:vis(p)?Math.round(exitCost(p).total):"hidden",ai_exposure:pct(aiProfile(p).exposure)})),
+    knowledge:S.knowledge.map(k=>({area:k.item,owner:byId(k.owner)?.name,backup:byId(k.backup)?.name||null,importance:k.crit,source:k.source})),
+    scenarios:S.scenarios.map(s=>{const r=runScenario(s);return {name:s.name,people_after:r.headcount,annual_change_usd:canSeeTotals()?Math.round(r.delta*12):"hidden",one_off_usd:canSeeTotals()?Math.round(r.oneOff):"hidden",payback_months:r.payback&&+r.payback.toFixed(1),ai_hours_freed_per_week:Math.round(r.freedH),compliance_flags:r.flags.map(f=>f.text),knowledge_at_risk:r.krisk.map(x=>x.k.item+(x.backup?"":" (no backup)"))};}),
+    time_off:S.absences.filter(a=>new Date(a.to)>=TODAY).map(a=>({name:byId(a.person)?.name,type:a.type,from:a.from,to:a.to})),
+    open_cases:S.cases.filter(c=>c.status!=="Closed").map(c=>({title:c.title,status:c.status})),
+    ai_forecast:{horizon:HZ[S.hz].label,ai_progress:PACE[S.pace].label,adoption_by_team:Object.fromEntries(Object.entries(S.adopt).map(([k,v])=>[k,pct(v)])),teams:["now","y1","y3"].map(h=>({horizon:HZ[h].label,teams:teamForecast(h).map(t=>({team:t.d,share_of_work_to_ai:pct(t.share),hours_per_week:Math.round(t.shift)}))})),people:active().map(p=>{const f=forecast(p);return {name:p.name,share_to_ai:pct(f.share),hours:Math.round(f.shift),outlook:verdictOf(f.share)[0]};})},
+    proposed_redesign:(()=>{const rd=redesign();return {approach:STRAT[rd.strategy].label,changes:rd.moves.map(m=>({type:m.kind,person:m.p?.name||null,to:m.to||m.title||null,why:m.why})),monthly_cost_change_usd:canSeeTotals()?Math.round(rd.monthlyDelta):"hidden"};})(),
+    country_rules:Object.values(COUNTRIES).map(c=>({country:c.name,employer_oncost:pct(c.onCost),notice:c.noticeNote,group_exits:c.collective.label}))
+  });
+}
+const RULES = "You are Rubi X's assistant for a company's leaders. Answer ONLY from the JSON data below. Be concise and specific: name people, numbers and the section the fact comes from (Org chart, Costs, Knowledge, Scenarios, Compliance, Time off). If a value is \"hidden\", say the viewer's role can't see it. Severance and notice figures are estimates from simplified rules; say a specialist should confirm before acting. Never recommend dismissing someone based on AI exposure alone. Plain text with short bullet lines starting with '- '; no markdown headings or tables.";
+async function aiInto(el,prompt,opts={}){
+  el.hidden=false; el.textContent="Thinking…";
+  const sample=await getSample();
+  if(!sample||aiOff){ el.textContent="AI features run when this page is opened on claude.ai. Everything else works here."; return null; }
+  try{ const {text}=await sample(prompt,{onText:({text})=>{el.textContent=text;},...opts}); return text; }
+  catch(e){ el.textContent=(e?.text?e.text+"\n\n":"")+aiErr(e); return null; }
+}
+let chatCtl=null;
+function paintChat(){
+  const box=$("#chat"); if(!box) return;
+  box.innerHTML = S.chat.length? S.chat.map(m=>`<div class="msg ${m.role==="user"?"u":"a"}">${esc(m.content)}</div>`).join("") : `<div class="msg a">Hi. I can answer questions about Harbourline Labs' people, costs, knowledge risks, scenarios and country rules. Try one of the suggestions below.</div>`;
+  box.scrollTop=box.scrollHeight;
+  $("#askForm").addEventListener("submit",e=>{e.preventDefault(); const q=$("#askBox").value.trim(); if(q) ask(q);});
+  $("#stopBtn").addEventListener("click",()=>chatCtl?.abort());
+}
+async function ask(q){
+  const box=$("#chat"); if(!box) return;
+  S.chat.push({role:"user",content:q}); save();
+  $("#askBox").value="";
+  const u=document.createElement("div"); u.className="msg u"; u.textContent=q;
+  if(S.chat.length===1) box.innerHTML="";
+  box.append(u);
+  const a=document.createElement("div"); a.className="msg a"; a.textContent="Thinking…"; box.append(a); box.scrollTop=box.scrollHeight;
+  const sample=await getSample();
+  if(!sample||aiOff){ a.textContent="The assistant runs when this page is opened on claude.ai. Everything else works here."; S.chat.pop(); return; }
+  chatCtl=new AbortController(); $("#askBtn").disabled=true; $("#stopBtn").hidden=false;
+  const turns=[{role:"user",content:RULES+"\n\nDATA:\n"+orgContext()},...S.chat.slice(-10)];
+  if(turns[1]?.role==="assistant") turns.splice(1,1);
+  try{ const {text}=await sample(turns,{cache:false,signal:chatCtl.signal,onText:({text})=>{a.textContent=text; box.scrollTop=box.scrollHeight;}}); S.chat.push({role:"assistant",content:text}); save(); }
+  catch(e){ a.textContent=(e?.text?e.text+"\n\n":"")+aiErr(e); if(e?.text){S.chat.push({role:"assistant",content:e.text}); save();} }
+  finally{ const b=$("#askBtn"); if(b) b.disabled=false; const s=$("#stopBtn"); if(s) s.hidden=true; }
+}
+
+async function saveFile(filename,data){
+  const d=await getDownloads();
+  if(!d){ try{ const url=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".csv")?"text/csv":"text/markdown"})); const a=document.createElement("a"); a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); toast("Downloaded "+filename); }catch(_){ toast("Saving files isn't available here. Use Copy instead."); } return; }
+  try{ await d.save({filename,data}); toast("Saved "+filename); }
+  catch(e){ if(e?.code!=="declined") toast("Couldn't save the file. Try again."); }
+}
+const csvRow = a => a.map(v=>{const s=String(v??""); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",");
+function parseCSV(t){ const rows=[]; let r=[],f="",q=false; for(let i=0;i<t.length;i++){const ch=t[i]; if(q){ if(ch==='"'&&t[i+1]==='"'){f+='"';i++;} else if(ch==='"') q=false; else f+=ch; } else if(ch==='"') q=true; else if(ch===","){r.push(f);f="";} else if(ch==="\n"||ch==="\r"){ if(ch==="\r"&&t[i+1]==="\n") i++; r.push(f); rows.push(r); r=[]; f=""; } else f+=ch; } if(f||r.length){r.push(f);rows.push(r);} return rows.filter(x=>x.some(c=>c.trim())); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const act=el.dataset.act, id=el.dataset.id;
+  if(el.tagName==="SELECT"||(el.tagName==="INPUT"&&el.type!=="checkbox")) return;
+  switch(act){
+    case "close": closeDrawer(); break;
+    case "person": personDrawer(byId(id)); break;
+    case "person-new": personDrawer(null,true); break;
+    case "person-del": { const p=byId(id); if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Click again to remove "+p.name.split(" ")[0]; return; } p.status="removed"; S.people.forEach(x=>{ if(x.managerId===id) x.managerId=p.managerId; }); log(`Removed ${p.name} from the org chart`); closeDrawer(); render(); toast(`Removed ${p.name}`); break; }
+    case "mode": S.chartMode=id; S.q=""; S.fdept=""; save(); render(); break;
+    case "handover": handoverDrawer(id); break;
+    case "copy-handover": { const t=$("#handoverText").textContent; try{ await navigator.clipboard.writeText(t); toast("Copied"); }catch(_){ const r=document.createRange(); r.selectNodeContents($("#handoverText")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Text selected. Press Ctrl+C or ⌘C to copy."); } break; }
+    case "dl-handover": { const p=byId(id); saveFile(`handover-${p.name.toLowerCase().replace(/[^a-z]+/g,"-")}.md`, $("#handoverText").textContent); break; }
+    case "ai-handover": { const p=byId(id); const out=$("#handoverText"); const base=handoverMd(p); const pre=document.createElement("div"); pre.className="msg a"; pre.style.maxWidth="none"; out.after(pre);
+      const t=await aiInto(pre, `Using this handover pack, write 8 specific interview questions to capture what ${p.name} knows that isn't written down, grouped by knowledge area, plus 3 risks to watch in the first month after they leave. Plain text, bullet lines starting with '- '.\n\n${base}`);
+      if(t){ out.textContent=base+"\n\n## Knowledge interview (AI-drafted)\n"+t; pre.remove(); } break; }
+    case "to-scenario": { const sc={id:uid("s"),name:`Exit: ${byId(id).name}`,changes:[{t:"remove",id}]}; S.scenarios.push(sc); S.activeScenario=sc.id; S.compare=[...S.compare.slice(-2),sc.id]; log(`Created scenario “${sc.name}”`); closeDrawer(); goView("scenarios"); break; }
+    case "import": drawer(`<div class="spread"><h2>Import people</h2><button class="btn sm" data-act="close">Close</button></div>
+       <p class="muted">Paste CSV or choose a file. Columns: name, title, team, country code (US, UK, DE, BR, RS, MX, CZ), manager name, monthly pay, start month (YYYY-MM).</p>
+       <input type="file" id="csvFile" accept=".csv,text/csv">
+       <textarea id="csvText" rows="8" placeholder="name,title,team,country,manager,pay,start">Rosa Delgado,Account Executive,Sales,MX,Tomás Reyes,3700,2026-12
+Ivan Petrov,Backend Engineer,Engineering,RS,Lukas Brandt,4200,2027-01</textarea>
+       <div class="row"><button class="btn primary" data-act="do-import">Import</button></div><p class="note" id="csvMsg"></p>`);
+       $("#csvFile").addEventListener("change",ev=>{ const f=ev.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ $("#csvText").value=rd.result; }; rd.readAsText(f); }); break;
+    case "do-import": { const rows=parseCSV($("#csvText").value); let n=0, bad=[]; rows.forEach((r,i)=>{ if(/^name$/i.test((r[0]||"").trim())) return; const [name,title,team,cc,mgr,pay,start]=r.map(x=>(x||"").trim()); if(!name||!title||!COUNTRIES[cc?.toUpperCase()]||!DEPTS[team]){ bad.push(i+1); return; } const m=active().find(p=>p.name.toLowerCase()===(mgr||"").toLowerCase()); S.people.push({id:uid("p"),name,title,dept:team,country:cc.toUpperCase(),managerId:m?.id||null,salary:+pay||0,start:/^\d{4}-\d{2}$/.test(start)?start:"2026-12",soc:matchSoc(title),family:/engineer|developer/i.test(title)?"engineer":/sales|account/i.test(title)?"sales":/market/i.test(title)?"marketing":"people",status:"active"}); n++; });
+      if(n){ log(`Imported ${n} people from CSV`); save(); closeDrawer(); render(); toast(`Imported ${n} people`+(bad.length?`; skipped rows ${bad.join(", ")}`:"")); } else $("#csvMsg").textContent = "Nothing imported. Check each row has a name, title, a team from the list and a country code like UK."+(bad.length?` Problem rows: ${bad.join(", ")}.`:""); break; }
+    case "export-people": { const rows=[["name","title","team","country","manager","monthly_pay","start"],...active().map(p=>[p.name,p.title,p.dept,p.country,byId(p.managerId)?.name||"",canSeeCost(p)?p.salary:"",p.start])]; saveFile("org-chart.csv",rows.map(csvRow).join("\n")); break; }
+    case "export-costs": { const rows=[["name","team","country","monthly_pay","fully_loaded","annual","exit_estimate"],...active().filter(canSeeCost).map(p=>[p.name,p.dept,p.country,p.salary,Math.round(loaded(p)),Math.round(loaded(p)*12),Math.round(exitCost(p).total)])]; saveFile("workforce-costs.csv",rows.map(csvRow).join("\n")); break; }
+    case "export-board": { const hide=!canSeeTotals(); const L=["# Workforce scenarios — Harbourline Labs","Prepared 25 Nov 2026 with Rubi X. Estimates; legal figures need specialist confirmation.",""]; S.scenarios.forEach(s=>{const r=runScenario(s); L.push(`## ${s.name}`,`- People after: ${r.headcount}`,`- Change per year: ${hide?"hidden":signed(r.delta*12)}`,`- One-off costs: ${hide?"hidden":kmoney(r.oneOff)}`,`- Payback: ${r.payback!=null?r.payback.toFixed(1)+" months":"n/a"}`,`- Potential AI time saving: ${fmt0.format(r.freedH)} hours/week (capacity, not cash)`,...r.flags.map(f=>`- Legal: ${f.text}`),...r.krisk.map(x=>`- Knowledge: ${x.k.item}${x.backup?` (backup ${x.backup.name})`:" (no backup)"}`),"");}); saveFile("scenarios-board-pack.md",L.join("\n")); break; }
+    case "sc-new": { const sc={id:uid("s"),name:`Scenario ${S.scenarios.length+1}`,changes:[]}; S.scenarios.push(sc); S.activeScenario=sc.id; log(`Created scenario “${sc.name}”`); save(); render(); break; }
+    case "sc-open": S.activeScenario=id; save(); render(); document.getElementById("scPick")?.scrollIntoView({behavior:"smooth",block:"center"}); break;
+    case "sc-dup": { const sc=S.scenarios.find(s=>s.id===S.activeScenario); const n={id:uid("s"),name:sc.name+" (copy)",changes:JSON.parse(JSON.stringify(sc.changes))}; S.scenarios.push(n); S.activeScenario=n.id; log(`Duplicated scenario “${sc.name}”`); save(); render(); break; }
+    case "sc-del": { if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Click again to delete"; return; } const sc=S.scenarios.find(s=>s.id===S.activeScenario); S.scenarios=S.scenarios.filter(s=>s!==sc); S.compare=S.compare.filter(x=>x!==sc.id); S.activeScenario=S.scenarios[0]?.id; log(`Deleted scenario “${sc.name}”`); save(); render(); break; }
+    case "sc-rename": { const sc=S.scenarios.find(s=>s.id===S.activeScenario); drawer(`<div class="spread"><h2>Rename scenario</h2><button class="btn sm" data-act="close">Close</button></div><form id="renameForm" class="row"><input type="text" id="renameBox" value="${esc(sc.name)}" style="flex:1" required><button class="btn primary" type="submit">Save</button></form>`); break; }
+    case "ch-del": { const sc=S.scenarios.find(s=>s.id===S.activeScenario); sc.changes.splice(+id,1); save(); render(); break; }
+    case "ch-add": { const sc=S.scenarios.find(s=>s.id===S.activeScenario); const t=$("#chType").value, pid=$("#chPerson").value; let c;
+      if(t==="remove"){ if(sc.changes.some(x=>x.t==="remove"&&x.id===pid)){ toast("That person is already removed in this scenario"); return; } c={t,id:pid}; }
+      if(t==="add") c={t,nid:uid("n"),title:$("#chTitle").value.replace(/[<>"`]/g,"")||"New role",dept:$("#chDept").value,country:$("#chCountry").value,salary:+$("#chSalary").value||0,managerId:$("#chMgr").value};
+      if(t==="salary") c={t,id:pid,salary:+$("#chSalary").value||0};
+      if(t==="move") c={t,id:pid,managerId:$("#chMgr").value};
+      if(t==="ai") c={t,id:pid,pct:+$("#chPct").value,tool:+$("#chTool").value||0};
+      sc.changes.push(c); log(`Edited scenario “${sc.name}”`); save(); render(); break; }
+    case "cmp": break;
+    case "case-from-sc": { const sc=S.scenarios.find(s=>s.id===id); const r=runScenario(sc); const c={id:uid("c"),title:`Review: ${sc.name}`,type:"Legal",status:"Open",opened:"2026-11-25",person:r.exits[0]?.p.id||null,log:[`Opened from scenario “${sc.name}”.`,...r.flags.map(f=>"Flag: "+f.text)],expert:false}; S.cases.unshift(c); S.caseSel=c.id; log(`Opened compliance case “${c.title}”`); save(); goView("compliance"); break; }
+    case "case-new": { const c={id:uid("c"),title:"New case",type:"Legal",status:"Open",opened:"2026-11-25",person:null,log:["Case opened."],expert:false}; S.cases.unshift(c); S.caseSel=c.id; log("Opened a compliance case"); save(); render(); break; }
+    case "case-open": S.caseSel=id; save(); render(); break;
+    case "case-expert": { const c=S.cases.find(x=>x.id===id); if(S.tokens<1) return; S.tokens--; c.expert=true; c.status="With expert"; c.log.push("30-minute expert session requested. A specialist will propose times within one working day."); log(`Booked expert session for “${c.title}”`); save(); render(); toast("Expert session requested"); break; }
+    case "case-note": { const c=S.cases.find(x=>x.id===id); const v=$("#caseNote").value.replace(/[<>"`]/g,"").trim(); if(!v) return; c.log.push(v); save(); render(); break; }
+    case "case-brief": { const c=S.cases.find(x=>x.id===id); const p=byId(c.person); const est=p?exitCost(p):null;
+      await aiInto($("#caseBrief"), `Prepare a one-page brief a founder can send to an employment specialist before a 30-minute call. Include: the situation, the facts we have, the estimate and the rules it used, what we need the specialist to confirm, and 5 questions to ask. Plain text with '- ' bullets. Note that figures are estimates.\n\nCASE: ${JSON.stringify({title:c.title,type:c.type,log:c.log,person:p?{title:p.title,country:COUNTRIES[p.country].name,tenure:tenureLabel(p.start)}:null,estimate:est&&canSeeCost(p)?{notice_weeks:+est.noticeWeeks.toFixed(1),notice_usd:Math.round(est.notice),severance_usd:Math.round(est.severance),rules:[est.noticeNote,est.sevNote]}:null})}`); break; }
+    case "lc-new": { const pid=$("#lcPerson").value; if(S.lifecycle.some(l=>l.person===pid&&l.kind===id)){ toast("That checklist already exists"); return; } S.lifecycle.unshift({id:uid("l"),kind:id,person:pid,date:"2026-12",done:[]}); log(`Started ${id.toLowerCase()} checklist for ${byId(pid).name}`); save(); render(); break; }
+    case "lc-tick": { const l=S.lifecycle.find(x=>x.id===id); const it=el.dataset.item; l.done = el.checked? [...l.done,it] : l.done.filter(x=>x!==it); save(); render(); break; }
+    case "abs-new": drawer(`<div class="spread"><h2>Record time off</h2><button class="btn sm" data-act="close">Close</button></div><form id="absForm" class="form-grid">
+       <div class="field"><label for="abP">Person</label><select id="abP">${active().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>
+       <div class="field"><label for="abT">Type</label><select id="abT"><option>Vacation</option><option>Sick</option><option>Parental</option><option>Other</option></select></div>
+       <div class="field"><label for="abF">From</label><input type="date" id="abF" value="2026-12-07" required></div>
+       <div class="field"><label for="abTo">To</label><input type="date" id="abTo" value="2026-12-11" required></div>
+       <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Save</button></div></form><p class="note" id="abMsg"></p>`); break;
+    case "abs-del": S.absences=S.absences.filter(a=>a.id!==id); save(); render(); break;
+    case "k-new": drawer(`<div class="spread"><h2>Add knowledge area</h2><button class="btn sm" data-act="close">Close</button></div><form id="kForm" class="form-grid">
+       <div class="field" style="grid-column:1/-1"><label for="kItem">What is it?</label><input type="text" id="kItem" required placeholder="e.g. Customer onboarding playbook"></div>
+       <div class="field"><label for="kOwner">Owner</label><select id="kOwner">${active().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>
+       <div class="field"><label for="kCrit">Importance</label><select id="kCrit"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+       <div class="field"><label for="kSrc">Where it lives</label><select id="kSrc">${["Google Drive","Notion","GitHub","HubSpot","QuickBooks","Deel","Slack"].map(s=>`<option>${s}</option>`).join("")}</select></div>
+       <div class="row" style="grid-column:1/-1"><button class="btn primary" type="submit">Add</button></div></form>`); break;
+    case "ai-sel": S.aiSel=id; save(); render(); break;
+    case "ai-to-sc": { const sc=S.scenarios.find(s=>s.id===S.activeScenario)||S.scenarios[0]; if(!sc){ toast("Create a scenario first"); return; } const ex=Math.round(forecast(byId(id)).share*20)/20; sc.changes.push({t:"ai",id,pct:ex,tool:40,forecast:true}); log(`Added AI change for ${byId(id).name} to “${sc.name}”`); save(); toast(`Added to “${sc.name}”`); break; }
+    case "ai-plan": { const p=byId(id), a=aiProfile(p); await aiInto($("#aiPlan"), `Draft a practical 90-day plan for introducing AI into this role without losing quality or trust. For each task, say what AI drafts or does, what the person keeps, the tool type (not brand) and how to measure success. End with how the freed time could be used (new responsibilities, skills to build). Plain text, '- ' bullets, under 250 words.\n\nROLE: ${p.title} in ${p.dept}, ${COUNTRIES[p.country].name}. Weekly tasks (task, hours, share AI could handle): ${JSON.stringify(a.tasks)}`); break; }
+    case "ai-review": { const sc=S.scenarios.find(s=>s.id===id); const r=runScenario(sc); await aiInto($("#aiReview"), RULES+`\n\nReview the scenario “${sc.name}” like a sceptical COO: the case for it, the case against, what's missing from the plan, and the order to do things in. Under 200 words.\n\nDATA:\n`+orgContext()); break; }
+    case "int": { const i=S.integrations.find(x=>x.id===id); i.on=!i.on; log(`${i.on?"Connected":"Disconnected"} ${i.name}`); save(); render(); toast(`${i.name} ${i.on?"connected (simulated)":"disconnected"}`); break; }
+    case "hz": S.hz=id; save(); render(); break;
+    case "pace": S.pace=id; save(); render(); break;
+    case "saving": S.saving=+id; save(); render(); break;
+    case "realise": { const v=+id; if(REALISE_OPTIONS.includes(v)){ S.realise=v; save(); render(); } break; }
+    case "strategy": S.strategy=id; save(); render(); break;
+    case "rdview": S.rdView=id; save(); render(); break;
+    case "toggle-adopt": S.showAdopt=!S.showAdopt; save(); render(); break;
+    case "apply-redesign": { const rd=redesign(); const ch=[];
+      rd.moves.forEach(m=>{ if(!m.p) return; const f=rd.F[m.p.id];
+        if(m.kind==="atrisk"){ ch.push({t:"remove",id:m.p.id}); return; }
+        if(m.kind==="redeploy"){ ch.push({t:"retitle",id:m.p.id,title:m.to,dept:m.dept,managerId:m.mgr}); return; }
+        ch.push({t:"ai",id:m.p.id,pct:Math.round(f.share*20)/20,tool:m.kind==="augment"?40:60,forecast:true});
+        if(m.kind==="redesign") ch.push({t:"retitle",id:m.p.id,title:m.to}); });
+      if(rd.aiOps&&!rd.aiOps.internal) ch.push({t:"add",nid:uid("n"),title:"AI Operations Lead",dept:"Operations",country:"US",salary:9000,managerId:"p2"});
+      ch.push({t:"tools",cost:500,label:"Shared AI platform and guardrails"});
+      const sc={id:uid("s"),name:`AI redesign: ${STRAT[rd.strategy].label} (${HZ[rd.hz].label})`,changes:ch};
+      S.scenarios.push(sc); S.activeScenario=sc.id; S.compare=[...S.compare.filter(x=>x!==sc.id).slice(-2),sc.id];
+      log(`Applied org redesign as scenario “${sc.name}”`); save(); goView("scenarios"); toast("Redesign saved as a scenario"); break; }
+    case "export-redesign": { const rd=redesign(); const hide=!canSeeTotals(); const KL={redesign:"Redesign role",redeploy:"Move to growth role",absorb:"Absorb combined work",augment:"Augment with AI",newrole:"New role",atrisk:"Needs a people decision"};
+      const L=[`# AI org redesign — Harbourline Labs`,`Approach: ${STRAT[rd.strategy].label}. Horizon: ${HZ[rd.hz].label}. AI progress: ${PACE[S.pace].label}. Prepared with Rubi X on 25 Nov 2026.`,"",
+        `## Summary`,`- Potential time saving: ${fmt0.format(rd.totalShift)} hours a week (about ${fmt0.format(rd.totalShift*S.realise)} realistically redeployable)`,`- Running cost change: ${hide?"hidden":signed(rd.monthlyDelta)+"/month"}`,`- One-off costs: ${hide?"hidden":kmoney(rd.oneOff)}`,`- Capacity moved to growth roles: ${hide?"hidden":kmoney(rd.reinvested)+"/month"}`,""];
+      ["newrole","redeploy","redesign","absorb","atrisk","augment"].forEach(k=>{ const ms=rd.moves.filter(m=>m.kind===k); if(!ms.length) return; L.push(`## ${KL[k]} (${ms.length})`); ms.forEach(m=>L.push(`- ${m.p?`**${m.p.name}**, ${m.p.title}${m.to?` → ${m.to}`:""}`:`**${m.title}**${m.filledBy?` (filled by ${m.filledBy.name})`:" (new hire)"}`}: ${m.why}`)); L.push(""); });
+      L.push("Figures are estimates. Role changes need consultation and, where roles are at risk, a fair selection process and specialist legal advice.");
+      saveFile("ai-org-redesign.md",L.join("\n")); break; }
+    case "explain-redesign": { const rd=redesign(); const sum={approach:STRAT[rd.strategy].label,horizon:HZ[rd.hz].label,ai_progress:PACE[S.pace].label,hours_shifting_per_week:Math.round(rd.totalShift),monthly_cost_change_usd:canSeeTotals()?Math.round(rd.monthlyDelta):"hidden",one_off_usd:canSeeTotals()?Math.round(rd.oneOff):"hidden",teams:teamForecast(rd.hz).map(t=>({team:t.d,people:t.n,share_of_work_to_ai:pct(t.share)})),changes:rd.moves.map(m=>({type:m.kind,person:m.p?.name||null,from:m.p?.title||null,to:m.to||m.title||null,why:m.why}))};
+      await aiInto($("#rdExplain"), `Write a board memo (under 300 words) explaining this AI-driven org redesign: why now, where AI hits hardest, what changes for which teams, cost and payback, people risks and how they'll be handled fairly, and the first three steps for the next 90 days. Plain text, short paragraphs and '- ' bullets. Figures are estimates.\n\nDATA:\n${JSON.stringify(sum)}`); break; }
+    case "ask": ask(el.dataset.q); break;
+    case "chat-clear": chatCtl?.abort(); S.chat=[]; save(); render(); break;
+    case "reset": if(el.dataset.confirm!=="1"){ el.dataset.confirm="1"; el.textContent="Click again to reset everything"; return; } S=seed(); withDefaults(); save(); render(); toast("Sample data reset"); break;
+  }
+});
+document.addEventListener("change", e=>{
+  const t=e.target;
+  if(t.id==="fdept"){ S.fdept=t.value; save(); render(); }
+  if(t.id==="scPick"){ S.activeScenario=t.value; save(); render(); }
+  if(t.id==="estPerson"){ S.estPerson=t.value; save(); render(); }
+  if(t.id==="caseStatus"){ const c=S.cases.find(x=>x.id===t.dataset.id); c.status=t.value; c.log.push("Status changed to "+t.value+"."); save(); render(); }
+  if(t.dataset.act==="k-backup"){ const k=S.knowledge.find(x=>x.id===t.dataset.id); if(t.value===k.owner){ toast("The owner can't be their own backup"); t.value=k.backup||""; return; } k.backup=t.value||null; log(`Set backup for “${k.item}” to ${byId(k.backup)?.name||"none"}`); save(); render(); toast("Backup saved"); }
+  if(t.dataset.act==="cmp"){ const id=t.dataset.id; if(t.checked){ if(S.compare.length>=3){ t.checked=false; toast("Compare up to three at a time"); return; } S.compare.push(id); } else S.compare=S.compare.filter(x=>x!==id); save(); render(); }
+  if(t.id==="chType") syncChangeForm();
+});
+let qT; document.addEventListener("input", e=>{ if(e.target.dataset.adopt){ S.adopt[e.target.dataset.adopt]=+e.target.value; save(); clearTimeout(qT); qT=setTimeout(()=>{ const id=e.target.id; render(); const el=document.getElementById(id); el&&el.focus(); },120); return; } if(e.target.id==="q"){ clearTimeout(qT); const v=e.target.value; qT=setTimeout(()=>{ S.q=v; render(); const q=$("#q"); if(q){ q.focus(); q.setSelectionRange(v.length,v.length);} },180); } });
+function syncChangeForm(){ const t=$("#chType")?.value; if(!t) return; const show={fPerson:t!=="add",fTitle:t==="add",fDept:t==="add",fCountry:t==="add",fSalary:t==="add"||t==="salary",fMgr:t==="add"||t==="move",fPct:t==="ai",fTool:t==="ai"}; Object.entries(show).forEach(([k,v])=>{ const el=document.getElementById(k); if(el) el.hidden=!v; }); const hint={remove:"Exit costs, legal steps and knowledge at risk are worked out for you.",add:"Includes recruiting and equipment costs.",salary:"Employer on-costs follow the person's country.",move:"Updates the org chart in this scenario only.",ai:"Capped at what the role's tasks can realistically hand over."}; $("#chHint").textContent=hint[t]; }
+new MutationObserver(()=>syncChangeForm()).observe($("#view"),{childList:true});
+document.addEventListener("submit", e=>{
+  const f=e.target; e.preventDefault();
+  if(f.id==="personForm"){ const id=f.dataset.id; const data={name:$("#pfName").value.replace(/[<>"`]/g,"").trim(),title:$("#pfTitle").value.replace(/[<>"`]/g,"").trim(),dept:$("#pfDept").value,country:$("#pfCountry").value,managerId:$("#pfMgr").value||null,start:$("#pfStart").value||"2026-12",family:$("#pfFamily").value};
+    data.soc=$("#pfSoc").value||matchSoc(data.title);
+    if(!data.name||!data.title) return;
+    if(id){ const p=byId(id); Object.assign(p,data); if(!$("#pfSalary").disabled) p.salary=+$("#pfSalary").value||0; log(`Updated ${p.name}`); toast("Saved"); }
+    else { const p={id:uid("p"),...data,salary:+$("#pfSalary").value||0,status:"active"}; S.people.push(p); log(`Added ${p.name}`); toast(`Added ${p.name}`); }
+    save(); closeDrawer(); render(); }
+  if(f.id==="renameForm"){ const sc=S.scenarios.find(s=>s.id===S.activeScenario); const v=$("#renameBox").value.replace(/[<>"`]/g,"").trim(); if(v){ sc.name=v; save(); closeDrawer(); render(); } }
+  if(f.id==="absForm"){ const from=$("#abF").value, to=$("#abTo").value; if(!from||!to||to<from){ $("#abMsg").textContent="The end date must be on or after the start date."; return; } S.absences.push({id:uid("a"),person:$("#abP").value,type:$("#abT").value,from,to}); log(`Recorded time off for ${byId($("#abP").value).name}`); save(); closeDrawer(); render(); toast("Time off saved"); }
+  if(f.id==="kForm"){ const item=$("#kItem").value.replace(/[<>"`]/g,"").trim(); if(!item) return; S.knowledge.push({id:uid("k"),item,owner:$("#kOwner").value,backup:null,crit:$("#kCrit").value,source:$("#kSrc").value,docs:0}); log(`Added knowledge area “${item}”`); save(); closeDrawer(); render(); }
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A free AI assessment: a 27-question AI Org Readiness Score, then an initial forecast of where AI could change the work in your organisation, team by team.">
+<title>Rubi X Assessment</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a single working page — a dark intake band (drop a file, paste, or try an example), then the results stacked as a report: summary, teams, gaps, where freed capacity can go, matching. */
+:root{
+  --ink:#152031; --ink-2:#1E2B40; --paper:#F5F6F8; --card:#FFFFFF; --text:#152031; --muted:#56627A; --line:#DCE1E8;
+  --amber:#E9A24B; --amber-soft:#FBEBD6; --teal:#0A6A5B; --on-ink:#EEF2F7; --on-ink-muted:#A5B0C2;
+  --bad:#A8321C; --bad-soft:#FBE3DE; --warn:#9A5A0B; --warn-soft:#FBEBD6; --ok:#167A3C; --ok-soft:#DFF3E6; --risk:#5B3FB5; --risk-soft:#E9E3F8;
+  --f-display:"Manrope",ui-sans-serif,system-ui,sans-serif; --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0F151F;--card:#172131;--text:#E6EBF2;--muted:#A0ABBE;--line:#283447;--amber-soft:#3A2B17;--teal:#34B89F;--bad:#F08A78;--bad-soft:#3E1C17;--warn:#F0B25F;--warn-soft:#3A2B17;--ok:#57D18B;--ok-soft:#14321F;--risk:#B6A2F5;--risk-soft:#2A2345;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0F151F;--card:#172131;--text:#E6EBF2;--muted:#A0ABBE;--line:#283447;--amber-soft:#3A2B17;--teal:#34B89F;--bad:#F08A78;--bad-soft:#3E1C17;--warn:#F0B25F;--warn-soft:#3A2B17;--ok:#57D18B;--ok-soft:#14321F;--risk:#B6A2F5;--risk-soft:#2A2345;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--text);font:15px/1.55 var(--f-body);margin:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.015em;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(18px, env(safe-area-inset-left, 0px));padding-right:max(18px, env(safe-area-inset-right, 0px))}
+.x{color:var(--amber)}
+.num,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 18px;font:700 .95rem var(--f-display);text-decoration:none;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.btn.amber{background:var(--amber);color:var(--ink)}
+.btn.ghost{border-color:rgba(255,255,255,.28);color:var(--on-ink);background:transparent}
+.btn.line{border-color:var(--line);background:var(--card);color:var(--text)}
+.btn.sm{padding:7px 12px;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+/* intake */
+.intake{background:var(--ink);color:var(--on-ink);padding-block:22px 46px;background-image:radial-gradient(circle at 88% 12%,rgba(233,162,75,.16),transparent 40%)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.2rem var(--f-display);color:var(--on-ink);text-decoration:none}
+.eyebrow{font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.intake h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.08;margin:10px 0 12px;font-weight:800}
+.intake .lead{color:var(--on-ink-muted);font-size:1.05rem;max-width:60ch}
+.in-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.drop{border:2px dashed rgba(255,255,255,.25);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:center;align-items:flex-start;min-height:200px;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--amber);background:rgba(233,162,75,.08)}
+.drop b{font:800 1.1rem var(--f-display)}
+.drop p,.paste p{color:var(--on-ink-muted);font-size:.9rem}
+.paste{background:var(--ink-2);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px;color:var(--on-ink);font:13px/1.5 var(--f-mono)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.step{display:flex;gap:10px;align-items:center;margin-top:22px;font:700 1rem var(--f-display);color:var(--on-ink)}
+.step>span:first-child{width:26px;height:26px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font-size:.85rem;flex:none}
+.mode{margin-top:10px;color:var(--on-ink);font-size:.92rem;background:rgba(255,255,255,.06);border-radius:10px;padding:9px 12px}
+.paths .path{position:relative;padding-left:46px}
+.tick{position:absolute;left:14px;top:16px;width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.4)}
+.path[aria-pressed="true"]{border-color:var(--amber);background:rgba(233,162,75,.1)}
+.path[aria-pressed="true"] .tick{background:var(--amber);border-color:var(--amber)}
+.path[aria-pressed="true"] .tick::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.toolsCta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.path{background:var(--ink-2);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;text-align:left;color:var(--on-ink);cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit}
+.path b{font:800 1.02rem var(--f-display)}.path span{color:var(--on-ink-muted);font-size:.86rem;line-height:1.35}
+
+.panel{margin-top:16px;background:var(--ink-2);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px}
+.qgrid{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:end}
+.qf{display:flex;flex-direction:column;gap:6px;color:var(--on-ink-muted);font:600 .82rem var(--f-display);min-width:0}
+.qf select{background:var(--ink);color:var(--on-ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:500 .95rem var(--f-body)}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sz{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--on-ink);border-radius:10px;padding:7px 10px;cursor:pointer;font:600 .82rem var(--f-display);text-align:left;line-height:1.2}
+.sz small{display:block;font:500 .72rem var(--f-body);color:var(--on-ink-muted)}
+.sz[aria-pressed="true"]{background:var(--amber);color:var(--ink);border-color:var(--amber)}.sz[aria-pressed="true"] small{color:var(--ink)}
+.banner{background:var(--amber-soft);border:1px solid var(--amber);border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.banner p{max-width:70ch}.banner b{font-family:var(--f-display)}
+@media (max-width:860px){.paths{grid-template-columns:minmax(0,1fr)}.qgrid{grid-template-columns:minmax(0,1fr)}}
+.privacy{display:flex;gap:10px;align-items:flex-start;margin-top:18px;color:var(--on-ink-muted);font-size:.88rem;max-width:72ch}
+.privacy svg{flex:none;margin-top:2px}
+.scorebox{background:var(--ink-2);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;margin-top:22px}
+.scorebox h2{font-size:1.35rem;margin:6px 0 6px}.scorebox p{color:var(--on-ink-muted);max-width:68ch}
+.scorebox h3{font-size:1.15rem;margin:12px 0 4px;color:var(--on-ink)}
+.sprog{display:flex;gap:12px;align-items:center;font:700 .82rem var(--f-display);color:var(--on-ink-muted)}.sprog .bar{flex:1;background:rgba(255,255,255,.14)}
+.sq{border:0;padding:0;margin:14px 0 0;min-width:0}.sq legend{color:var(--on-ink);font-weight:500;padding:0;margin-bottom:8px;max-width:72ch}
+.sopts{display:flex;flex-wrap:wrap;gap:8px}
+.sopt{position:relative;cursor:pointer}.sopt input{position:absolute;opacity:0;width:1px;height:1px}
+.sopt span{display:inline-block;border:1.5px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 12px;font-size:.86rem;color:var(--on-ink)}
+.sopt input:checked+span{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600}
+.sopt input:checked+span::before{content:"✓ "}
+.sopt input:focus-visible+span{outline:2px solid var(--amber);outline-offset:3px}
+.snav{margin-top:16px;align-items:center}
+.fhead{font-size:1.15rem;margin:30px 0 0;color:var(--on-ink)}
+.scoreout{padding-top:34px;display:flex;flex-direction:column;gap:22px}
+.sbars{display:grid;gap:10px;margin-top:14px}.sbr{display:grid;grid-template-columns:minmax(150px,220px) minmax(60px,1fr) 34px 110px;gap:12px;align-items:center}
+.sbr .num{text-align:right;font-weight:600}.sbr .pill{justify-self:start}
+@media (max-width:620px){.sbr{grid-template-columns:1fr 34px 104px}.sbr .bar{grid-column:1/-1;grid-row:2}}
+.sdk{margin-top:14px;background:var(--warn-soft);border-radius:12px;padding:10px 14px}
+.sgaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.sgap{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.sgap h4{font:700 1rem var(--f-display);margin:0}.sgap p{font-size:.92rem}
+.sstrong{margin:8px 0 0;padding-left:20px}
+.msg{margin-top:12px;font-size:.92rem;color:var(--on-ink)}
+.msg.err{color:#F7A595}
+/* results */
+.results{padding-block:34px 70px;display:flex;flex-direction:column;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-h p{color:var(--muted);font-size:.9rem;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font:500 1.8rem var(--f-mono);letter-spacing:-.03em}
+.kpi span{color:var(--muted);font-size:.86rem}
+.kpi.hl{border:2px solid var(--amber)}
+.sc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.sc-kpis>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc-kpis>div.hl{border:2px solid var(--amber)}
+.sc-kpis span{color:var(--muted);font-size:.8rem}.sc-kpis b{font:500 1.35rem var(--f-mono);letter-spacing:-.03em}.sc-kpis small{color:var(--muted);font-size:.76rem}
+.sc-next{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface-2, rgba(127,127,127,.08));font-size:.9rem}
+.sc-next>div{flex:1;min-width:220px}
+@media (max-width:640px){.sc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sumhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sumhead h2{font-size:1.6rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:7px 12px;font:700 .85rem var(--f-display);cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--amber);color:var(--ink)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.r,th.r{text-align:right}
+.bars{display:flex;flex-direction:column;gap:3px;min-width:150px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:99px}
+.bar.t0 i{opacity:.45}.bar.t1 i{opacity:.7}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.82rem;color:var(--muted);margin-bottom:6px}
+.tlegend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.s0{background:var(--amber)}.s1{background:color-mix(in srgb,var(--amber) 55%,var(--card))}.s2{background:color-mix(in srgb,var(--amber) 28%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 55%,var(--card))}
+.tlist{display:flex;flex-direction:column}
+.trow{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.trow:last-child{border-bottom:0}
+.thead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.thead b{font-family:var(--f-display)}
+.tbig{text-align:right;white-space:nowrap}.tbig b{font-size:1.2rem;display:block;line-height:1}
+.tbar{display:flex;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%}
+.tsub{display:flex;flex-wrap:wrap;gap:4px 14px}
+.srcg{font:700 .78rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:18px 0 8px}
+.srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.src{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.src b{font-family:var(--f-display);font-size:.95rem}.src a{color:var(--teal)}.src p{font-size:.88rem}
+.meth{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.meth summary{cursor:pointer;font:700 .95rem var(--f-display)}
+.meth dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:12px 0 0;font-size:.9rem}
+.meth dt{font-weight:600}.meth dd{margin:0;color:var(--muted)}.meth ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
+@media (max-width:640px){.srcs{grid-template-columns:minmax(0,1fr)}.meth dl{grid-template-columns:minmax(0,1fr)}}
+.gate-scrim{position:fixed;inset:0;background:rgba(10,15,22,.55);z-index:50;display:grid;place-items:center;padding:16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+.gate{background:var(--card);color:var(--text);border-radius:18px;padding:22px;width:min(520px,100%);max-height:calc(100% - 20px);overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.gate form{display:grid;gap:12px}
+.gf{display:grid;gap:5px;font:600 .82rem var(--f-display);color:var(--muted)}
+.gf input,.gf select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--text);font:400 .95rem var(--f-body);min-width:0;width:100%}
+.g2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.gcheck{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}.gcheck input{margin-top:3px;accent-color:var(--amber);width:18px;height:18px;flex:none}
+.gerr{color:var(--bad);font-size:.88rem;min-height:1em}
+.gpreview{background:var(--amber-soft);color:var(--text);border-radius:10px;padding:10px 12px;font-size:.88rem;margin:0}
+.gconsent{border:0;padding:0;margin:0;display:grid;gap:10px}.gconsent legend{padding:0;margin-bottom:4px}
+.assume{display:flex;flex-wrap:wrap;gap:10px 18px}.assume>div{display:grid;gap:4px}
+.layers{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.layers li{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;align-content:start}
+.layers .lt{font:700 .78rem var(--f-display);color:var(--muted)}.layers b{font:800 1.35rem var(--f-display)}
+.lsrc{font-style:normal;font:700 .66rem var(--f-display);text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:999px;background:var(--ok-soft);color:var(--ok);margin-left:4px;white-space:nowrap}
+.lsrc.as{background:var(--amber-soft);color:var(--warn)}
+@media (max-width:860px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan{border:2px solid var(--amber)}
+.plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pp{background:var(--paper);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}.pp b{font-size:1.5rem}.pp span{font-size:.85rem;color:var(--muted)}
+.locked{display:grid;gap:8px;margin-top:14px}
+.lk{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem;background:repeating-linear-gradient(-45deg,transparent 0 8px,color-mix(in srgb,var(--line) 35%,transparent) 8px 9px)}
+@media (max-width:760px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
+.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gap{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--card);border-left-width:5px}
+.gap.none{border-left-color:var(--bad)}.gap.thin{border-left-color:var(--amber)}.gap.risk{border-left-color:var(--risk)}.gap.ok{border-left-color:var(--ok)}
+.gap h3{font-size:1rem}
+.gap p{color:var(--muted);font-size:.86rem}
+.gap .rule{font-size:.78rem;color:var(--muted)}
+.pill{display:inline-block;font:700 .72rem var(--f-display);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.p-none{background:var(--bad-soft);color:var(--bad)}.p-thin{background:var(--warn-soft);color:var(--warn)}.p-risk{background:var(--risk-soft);color:var(--risk)}.p-ok{background:var(--ok-soft);color:var(--ok)}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow .f{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.flow .arrow{color:var(--amber);font:800 1.2rem var(--f-display)}
+.flow small{display:block;color:var(--muted)}
+input.occ{width:240px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:.85rem}
+input.occ.miss{border-color:var(--bad)}
+select.cur{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card)}
+select.occ{max-width:260px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:.85rem}
+select.occ.miss{border-color:var(--bad)}
+.note{font-size:.84rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+[hidden]{display:none!important}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--amber);text-decoration:underline;cursor:pointer}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pchip{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--on-ink);border-radius:99px;padding:7px 13px;font:600 .86rem var(--f-display);cursor:pointer}
+.pchip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.pchip.more{border-style:dashed}
+#pickSearch{width:100%;max-width:420px;font:inherit;color:var(--on-ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:10px 12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font:600 .85rem var(--f-display);cursor:pointer;color:var(--text)}
+.chip:hover{border-color:var(--amber)}
+.teamsel{display:flex;flex-wrap:wrap;gap:6px;max-width:420px}
+.tchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:.8rem;cursor:pointer}
+.tchip.on{background:var(--amber-soft);border-color:var(--amber)}
+.tchip input{accent-color:var(--amber);margin:0}
+.numin{width:84px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card)}
+.cta{background:var(--ink);color:var(--on-ink);border-radius:20px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.cta p{color:var(--on-ink-muted);max-width:56ch}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+@media (max-width:860px){.in-grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.gaps{grid-template-columns:minmax(0,1fr)}.flow .f{grid-template-columns:minmax(0,1fr)}.flow .arrow{transform:rotate(90deg);justify-self:start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="intake">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="https://claude.ai/artifact/F2eU2hgXGVEHBVAXNViVM8" target="_blank" rel="noopener" aria-label="Rubi X">
+        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#22314A"/><rect x="11.6" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="26.8" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="42" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="11.6" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="26.8" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#F4B465" transform="rotate(45 32.6 32.6)"/><rect x="42" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="11.6" y="42" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="26.8" y="42" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="42" y="42" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/></svg>
+        <span>Rubi <span class="x">X</span></span>
+      </a>
+      <span class="eyebrow">Free assessment</span>
+    </div>
+    <h1>See how AI will reshape your organisation.</h1>
+    <p class="lead">Get a quick view in a minute with whatever you have to hand. Run it again with your real data when you're back at your desk.</p>
+    <section class="scorebox" id="scoreBox" aria-labelledby="scoreTitle">
+      <div id="scoreIntro">
+        <span class="eyebrow">Start here · about 5 minutes · no data needed</span>
+        <h2 id="scoreTitle">Your AI Org Readiness Score</h2>
+        <p>27 statements across 9 areas, from leadership and AI spend to governance and people. See where your organisation is on track, and where it might be falling behind, as AI changes how work is organised.</p>
+        <div class="row" style="margin-top:12px"><button class="btn amber" type="button" id="scoreStart">Start the score</button><button class="btn ghost sm" type="button" id="scoreSeen" hidden>See my score</button><span class="note" id="scoreResume" style="color:var(--on-ink-muted)"></span></div>
+      </div>
+      <div id="scoreQ" hidden></div>
+    </section>
+    <h2 class="fhead" id="fcHead" tabindex="-1">Then see where AI could change your teams</h2>
+    <p class="step"><span>1</span>What do you have to hand?</p>
+    <div class="paths" role="group" aria-label="What do you have to hand?">
+      <button type="button" class="path" data-have="quick" aria-pressed="true"><span class="tick" aria-hidden="true"></span><b>Quick view</b><span>Nothing to hand. See an example organisation for your industry and size.</span></button>
+      <button type="button" class="path" data-have="list" aria-pressed="false"><span class="tick" aria-hidden="true"></span><b>My team list</b><span>Job titles and teams from your HR system or a spreadsheet. Gives your real results.</span></button>
+      <button type="button" class="path" data-have="tools" aria-pressed="false"><span class="tick" aria-hidden="true"></span><b>My AI tools</b><span>Which AI tools you pay for, with licences and active users if you know them.</span></button>
+    </div>
+    <p class="mode" id="modeLine" role="status"></p>
+    <p class="step"><span>2</span><span id="step2Text">Tell us about your organisation</span></p>
+    <div class="panel" id="panelQuick">
+      <div class="qgrid">
+        <label class="qf" for="indSel">Industry<select id="indSel"></select></label>
+        <div class="qf"><span>Size</span><div class="sizes" id="sizeBtns" role="group" aria-label="Organisation size"></div></div>
+      </div>
+    </div>
+    <div class="in-grid" id="panelList" hidden>
+      <label class="drop" id="drop" for="file">
+        <b>Drop your team list here</b>
+        <p>A CSV or Excel file exported from your HR system or a spreadsheet. Columns: job title, team, and optionally the number of people and average salary. Works for 10 people or 10,000.</p>
+        <span class="row"><span class="btn amber sm" aria-hidden="true">Choose a file</span><span class="note" style="color:var(--on-ink-muted)">.csv, .xlsx</span></span>
+        <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls,text/csv" hidden>
+      </label>
+      <div class="paste">
+        <b style="font-family:var(--f-display)">Or paste it</b>
+        <p>One line per title: job title, team, number of people, and optionally average salary. You can paste straight from Excel or Google Sheets.</p>
+        <textarea id="pasteBox" spellcheck="false" placeholder="Account Executive, Sales, 4&#10;Software Engineer, Engineering, 6&#10;Support Specialist, Customer support, 3"></textarea>
+      </div>
+    </div>
+    <div id="panelTools" hidden>
+      <p class="step"><span>3</span>Which AI tools do you use?</p>
+      <input type="search" id="pickSearch" placeholder="Search, e.g. Copilot, ChatGPT, Gemini" aria-label="Search AI tools">
+      <div class="pchips" id="pickChips" role="group" aria-label="AI tools in use"></div>
+      <p class="note" id="pickNote" style="color:var(--on-ink-muted);margin-top:10px"></p>
+    </div>
+    <p class="note" id="sampleRow" style="color:var(--on-ink-muted);margin-top:12px" hidden>No file to hand? <button type="button" class="linkbtn" id="sampleDl">Download an example team list</button> (a 3,474-person UK insurer, one row per employee) and drop it in, or <button type="button" class="linkbtn" id="sampleCo">use the 27-person sample company</button>. Both are sample data.</p>
+    <div class="row" style="margin-top:14px;align-items:flex-end">
+      <label class="qf" for="countrySel" style="min-width:200px">Country<select id="countrySel"><option value="US">United States</option><option value="UK">United Kingdom</option></select></label>
+      <button class="btn amber" type="button" id="runBtn">Show my results</button>
+    </div>
+    <p class="note" id="countryNote" style="color:var(--on-ink-muted);margin-top:10px"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your team list never leaves this browser. No names or personal data are needed and salaries are optional. If you download the report, we ask for your email and receive only your contact details and headline results.</span></div>
+  </div>
+</div>
+
+<section class="wrap scoreout" id="scoreOut" aria-label="Your AI Org Readiness Score" hidden></section>
+<main class="wrap results" id="results">
+  <div class="card empty" id="emptyState">Your results will appear here. Pick your industry and size above for a quick view.</div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/leads.js"></script>
+<script src="data/assessment-occupations.js"></script>
+<script src="data/assessment-uk.js"></script>
+<script src="data/assessment-title-index.js"></script>
+<script>
+"use strict";
+const CFG=window.RUBIX_CONFIG||{}; const BR=window.RubixBridge;
+const TITLE_RULES = [
+  [/chief exec|\bceo\b|founder/i,"11-1011.00"],[/\bcoo\b|chief operating|general manager|head of operations|operations director/i,"11-1021.00"],
+  [/\bcto\b|chief tech|engineering manager|head of engineering|it manager|vp engineering/i,"11-3021.00"],[/\bcfo\b|finance (manager|director|lead)|controller|head of finance/i,"11-3031.00"],
+  [/head of people|hr (manager|director)|chief people|people director/i,"11-3121.00"],[/learning|training (manager|lead)/i,"11-3131.00"],[/head of sales|sales (manager|director)|vp sales/i,"11-2022.00"],
+  [/head of marketing|marketing (manager|director)|cmo\b/i,"11-2021.00"],[/recruit|talent|people partner|hr (partner|specialist|generalist)|people ops/i,"13-1071.00"],
+  [/project manager|programme manager|program manager|delivery manager|scrum/i,"13-1082.00"],[/product manager|product owner/i,"15-1299.09"],[/consultant|business analyst|strategy/i,"13-1111.00"],
+  [/seo|sem\b|performance market|paid (media|search|social)|growth market/i,"13-1161.01"],[/marketing|market research|brand|growth/i,"13-1161.00"],[/content|copywriter|\bwriter|\beditor/i,"27-3043.00"],
+  [/technical writer|documentation/i,"27-3042.00"],[/\bpr\b|public relations|communications|comms/i,"27-3031.00"],[/accountant|audit/i,"13-2011.00"],[/bookkeep|accounts (payable|receivable)|payroll/i,"43-3031.00"],
+  [/financial analyst|fp&a|investment/i,"13-2051.00"],[/data scien|machine learning|ml engineer/i,"15-2051.00"],[/data engineer|database|analytics engineer/i,"15-1243.00"],
+  [/devops|sre|site reliab|platform engineer|sysadmin|infrastructure/i,"15-1244.00"],[/(cyber|information|it|application|cloud|network) security|security (engineer|analyst|architect)/i,"15-1212.00"],[/\bqa\b|quality assurance|software test|test (engineer|analyst)|tester/i,"15-1253.00"],
+  [/front.?end|web developer/i,"15-1254.00"],[/engineer|developer|programmer/i,"15-1252.00"],[/product designer|ux|ui designer|interaction/i,"15-1255.00"],[/designer|graphic|creative/i,"27-1024.00"],
+  [/operations analyst|ops analyst|operations research/i,"15-2031.00"],[/systems analyst/i,"15-1211.00"],[/it support|helpdesk|service desk/i,"15-1232.00"],
+  [/support|customer service|customer care|help/i,"43-4051.00"],[/account executive|sales|business development|\bsdr\b|\bbdr\b|account manager|customer success/i,"41-3091.00"],
+  [/lawyer|counsel|solicitor|attorney/i,"23-1011.00"],[/paralegal|legal assistant/i,"23-2011.00"],[/office manager|team lead|supervisor/i,"43-1011.00"],[/assistant|admin|secretar|receptionist/i,"43-6014.00"]
+];
+/* ---------- title matching: curated rules → O*NET reported titles (exact) → closest words ---------- */
+const PRE_RULES=[
+  [/physio|physical therap/i,"29-1123.00"],[/e-?commerce (manager|lead|director)/i,"11-2021.00"],[/transport planner|route planner/i,"13-1081.00"],[/kitchen porter|dishwasher|pot wash/i,"35-9021.00"],
+  [/case ?worker|support worker/i,"21-1093.00"],[/fundrais/i,"13-1131.00"],[/compliance (officer|analyst|manager)/i,"13-1041.00"],[/practice manager|clinic manager/i,"11-9111.00"],
+  [/room attendant|housekeeper|cleaner/i,"37-2012.00"],[/head of data|chief data|data director/i,"11-3021.00"],[/policy (officer|adviser|advisor|analyst)/i,"13-1111.00"],
+  [/underwriter/i,"13-2053.00"],[/claims? (handler|adjuster|assessor|examiner|officer)/i,"13-1031.00"],[/credit control|collections? (agent|officer|specialist)/i,"43-3011.00"],
+  [/quality (inspector|controller|technician)|inspector/i,"51-9061.00"],[/lab(oratory)? (technician|assistant|scientist)/i,"29-2012.00"],[/receptionist|front desk/i,"43-4171.00"],
+  [/executive assistant|\bpa\b|personal assistant/i,"43-6011.00"],[/logistics (coordinator|planner|analyst)|supply chain (planner|analyst)/i,"13-1081.00"],[/social media|community manager|\bpr\b|public relations|communications/i,"27-3031.00"],
+  [/registered nurse|\brn\b|staff nurse|charge nurse/i,"29-1141.00"],[/practical nurse|\blpn\b|vocational nurse/i,"29-2061.00"],[/nursing assistant|care assistant|healthcare assistant|\bcna\b/i,"31-1131.00"],
+  [/security guard|security officer/i,"33-9032.00"],[/store manager|shop manager|branch manager|retail manager/i,"41-1011.00"],[/cashier|checkout/i,"41-2011.00"],[/sales associate|retail assistant|sales assistant|shop assistant/i,"41-2031.00"],
+  [/stocker|order (picker|filler)|replenish/i,"53-7065.00"],[/warehouse|picker|packer|material handler|loader/i,"53-7062.00"],[/truck driver|hgv|lorry driver|delivery driver|\bdriver\b/i,"53-3032.00"],
+  [/\bcook\b|chef/i,"35-2014.00"],[/waiter|waitress|server\b/i,"35-3031.00"],[/teacher/i,"25-2021.00"],[/assembler|production operative|assembly/i,"51-2092.00"],[/maintenance (technician|engineer|worker)|handyman/i,"49-9071.00"],
+  [/shipping|receiving|inventory clerk|stock controller/i,"43-5071.00"],[/hr business partner|\bhrbp\b/i,"13-1071.00"],[/data analyst|bi analyst|insight analyst|analytics/i,"15-2051.00"],[/call centre|call center|contact centre|contact center/i,"43-4051.00"]
+];
+const norm=t=>String(t||"").toLowerCase().replace(/\bsr\b\.?/g,"senior").replace(/\bjr\b\.?/g,"junior").replace(/\bmgr\b/g,"manager").replace(/\beng\b/g,"engineer").replace(/\bdev\b/g,"developer").replace(/\bvp\b/g,"vice president").replace(/[^a-z0-9&+ ]/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set(["senior","junior","lead","principal","staff","i","ii","iii","iv","v","of","and","the","&","global","regional","level","1","2","3","4","team","to","for","in","a"]);
+const EXACT=new Map(), TOK=new Map(); let IDF=null;
+TIDX.titles.forEach(([t,ci],i)=>{ EXACT.set(t,TIDX.codes[ci]); t.split(" ").filter(w=>!STOP.has(w)).forEach(w=>{ if(!TOK.has(w)) TOK.set(w,[]); TOK.get(w).push(i); }); });
+const NT=TIDX.titles.length;
+function fuzzy(t){
+  const q=[...new Set(t.split(" ").filter(w=>!STOP.has(w)&&TOK.has(w)))]; if(!q.length) return null;
+  const idf=w=>Math.log(NT/TOK.get(w).length);
+  const qmass=t.split(" ").filter(w=>!STOP.has(w)).reduce((a,w)=>a+(TOK.has(w)?idf(w):Math.log(NT)),0);
+  const sc=new Map(); q.forEach(w=>{ const v=idf(w); TOK.get(w).forEach(i=>sc.set(i,(sc.get(i)||0)+v)); });
+  let best=-1,bi=-1; sc.forEach((v,i)=>{ const len=TIDX.titles[i][0].split(" ").filter(w=>!STOP.has(w)).length||1; const s=v/Math.sqrt(len); if(s>best){best=s;bi=i;} });
+  const hit=sc.get(bi)||0; if(hit/qmass<0.55) return null;
+  return TIDX.codes[TIDX.titles[bi][1]];
+}
+let country="US";
+const UKT=new Map(UK.t); const UKCODES=Object.keys(OCC).sort();
+const ukGroup=s20=>UK.g[s20]||null;
+const s20For=code=>{ const i=UKCODES.indexOf(code); return i>=0? (UK.r[i]||null) : null; };
+const matchCache=new Map(), matchKind=new Map(), matchS20=new Map();
+function matchSoc(title){
+  if(matchCache.has(title)) return matchCache.get(title);
+  const t=norm(title); let c=null;
+  const curated=(PRE_RULES.find(([re])=>re.test(title))||TITLE_RULES.find(([re])=>re.test(title))||[])[1];
+  if(country==="UK"&&!curated){ const s20=UKT.get(t)||UKT.get(t.split(" ").filter(w=>!STOP.has(w)).join(" ")); const g=s20&&ukGroup(s20);
+    if(g){ c=UKCODES[g[3]]; matchCache.set(title,c); matchKind.set(title,g[4]?"sure":"check"); matchS20.set(title,s20); return c; } }
+  const pre=PRE_RULES.find(([re])=>re.test(title)); if(pre) c=pre[1];
+  if(!c){ const r=TITLE_RULES.find(([re])=>re.test(title)); if(r) c=r[1]; }
+  if(!c) c=EXACT.get(t)||EXACT.get(t.split(" ").filter(w=>!STOP.has(w)).join(" "))||null;
+  let kind=c?"sure":null;
+  if(!c){ c=fuzzy(t); if(c) kind="check"; }
+  if(c&&!OCC[c]) { c=null; kind=null; }
+  const ukExact=country==="UK"? (UKT.get(t)||UKT.get(t.split(" ").filter(w=>!STOP.has(w)).join(" "))) : null;
+  matchCache.set(title,c); matchKind.set(title,kind); matchS20.set(title, (ukExact&&ukGroup(ukExact))? ukExact : (c? s20For(c):null)); return c;
+}
+
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=n=>Math.round(n*100)+"%";
+const fmt=n=>new Intl.NumberFormat("en-GB",{maximumFractionDigits:1}).format(n);
+/* ---------- forecast (same model as the Rubi X product, expected AI progress) ---------- */
+/* Forecast model, the same formula as the Rubi X platform (see METHOD below).
+   Research inputs per task: alpha/beta/gamma exposure (Eloundou et al.) and observed penetration (Anthropic).
+   Rubi X assumptions: the scenario (adoption-curve midpoint and ceiling), the time saved on AI-supported tasks,
+   and the realisation rate (how much saved time can realistically be redirected). */
+const HZ=[0,12,36];
+const SCEN={conservative:{label:"Conservative",mid:60,ceil:"slow"},expected:{label:"Expected",mid:36,ceil:"beta"},accelerated:{label:"Accelerated",mid:18,ceil:"gamma"}};
+const SAVE_OPTS=[.3,.5,.7], REAL_OPTS=[.25,.5,.75];
+let scen="expected", SAVING=.5, REALISE=.5;
+const L=h=>{ const mid=SCEN[scen].mid, F=t=>1/(1+Math.exp(-(t-mid)/12)); return (F(h)-F(0))/(1-F(0)); };
+const occCache={};
+function occShare(code){
+  const key=code+"|"+scen+"|"+SAVING;
+  if(occCache[key]) return occCache[key];
+  const o=OCC[code]; const hrs=o.tasks.reduce((a,t)=>a+t[1],0), cm=SCEN[scen].ceil;
+  const out=HZ.map(h=>{ const l=L(h); return o.tasks.reduce((a,t)=>{ const [,hr,al,be,ga,pe]=t; const ceil=cm==="beta"?be:cm==="gamma"?ga:(al+be)/2; const now=Math.min(pe,ga); const at=Math.min(Math.max(ceil,now), now+Math.max(0,ceil-now)*l); return a+hr*at; },0)*SAVING/hrs; });
+  return occCache[key]=out;
+}
+// Layers 1 and 2: research exposure (Eloundou beta) and observed AI use today (Anthropic), as shares of working time.
+function occLayers(code){ const o=OCC[code]; const hrs=o.tasks.reduce((a,t)=>a+t[1],0); return {expo:o.tasks.reduce((a,t)=>a+t[1]*t[3],0)/hrs, obs:o.tasks.reduce((a,t)=>a+t[1]*Math.min(t[5],t[4]),0)/hrs}; }
+/* ---------- capability check (rules of thumb, shown on each card) ---------- */
+const CAPS=[
+  {k:"AI operations",re:/\bai\b|artificial intelligence|automation|ml ?ops|prompt/i,why:"Someone needs to own AI tools, their cost and the rules for using them.",need:o=>o.n>=20||o.freed>=1.5,rule:"Needed once 20+ people, or 1.5+ FTE of realisable time, runs through AI.",thin:()=>false},
+  {k:"Security",re:/secur|infosec|\bciso\b|compliance engineer/i,why:"More customer and company data is flowing into AI tools.",need:o=>o.n>=20&&o.tech>=3,rule:"Needed with 20+ people and a technical team.",thin:(c,o)=>c<1+Math.floor(o.n/150)},
+  {k:"Data & analytics",re:/\bdata\b|analytic|\bbi\b|business intelligence|insight/i,why:"Every forecast, report and AI tool depends on good data.",need:o=>o.n>=15,rule:"About 1 per 25 people.",thin:(c,o)=>c<Math.max(1,Math.round(o.n/25))||c===1&&o.n>=20},
+  {k:"Customer success",re:/customer success|account manag|\bcsm\b|client success|relationship manag/i,why:"Keeping and growing existing customers. Time freed in sales can grow this.",need:o=>o.sales>=2,rule:"Needed with a sales team; about 1 per 3 sellers.",thin:(c,o)=>c<Math.max(1,Math.ceil(o.sales/3))||c===1},
+  {k:"Revenue operations",re:/rev ?ops|revenue operations|sales operations|sales ops|pricing/i,why:"Pricing, pipeline and forecasting need an owner as sales scales.",need:o=>o.sales>=4,rule:"Needed with 4+ people in sales.",thin:()=>false},
+  {k:"Learning & skills",re:/learning|training|l&d|enablement|development partner/i,why:"Every role that changes with AI needs someone planning how people learn.",need:o=>o.n>=20,rule:"Needed with 20+ people as roles change.",thin:(c,o)=>c<Math.ceil(o.n/250)},
+  {k:"Product management",re:/product manag|product owner|product lead/i,why:"As AI speeds up building, deciding what to build becomes the bottleneck.",need:o=>o.eng>=3,rule:"About 1 per 5 engineers.",thin:(c,o)=>c<Math.ceil(o.eng/5)},
+  {k:"People & HR",re:/\bhr\b|human resources|people (partner|ops|operations|lead|director|manager)|talent|recruit/i,why:"Reshaping roles well needs people expertise.",need:o=>o.n>=15,rule:"About 1 per 50 people.",thin:(c,o)=>c<Math.ceil(o.n/50)},
+  {k:"Finance",re:/financ|accountant|controller|bookkeep|\bcfo\b|fp&a/i,why:"Someone has to cost the changes and track the savings.",need:o=>o.n>=15,rule:"Needed with 15+ people.",thin:()=>false}
+];
+/* ---------- parsing ---------- */
+function splitLine(l){ if(l.includes("\t")) return l.split("\t"); const out=[]; let f="",q=false; for(let i=0;i<l.length;i++){const ch=l[i]; if(q){ if(ch==='"'&&l[i+1]==='"'){f+='"';i++;} else if(ch==='"') q=false; else f+=ch; } else if(ch==='"') q=true; else if(ch===","||ch===";"){out.push(f);f="";} else f+=ch;} out.push(f); return out; }
+function parseRows(rows){
+  rows=rows.map(r=>r.map(c=>String(c??"").trim())).filter(r=>r.some(Boolean));
+  if(!rows.length) return [];
+  let ti=0, te=1, tc=2, ts=3, start=0;
+  const h=rows[0].map(c=>c.toLowerCase());
+  if(h.some(c=>/title|role|position|job/.test(c))){
+    start=1; ti=h.findIndex(c=>/title|role|position|job/.test(c));
+    te=h.findIndex(c=>/team|depart|function|division|group|unit/.test(c));
+    tc=h.findIndex(c=>/count|number|people|headcount|fte|qty|how many/.test(c));
+    ts=h.findIndex(c=>/salary|pay|wage|compensation|\bcost\b|annual/.test(c)&&!/centre|center/.test(c));
+  }
+  const out=[];
+  for(const r of rows.slice(start)){
+    const title=r[ti]; if(!title) continue;
+    const team=(te>=0&&r[te])||"Unassigned";
+    let n=tc>=0? parseFloat(String(r[tc]).replace(/[^\d.]/g,"")) : NaN; if(!(n>0)) n=1;
+    let sal=ts>=0? parseFloat(String(r[ts]??"").replace(/[^\d.]/g,"")) : NaN; if(!(sal>0)) sal=null;
+    out.push({title,team,n:Math.min(n,100000),sal});
+  }
+  return out;
+}
+function parseText(t){ return parseRows(t.split(/\r?\n/).map(splitLine)); }
+/* ---------- state ---------- */
+let completedOnce=false;
+let entries=[], hz=2, cur="USD", showAllMatches=false;
+const salOf=e=>e.sal || (country==="UK" ? (ukGroup(matchS20.get(e.title)||(e.soc?s20For(e.soc):null))||[])[1]||null : null);
+const curSym=()=>({GBP:"£",EUR:"€",USD:"$"})[cur]||cur;
+const money=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:cur,notation:v>=1e6?"compact":"standard",maximumFractionDigits:v>=1e6?1:0}).format(v);
+function load(rows,label){
+  if(label!=="example") example=null;
+  sampleOn= label==="the 27-person sample company";
+  const merged={};
+  rows.forEach(r=>{ const key=r.title.toLowerCase()+"|"+r.team.toLowerCase(); const m=merged[key]||(merged[key]={title:r.title,team:r.team,n:0,salSum:0,salN:0,soc:matchSoc(r.title)}); m.n+=r.n; if(r.sal){ m.salSum+=r.sal*r.n; m.salN+=r.n; } });
+  Object.values(merged).forEach(m=>{ m.sal=m.salN? m.salSum/m.salN : null; });
+  entries=Object.values(merged);
+  if(!entries.length){ say("No job titles found. Put one title per line, with the team after a comma.",true); return; }
+  const people=entries.reduce((a,e)=>a+e.n,0);
+  say(label==="example"? `Quick view ready: an example of ${fmt(people)} people across ${new Set(entries.map(e=>e.team)).size} teams.` : `Assessed ${fmt(people)} ${people===1?"person":"people"} across ${new Set(entries.map(e=>e.team)).size} teams${label?" from "+label:""}.`);
+  render(); $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function say(t,err){ const m=$("msg"); m.textContent=t; m.className="msg"+(err?" err":""); }
+/* ---------- analysis ---------- */
+function analyse(){
+  const matched=entries.filter(e=>OCC[e.soc]);
+  const people=entries.reduce((a,e)=>a+e.n,0), mPeople=matched.reduce((a,e)=>a+e.n,0);
+  const total=HZ.map((_,i)=>matched.reduce((a,e)=>a+e.n*occShare(e.soc)[i],0));
+  const teamsMap={};
+  matched.forEach(e=>{ const t=teamsMap[e.team]=teamsMap[e.team]||{team:e.team,n:0,s:[0,0,0],pay:0,payN:0,val:[0,0,0]}; t.n+=e.n; occShare(e.soc).forEach((v,i)=>{ t.s[i]+=v*e.n; const sl=salOf(e); if(sl) t.val[i]+=v*e.n*sl*REALISE; }); const sl=salOf(e); if(sl){ t.pay+=sl*e.n; t.payN+=e.n; } });
+  const teams=Object.values(teamsMap).map(t=>({...t,share:t.s.map(v=>v/t.n)})).sort((a,b)=>b.share[2]-a.share[2]);
+  const freed=total.map(v=>v*REALISE); // realisable FTE of time = potential FTE × realisation (time, not people)
+  const lay=matched.reduce((a,e)=>{ const l=occLayers(e.soc); a.expo+=l.expo*e.n; a.obs+=l.obs*e.n; return a; },{expo:0,obs:0});
+  const expo=mPeople?lay.expo/mPeople:0, obs=mPeople?lay.obs/mPeople:0;
+  const all=entries.map(e=>e.title).join(" | ");
+  const ctx={n:people, freed:freed[2],
+    tech:entries.filter(e=>/^15-/.test(e.soc||"")||/engineer|developer|devops|data/i.test(e.title)).reduce((a,e)=>a+e.n,0),
+    eng:entries.filter(e=>/15-125[2-4]|15-1244|15-1243/.test(e.soc||"")).reduce((a,e)=>a+e.n,0),
+    sales:entries.filter(e=>/^41-|11-2022/.test(e.soc||"")||/sales|account exec|business develop/i.test(e.title)).reduce((a,e)=>a+e.n,0)};
+  const gaps=CAPS.map(c=>{ const have=entries.filter(e=>c.re.test(e.title)||c.re.test(e.team)&&!/^(sales|engineering|marketing)$/i.test(e.team)&&false).reduce((a,e)=>a+e.n,0);
+    const holders=entries.filter(e=>c.re.test(e.title)).reduce((a,e)=>a+e.n,0);
+    if(!c.need(ctx)) return {...c,status:"skip",have:holders};
+    const status= holders===0? "none" : c.thin(holders,ctx)? "thin" : "ok";
+    return {...c,status,have:holders}; }).filter(g=>g.status!=="skip");
+  const single=Object.values(entries.reduce((m,e)=>{ (m[e.team]=m[e.team]||{team:e.team,n:0}).n+=e.n; return m; },{})).filter(t=>t.n===1&&t.team!=="Unassigned");
+  const hasPay=entries.some(e=>salOf(e)), ownPay=entries.filter(e=>e.sal).reduce((a,e)=>a+e.n,0), payTotal=teams.reduce((a,t)=>a+t.pay,0), valTotal=HZ.map((_,i)=>teams.reduce((a,t)=>a+t.val[i],0)), payCover=teams.reduce((a,t)=>a+t.payN,0)/Math.max(1,mPeople);
+  return {people,mPeople,total,teams,freed,expo,obs,gaps,single,unmatched:entries.filter(e=>!OCC[e.soc]),hasPay,payTotal,valTotal,payCover,ownPay};
+}
+/* ---------- AI tools in use ---------- */
+const TOOLS=[
+  ["chatgpt","ChatGPT (Team or Enterprise)","General assistant","assistant"],["m365copilot","Microsoft 365 Copilot","General assistant","assistant"],["gemini","Gemini for Google Workspace","General assistant","assistant"],["claude","Claude (Team or Enterprise)","General assistant","assistant"],["perplexity","Perplexity","Research","search"],["glean","Glean","Company search","search"],
+  ["ghcopilot","GitHub Copilot","Coding","coding"],["cursor","Cursor","Coding","coding"],["claudecode","Claude Code","Coding","coding"],
+  ["notionai","Notion AI","Docs & notes","workspace"],["slackai","Slack AI","Messaging","workspace"],["zoomai","Zoom AI Companion","Meetings","meeting"],["otter","Otter","Meetings","meeting"],["fireflies","Fireflies","Meetings","meeting"],
+  ["zendeskai","Zendesk AI","Customer support","support"],["intercomfin","Intercom Fin","Customer support","support"],
+  ["hubspotai","HubSpot AI","Sales & CRM","sales"],["sfagentforce","Salesforce Agentforce","Sales & CRM","sales"],["gong","Gong","Sales & CRM","sales"],
+  ["jasper","Jasper","Marketing & writing","writing"],["grammarly","Grammarly","Marketing & writing","writing"],["canvaai","Canva Magic Studio","Design","design"],["figmaai","Figma AI","Design","design"],["midjourney","Midjourney","Design","design"]
+].map(([id,name,cat,kind])=>({id,name,cat,kind}));
+const TOOL=Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+let inUse={}; // id -> {teams:[...]|["Everyone"], seats, active, cost}
+let toolQuery="";
+function teamList(){ return [...new Set(entries.map(e=>e.team))]; }
+function teamSizes(){ const m={}; entries.forEach(e=>m[e.team]=(m[e.team]||0)+e.n); return m; }
+function toolAnalysis(){
+  const sizes=teamSizes(), teams=Object.keys(sizes), people=Object.values(sizes).reduce((a,b)=>a+b,0);
+  const acc={}, act={}; teams.forEach(t=>{acc[t]=1;act[t]=1;}); // probability nobody-in-team-member lacks a tool; combined so one person using two tools counts once
+  const per=[];
+  Object.entries(inUse).forEach(([id,u])=>{
+    const ts=(u.teams.includes("Everyone")?teams:u.teams).filter(t=>sizes[t]); const tot=ts.reduce((a,t)=>a+sizes[t],0)||1;
+    const seats=u.seats>0?u.seats:tot, active=u.active>=0&&u.active!==""?Math.min(u.active,seats):null;
+    ts.forEach(t=>{ acc[t]*=1-Math.min(1,seats/tot); if(active!=null) act[t]*=1-Math.min(1,active/tot); });
+    per.push({id,t:TOOL[id],seats,active,cost:u.cost>0?u.cost:null,teams:ts,util:active!=null?active/seats:null});
+  });
+  const team=teams.map(t=>({team:t,n:sizes[t],access:1-acc[t],active:1-act[t]}));
+  const kinds={}; per.forEach(p=>{(kinds[p.t.kind]=kinds[p.t.kind]||[]).push(p.t.name);});
+  const overlaps=Object.entries(kinds).filter(([k,v])=>v.length>1&&["assistant","coding","meeting","writing","support"].includes(k)).map(([k,v])=>({k,v}));
+  const totActive=per.reduce((a,p)=>a+(p.active||0),0), anyActive=per.some(p=>p.active!=null);
+  const peopleWithAccess=team.reduce((a,t)=>a+t.access*t.n,0), peopleActive=team.reduce((a,t)=>a+t.active*t.n,0);
+  return {per,team,overlaps,people,peopleWithAccess,peopleActive,anyActive};
+}
+/* ---------- render ---------- */
+const OCC_BY_TITLE=new Map(Object.entries(OCC).map(([c,o])=>[o.title.toLowerCase(),c]));
+(()=>{ const dl=document.createElement("datalist"); dl.id="occList"; dl.innerHTML=Object.values(OCC).map(o=>o.title).sort().map(t=>`<option value="${esc(t)}"></option>`).join(""); document.body.append(dl); })();
+const H_LABEL=["today","in 1 year","in 3 years"];
+let occOptions=null;
+function render(){
+  occOptions=occOptions||Object.entries(OCC).sort((a,b)=>a[1].title.localeCompare(b[1].title)).map(([c,o])=>[c,o.title]);
+  $("results").innerHTML=`
+   <div class="sumhead"><div><span class="eyebrow" style="color:var(--teal)">Your results</span><h2>How AI could reshape your organisation</h2></div>
+     <div class="row"><label class="note" for="curSel" style="display:flex;gap:6px;align-items:center">Currency<select id="curSel" class="cur">${["USD","GBP","EUR","AUD","CAD"].map(c=>`<option ${c===cur?"selected":""}>${c}</option>`).join("")}</select></label><button class="btn amber sm" type="button" id="dlReport">Download report</button><button class="btn line sm" type="button" id="reset">Start again</button></div></div>
+   <div id="banner"></div>
+   <div class="card" id="assumeCard"></div>
+   <div class="kpis" id="kpis"></div>
+   <div class="card" id="toolsCard"></div>
+   <div id="toolResults"></div>
+   <div class="card" id="teamsCard"></div>
+   <div class="card" id="gapsCard"></div>
+   <div class="card" id="flowCard"></div>
+   <div class="card plan" id="planCard"></div>
+   <div class="card" id="matchCard"></div>
+   <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Recommended next step</span><h3 style="font-size:1.35rem">The AI Org Check</h3><p>A detailed assessment with workforce and financial modelling, capability gap analysis, a proposed organisation design and a transition roadmap, reviewed with your leadership team.</p></div><a class="btn amber" href="index.html#start" data-nav="proposal">Request a tailored proposal</a></div>
+   <div class="card" id="sourcesCard"></div>
+   <p class="note">This is a quick estimate from job titles and the tools you enter. Potential time saving is not released capacity, and full-time equivalents (FTE) of time are not people: nothing here is a headcount reduction or a cash saving. Gap checks are rules of thumb for organisations of your size.</p>`;
+  completedOnce=true; track("assessment_completed",{mode:example?"example":sampleOn?"sample":"own_list"});
+  $("reset").addEventListener("click",()=>{ entries=[]; inUse={}; example=null; sampleOn=false; toolsOpen=false; try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(_){} BR.route(""); $("results").innerHTML=`<div class="card empty">Your results will appear here. Add a team list above, or press <b>Try an example</b>.</div>`; say(""); $("pasteBox").value=""; window.scrollTo({top:0,behavior:"smooth"}); });
+  $("dlReport").addEventListener("click",()=>{ track("report_requested",{source:"assessment"}); openGate(analyseAll()); });
+  $("curSel").addEventListener("change",e=>{ cur=e.target.value; refresh(); });
+  $("sourcesCard").innerHTML=sourcesHTML();
+  $("copyCites").addEventListener("click",async e=>{ const b=e.currentTarget; try{ await navigator.clipboard.writeText(citationsText()); b.textContent="Citations copied"; }catch(_){ b.textContent="Copy unavailable here"; } });
+  fillTools(); refresh();
+}
+function analyseAll(){
+  const A=analyse(), T=toolAnalysis();
+  const gapList=A.gaps.filter(g=>g.status==="none"||g.status==="thin");
+  const share=A.mPeople? A.total.map(v=>v/A.mPeople) : [0,0,0];
+  let pool=A.freed[2]; const alloc=[];
+  [...gapList].sort((a,b)=>(a.status==="none"?0:1)-(b.status==="none"?0:1)).forEach(g=>{ if(pool<0.5) return; const give=Math.min(1,pool); alloc.push({g,give}); pool-=give; });
+  const donors=[...A.teams].sort((a,b)=>b.s[2]-a.s[2]).map(t=>t.team);
+  const rollout=A.teams.map(t=>{ const u=T.team.find(x=>x.team===t.team)||{access:0,active:0}; const use=T.anyActive?u.active:u.access; return {...t,access:u.access,active:u.active,use,score:t.share[2]*(1-use)*t.n}; }).sort((a,b)=>b.score-a.score);
+  return {A,T,gapList,share,alloc,pool,donors,rollout};
+}
+function refresh(){
+  const R=analyseAll(), {A,T,gapList,share,alloc,pool,donors,rollout}=R;
+  const hasTools=Object.keys(inUse).length>0;
+  const bn=$("banner"); if(bn){ bn.innerHTML=bannerHTML(); wireBanner(); }
+  const pc=$("planCard"); if(pc) pc.innerHTML=planHTML(analyseAll());
+  const seg=(act,opts,curV,lab)=>`<div class="seg" role="group" aria-label="${lab}">${opts.map(([v,l])=>`<button type="button" data-${act}="${v}" aria-pressed="${String(v)===String(curV)}">${l}</button>`).join("")}</div>`;
+  $("assumeCard").innerHTML=`<div class="card-h"><div><h3>From exposure to value</h3><p>Five separate measures. Exposure and today's use come from published research; the three settings are Rubi X planning assumptions you can change.</p></div>
+     <div class="assume"><div><span class="note">Adoption scenario</span>${seg("scen",Object.entries(SCEN).map(([k,v])=>[k,v.label]),scen,"Adoption scenario")}</div>
+       <div><span class="note">Time saved on AI-supported tasks</span>${seg("sav",SAVE_OPTS.map(v=>[v,pct(v)]),SAVING,"Time saved on AI-supported tasks")}</div>
+       <div><span class="note">Realisation</span>${seg("real",REAL_OPTS.map(v=>[v,pct(v)]),REALISE,"Realisation")}</div></div></div>
+   <ol class="layers">
+     <li><span class="lt">1 · AI exposure <i class="lsrc">Research</i></span><b class="num">${pct(A.expo)}</b><span class="note">of working time is on tasks AI could speed up by half or more (Eloundou et al.)</span></li>
+     <li><span class="lt">2 · AI use observed today <i class="lsrc">Research</i></span><b class="num">${pct(A.obs)}</b><span class="note">of working time on tasks already done with AI at work (Anthropic Economic Index)${hasTools?". Your own tool figures are shown below":""}</span></li>
+     <li><span class="lt">3 · Potential time saving <i class="lsrc">Model</i></span><b class="num">${pct(share[2])}</b><span class="note">in 3 years, ${SCEN[scen].label.toLowerCase()} scenario: about ${fmt(A.total[2])} FTE of time</span></li>
+     <li><span class="lt">4 · Realisable capacity <i class="lsrc as">Assumption</i></span><b class="num">${fmt(A.freed[2])} FTE</b><span class="note">of time, at ${pct(REALISE)} realisation. Time across many roles, not people</span></li>
+     <li><span class="lt">5 · Financial value <i class="lsrc as">Assumption</i></span><b class="num">${A.hasPay?money(A.valTotal[2]):"—"}</b><span class="note">${A.hasPay?"a year: the pay cost of that time. Not a cash saving":"Add salaries (or choose the UK) to see it"}</span></li>
+   </ol>`;
+  $("assumeCard").querySelectorAll("[data-scen]").forEach(b=>b.addEventListener("click",()=>{ scen=b.dataset.scen; refresh(); }));
+  $("assumeCard").querySelectorAll("[data-sav]").forEach(b=>b.addEventListener("click",()=>{ SAVING=+b.dataset.sav; refresh(); }));
+  $("assumeCard").querySelectorAll("[data-real]").forEach(b=>b.addEventListener("click",()=>{ REALISE=+b.dataset.real; refresh(); }));
+  $("kpis").innerHTML=`
+     <div class="kpi"><span>People assessed</span><b>${fmt(A.people)}</b><span>${A.teams.length} teams${example||sampleOn?" · sample data":""}</span></div>
+     <div class="kpi"><span>${hasTools?(T.anyActive?"Actively using AI":"Have an AI tool"):"Potential time saving today"}</span><b>${hasTools?pct((T.anyActive?T.peopleActive:T.peopleWithAccess)/Math.max(1,T.people)):pct(share[0])}</b><span>${hasTools?(T.anyActive?"of people, last 30 days":"of people have access"):"of working time"}</span></div>
+     <div class="kpi hl"><span>Potential time saving in 3 years</span><b>${pct(share[2])}</b><span>About ${fmt(A.freed[2])} FTE of time realistically redeployable${A.hasPay?`, worth ${money(A.valTotal[2])} a year in pay cost (not a cash saving)`:""}</span></div>
+     <div class="kpi"><span>Likely under-invested areas</span><b>${gapList.length}</b><span>${A.gaps.filter(g=>g.status==="none").length} with no clear owner</span></div>`;
+  // tool results
+  let tr="";
+  if(hasTools){
+    tr+=`<div class="card"><div class="card-h"><div><h3>AI potential vs AI in use, by team</h3><p>Where AI could do the most, and how much of each team ${T.anyActive?"actively uses":"has access to"} an AI tool today.</p></div></div>
+     <div class="tbl"><table><thead><tr><th>Team</th><th class="r">People</th><th class="r">Potential time saving (3 yrs)</th><th class="r">Have access</th>${T.anyActive?`<th class="r">Active</th>`:""}<th>Next step</th></tr></thead><tbody>
+     ${rollout.map((t,i)=>{ const gap=t.share[2]>=0.2&&t.use<0.5; return `<tr><td><b>${esc(t.team)}</b></td><td class="r num">${fmt(t.n)}</td><td class="r num">${pct(t.share[2])}</td><td class="r num">${pct(t.access)}</td>${T.anyActive?`<td class="r num">${pct(t.active)}</td>`:""}<td>${gap?`<span class="pill p-none">Roll out next</span>`:t.use>=0.5?`<span class="pill p-ok">On track</span>`:`<span class="pill p-thin">Later</span>`}</td></tr>`; }).join("")}
+     </tbody></table></div>
+     <p class="note" style="margin-top:10px">"Roll out next" marks teams where AI could save at least 20% of working time but fewer than half the people ${T.anyActive?"use":"have"} an AI tool.</p></div>`;
+    tr+=spendCheckHTML(T);
+  }
+  $("toolResults").innerHTML=tr;
+  const maxShare=Math.max(0.3,...A.teams.map(t=>t.share[2]));
+  const scale=Math.ceil(maxShare*10)/10; // axis end, e.g. 40%
+  const H=["Today","In 1 year","In 3 years"];
+  $("teamsCard").innerHTML=`<div class="card-h"><div><h3>Potential time saving, by team</h3><p>How much of each team's working time AI could save, now and as AI improves (${SCEN[scen].label.toLowerCase()} scenario, ${pct(SAVING)} time saved on supported tasks).</p></div>
+       <div class="seg" role="group" aria-label="Sort and highlight">${["Today","1 year","3 years"].map((l,i)=>`<button type="button" data-h="${i}" aria-pressed="${hz===i}">${l}</button>`).join("")}</div></div>
+     <div class="tlegend" aria-hidden="true"><span><i class="s0"></i>Today</span><span><i class="s1"></i>Extra by 1 year</span><span><i class="s2"></i>Extra by 3 years</span><span class="note">Bar ends at ${pct(scale)} of working time</span></div>
+     <div class="tlist">${[...A.teams].sort((a,b)=>b.share[hz]-a.share[hz]).map(t=>{ const w=v=>Math.min(100,v/scale*100); const s0=w(t.share[0]), s1=w(t.share[1])-s0, s2=w(t.share[2])-w(t.share[1]);
+       return `<div class="trow">
+         <div class="thead"><div><b>${esc(t.team)}</b><span class="note"> · ${fmt(t.n)} ${t.n===1?"person":"people"}</span></div><div class="tbig"><b class="num">${pct(t.share[hz])}</b><span class="note">${H[hz].toLowerCase()}</span></div></div>
+         <div class="tbar" role="img" aria-label="${esc(t.team)}: ${pct(t.share[0])} today, ${pct(t.share[1])} in 1 year, ${pct(t.share[2])} in 3 years"><i class="s0" style="width:${s0}%"></i><i class="s1" style="width:${Math.max(0,s1)}%"></i><i class="s2" style="width:${Math.max(0,s2)}%"></i></div>
+         <div class="tsub note"><span>Today <b class="num">${pct(t.share[0])}</b></span><span>1 year <b class="num">${pct(t.share[1])}</b></span><span>3 years <b class="num">${pct(t.share[2])}</b></span><span>About <b class="num">${fmt(t.s[hz])}</b> FTE of time, <b class="num">${fmt(t.s[hz]*REALISE)}</b> realisable${A.hasPay&&t.payN?` · <b class="num">${money(t.val[hz])}</b> a year of pay cost`:""} (${H[hz].toLowerCase()})</span></div>
+       </div>`; }).join("")}</div>
+     <p class="note" style="margin-top:12px">${A.hasPay?(country==="UK"&&A.ownPay<A.people?(A.ownPay?`Pay: ${pct(A.ownPay/A.people)} from your list, the rest UK median full-time pay for the occupation (ONS ASHE 2026 provisional). `:`Pay: UK median full-time pay for each occupation (ONS ASHE 2026 provisional). `):`Pay as entered in your list (${pct(A.payCover)} of matched people have a salary). `):""}${SCEN[scen].label} scenario. Based on O*NET tasks, with AI exposure from Eloundou et al. (2023) and observed AI use from the Anthropic Economic Index.</p>`;
+  $("teamsCard").querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ hz=+b.dataset.h; refresh(); }));
+  $("gapsCard").innerHTML=`<div class="card-h"><div><h3>Where you might be under-invested</h3><p>Capabilities that market data suggests organisations of your size usually need, checked against your job titles. A missing title doesn't always mean a missing skill, so treat these as likely gaps to check.</p></div>
+       <div class="row note"><span class="pill p-none">No clear owner</span><span class="pill p-thin">Stretched</span><span class="pill p-ok">Covered</span></div></div>
+     <div class="gaps">${A.gaps.map(g=>`<div class="gap ${g.status}"><div class="row" style="justify-content:space-between"><h3>${esc(g.k)}</h3><span class="pill p-${g.status}">${g.status==="none"?"No clear owner":g.status==="thin"?(fmt(g.have)+" "+(g.have===1?"person":"people")):"Covered"}</span></div><p>${esc(g.why)}</p><span class="rule">Rule of thumb: ${esc(g.rule)}</span></div>`).join("")}
+       ${A.single.length?`<div class="gap risk"><div class="row" style="justify-content:space-between"><h3>One-person teams</h3><span class="pill p-risk">${A.single.length} at risk</span></div><p>${esc(A.single.map(t=>t.team).slice(0,4).join(", "))}${A.single.length>4?"…":""}: everything they know sits with one person.</p><span class="rule">Any team of one has no backup.</span></div>`:""}
+     </div>`;
+  $("flowCard").innerHTML=`<div class="card-h"><div><h3>Where realisable capacity could go</h3><p>Realisable capacity (potential time saving × ${pct(REALISE)} realisation) redirected into the gaps above. It is time spread across many roles, not people: the aim is to build capabilities without losing people.</p></div></div>
+     ${alloc.length? `<div class="flow">${alloc.map((a,i)=>`<div class="f"><div><b>${fmt(a.give)} FTE of time</b><small>mainly from ${esc(donors[i%Math.max(1,Math.min(3,donors.length))]||"your teams")}</small></div><span class="arrow" aria-hidden="true">→</span><div><b>${esc(a.g.k)}</b><small>${a.g.status==="none"?"Create the capability":"Strengthen it"}</small></div></div>`).join("")}</div>
+       <p class="note" style="margin-top:10px">${pool>=0.5?`About ${fmt(pool)} FTE of realisable time is still unallocated, for growth or new products.`:"This uses all the realisable capacity in three years."}</p>` : `<p class="note">${gapList.length?"Not enough realisable capacity yet to cover these gaps; it builds over time.":"No gaps found against these rules of thumb."}</p>`}`;
+  const rank=e=>!OCC[e.soc]?0:(matchKind.get(e.title)==="check"&&!e.userSet?1:2);
+  const sorted=[...entries.keys()].sort((i,j)=>rank(entries[i])-rank(entries[j]) || entries[j].n-entries[i].n);
+  const toCheck=new Set(entries.filter(e=>OCC[e.soc]&&matchKind.get(e.title)==="check"&&!e.userSet).map(e=>e.title)).size;
+  const LIMIT=150, shown=showAllMatches?sorted:sorted.slice(0,LIMIT);
+  $("matchCard").innerHTML=`<div class="card-h"><div><h3>How your job titles were matched</h3><p>${fmt(entries.length)} unique titles, each matched to one of ${fmt(Object.keys(OCC).length)} occupations in the US Department of Labor's O*NET database${country==="UK"?", via the UK's official occupation codes (ONS SOC 2020) where the title is a known UK title":""}. Type to change any match and the results update.</p></div>
+       ${A.unmatched.length?`<span class="pill p-none">${fmt(A.unmatched.length)} not matched (${fmt(A.unmatched.reduce((a,e)=>a+e.n,0))} people): excluded until you pick</span>`:`<span class="pill p-ok">All matched</span>`}${toCheck?` <span class="pill p-thin">${fmt(toCheck)} ${toCheck===1?"title":"titles"} to check</span>`:""}</div>
+     <div class="tbl"><table><thead><tr><th>Job title</th><th>Team</th><th class="r">People</th>${A.hasPay?`<th class="r">Avg pay</th>`:""}<th>Matched occupation</th><th class="r">3-year</th>${country==="UK"?`<th class="r" title="UK Department for Education AI exposure, percentile among UK occupations">UK gov exposure</th>`:""}</tr></thead><tbody>
+       ${shown.map(i=>{ const e=entries[i]; return `<tr><td>${esc(e.title)}</td><td>${esc(e.team)}</td><td class="r num">${fmt(e.n)}</td>${A.hasPay?`<td class="r num">${salOf(e)?money(salOf(e))+(e.sal?"":`<br><span class="note">UK median</span>`):"—"}</td>`:""}<td>${e.soc&&matchKind.get(e.title)==="check"&&!e.userSet?`<span class="pill p-thin" title="Matched on similar words. Please check." style="margin-right:6px">Check</span>`:""}<input class="occ ${OCC[e.soc]?"":"miss"}" list="occList" data-i="${i}" value="${OCC[e.soc]?esc(OCC[e.soc].title):""}" placeholder="Type an occupation…" aria-label="Occupation for ${esc(e.title)}"></td><td class="r num">${OCC[e.soc]?pct(occShare(e.soc)[2]):"—"}</td>${country==="UK"?`<td class="r num">${(()=>{ const g=ukGroup(matchS20.get(e.title)||(e.soc?s20For(e.soc):null)); return g&&g[2]!=null? `<span title="${esc(g[0])}">${ord(Math.round(g[2]*100))}</span>` : "—"; })()}</td>`:""}</tr>`; }).join("")}
+     </tbody></table></div>
+     ${sorted.length>LIMIT?`<div class="row" style="margin-top:10px"><button type="button" class="btn line sm" id="toggleMatches">${showAllMatches?"Show fewer":"Show all "+fmt(sorted.length)+" titles"}</button><span class="note">Unmatched titles and matches to check are listed first.</span></div>`:""}`;
+  $("matchCard").querySelectorAll("input.occ").forEach(inp=>inp.addEventListener("change",()=>{ const code=OCC_BY_TITLE.get(inp.value.trim().toLowerCase())||null; if(inp.value.trim()&&!code){ inp.classList.add("miss"); return; } entries[+inp.dataset.i].soc=code; entries[+inp.dataset.i].userSet=true; refresh(); }));
+  const tg=$("toggleMatches"); if(tg) tg.addEventListener("click",()=>{ showAllMatches=!showAllMatches; refresh(); });
+  persist();
+}
+/* ---------- AI spend check (free) ----------
+   A quick check from licences, active users and optional monthly cost. The platform goes further: the value of
+   the time each tool saves, keep / cut / invest recommendations and where to fund next. */
+function spendVerdict(p){
+  if(p.util==null) return {k:"none",label:"Add active users",cls:"p-thin",why:"Add active users from the tool's admin page to see how well it is used."};
+  if(p.util<0.4) return {k:"review",label:"Review",cls:"p-none",why:`Only ${pct(p.util)} of licences were used last month. Find out why before renewing.`};
+  if(p.util<0.7){ const keep=Math.min(p.seats,Math.ceil(p.active*1.15)); return {k:"size",label:"Right-size",cls:"p-thin",keep,why:`${fmt(p.seats-keep)} licences look spare: keeping ${fmt(keep)} leaves room to grow.`}; }
+  return {k:"keep",label:"Keep",cls:"p-ok",why:"Well used. The platform checks whether it pays for itself."};
+}
+function spendCheck(T){
+  const M=v=>money(v);
+  const rows=T.per.map(p=>{ const v=spendVerdict(p); const perSeat=p.cost?p.cost/p.seats:null;
+    const spare=v.k==="size"?p.seats-v.keep:v.k==="review"?p.seats-p.active:0;
+    return {...p,v,perSeat,perActive:p.cost&&p.active?p.cost/p.active:null,saveYear:perSeat!=null?spare*perSeat*12:null}; });
+  const withCost=rows.filter(r=>r.cost), spend=withCost.reduce((a,r)=>a+r.cost,0);
+  const unused=withCost.reduce((a,r)=>a+(r.active!=null?(r.seats-r.active)*r.perSeat*12:0),0);
+  const known=rows.filter(r=>r.util!=null), util=known.length?known.reduce((a,r)=>a+r.active,0)/known.reduce((a,r)=>a+r.seats,0):null;
+  const save=rows.reduce((a,r)=>a+(r.saveYear||0),0);
+  return {rows,spend,unused,util,save,hasCost:withCost.length>0,M};
+}
+function spendCheckHTML(T){
+  const C=spendCheck(T), M=C.M, overlapOf=name=>{ const o=T.overlaps.find(o=>o.v.includes(name)); return o?o.v.filter(n=>n!==name):[]; };
+  return `<div class="card" id="spendCheck"><div class="card-h"><div><h3>Is your AI spend paying off? Quick check</h3><p>From licences, active users in the last 30 days and, if you add it, monthly cost per tool.</p></div></div>
+   <div class="sc-kpis">
+     <div><span>AI tool spend</span><b>${C.hasCost?M(C.spend):"—"}</b><small>${C.hasCost?"per month":"add monthly cost per tool"}</small></div>
+     <div><span>Licences used</span><b>${C.util!=null?pct(C.util):"—"}</b><small>${C.util!=null?"active users ÷ licences":"add active users"}</small></div>
+     <div><span>Spend on unused licences</span><b>${C.hasCost&&C.util!=null?M(C.unused):"—"}</b><small>${C.hasCost&&C.util!=null?"a year, at last month's use":"needs cost and active users"}</small></div>
+     <div class="hl"><span>Possible saving</span><b>${C.hasCost&&C.save>0?M(C.save):"—"}</b><small>${C.hasCost?"a year, from right-sizing and reviews":"add costs to see it"}</small></div>
+   </div>
+   <div class="tbl"><table><thead><tr><th>Tool</th><th class="r">Licences</th><th class="r">Active</th><th>Use</th>${C.hasCost?`<th class="r">Per active user</th>`:""}<th>Quick verdict</th></tr></thead><tbody>
+   ${C.rows.map(r=>{ const ov=overlapOf(r.t.name); return `<tr><td><b>${esc(r.t.name)}</b><br><span class="note">${esc(r.t.cat)} · ${esc(inUse[r.id]&&inUse[r.id].teams.includes("Everyone")?"All teams":(r.teams.join(", ")||"—"))}</span></td><td class="r num">${fmt(r.seats)}</td><td class="r num">${r.active!=null?fmt(r.active):"—"}</td>
+     <td style="min-width:120px">${r.util!=null?`<div class="bar"><i style="width:${r.util*100}%;background:${r.util<0.4?"var(--bad)":r.util<0.7?"var(--amber)":"var(--ok)"}"></i></div><span class="note num">${pct(r.util)}</span>`:`<span class="note">—</span>`}</td>
+     ${C.hasCost?`<td class="r num">${r.perActive!=null?M(r.perActive)+'<span class="note">/mo</span>':"—"}</td>`:""}
+     <td style="min-width:200px"><span class="pill ${r.v.cls}">${r.v.label}</span><div class="note" style="margin-top:4px">${esc(r.v.why)}${r.saveYear?` About ${M(r.saveYear)} a year.`:""}${ov.length?` Overlaps with ${esc(ov.join(", "))}: consider standardising on one.`:""}</div></td></tr>`; }).join("")}
+   </tbody></table></div>
+   <div class="sc-next"><div><b>Used isn't the same as paying off.</b> The Rubi X platform compares each tool's cost with the value of the time it saves for each team, recommends whether to keep, right-size, cut or invest more, and shows where AI funding would do most next.</div><a class="btn line sm" href="platform.html#aispend" data-nav="aispend">See the full return check</a></div>
+   <p class="note" style="margin-top:8px">Quick verdicts are rules of thumb: review under 40% of licences used, right-size under 70% (keeping active users plus 15%). Your figures stay in your browser.</p>
+  </div>`;
+}
+function fillTools(){
+  if(!toolsOpen && !Object.keys(inUse).length){
+    $("toolsCard").innerHTML=`<div class="toolsCta"><div><h3>Add your AI tools</h3><p class="note">See which teams use AI today, unused licences and overlapping tools. Takes a few minutes; licences and active users are on each tool's admin page.</p></div><button class="btn line sm" type="button" id="openTools">Add AI tools</button></div>`;
+    $("openTools").addEventListener("click",()=>{ toolsOpen=true; haveTools=true; setHave(); fillTools(); const s=$("toolSearch"); s&&s.focus(); }); return; }
+  const teams=teamList(), q=toolQuery.toLowerCase();
+  const avail=TOOLS.filter(t=>!inUse[t.id]&&(!q||(t.name+" "+t.cat).toLowerCase().includes(q)));
+  $("toolsCard").innerHTML=`<div class="card-h"><div><h3>AI tools in use</h3><p>Add the AI tools your organisation pays for. Licences and active users are on each tool's admin page; add them to see utilisation.</p></div></div>
+    <div class="row" style="margin-bottom:10px"><input type="search" id="toolSearch" placeholder="Search tools, e.g. Copilot" value="${esc(toolQuery)}" style="flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card)"></div>
+    <div class="chips" id="toolChips">${avail.slice(0,24).map(t=>`<button type="button" class="chip" data-add="${t.id}">+ ${esc(t.name)}</button>`).join("")}${q&&!TOOLS.some(t=>t.name.toLowerCase()===q)?`<button type="button" class="chip" data-custom="1" style="border-style:dashed">+ Add “${esc(toolQuery.trim())}” as another tool</button>`:""}${!avail.length&&!q?`<span class="note">Every tool on the list is added.</span>`:""}</div>
+    ${Object.keys(inUse).length?`<div class="tbl" style="margin-top:14px"><table class="tooltbl"><thead><tr><th>Tool</th><th>Teams using it</th><th class="r">Licences</th><th class="r">Active users<br><span style="text-transform:none;letter-spacing:0;font-weight:500">last 30 days</span></th><th class="r">Monthly cost<br><span style="text-transform:none;letter-spacing:0;font-weight:500">whole tool, optional</span></th><th></th></tr></thead><tbody>
+      ${Object.entries(inUse).map(([id,u])=>`<tr><td><b>${esc(TOOL[id].name)}</b><br><span class="note">${esc(TOOL[id].cat)}</span></td>
+        <td><div class="teamsel">${["Everyone",...teams].map(t=>`<label class="tchip ${u.teams.includes(t)?"on":""}"><input type="checkbox" data-tool="${id}" data-team="${esc(t)}" ${u.teams.includes(t)?"checked":""}>${esc(t)}</label>`).join("")}</div></td>
+        <td class="r"><input class="numin" type="number" min="0" inputmode="numeric" data-tool="${id}" data-f="seats" value="${u.seats??""}" aria-label="Licences for ${esc(TOOL[id].name)}"></td>
+        <td class="r"><input class="numin" type="number" min="0" inputmode="numeric" data-tool="${id}" data-f="active" value="${u.active??""}" aria-label="Active users for ${esc(TOOL[id].name)}"></td>
+        <td class="r"><input class="numin" type="number" min="0" inputmode="decimal" data-tool="${id}" data-f="cost" value="${u.cost??""}" placeholder="${curSym()}" aria-label="Monthly cost for ${esc(TOOL[id].name)}"></td>
+        <td><button type="button" class="btn line sm" data-remove="${id}" aria-label="Remove ${esc(TOOL[id].name)}">Remove</button></td></tr>`).join("")}
+      </tbody></table></div>`:`<p class="note" style="margin-top:10px">No tools added yet. Results below show AI's potential; add tools to compare it with what's in use today.</p>`}`;
+  const s=$("toolSearch"); s.addEventListener("input",()=>{ toolQuery=s.value; const pos=s.selectionStart; fillTools(); const n=$("toolSearch"); n.focus(); n.setSelectionRange(pos,pos); });
+  $("toolsCard").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{ inUse[b.dataset.add]={teams:["Everyone"],seats:"",active:"",cost:""}; toolQuery=""; fillTools(); refresh(); }));
+  $("toolsCard").querySelectorAll("[data-custom]").forEach(b=>b.addEventListener("click",()=>{ const name=toolQuery.trim().slice(0,60); if(!name) return; const id="custom-"+Date.now(); const t={id,name,cat:"Other AI tool",kind:"other"}; TOOLS.push(t); TOOL[id]=t; inUse[id]={teams:["Everyone"],seats:"",active:"",cost:""}; toolQuery=""; fillTools(); refresh(); }));
+  $("toolsCard").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{ delete inUse[b.dataset.remove]; fillTools(); refresh(); }));
+  $("toolsCard").querySelectorAll("input[type=checkbox][data-tool]").forEach(c=>c.addEventListener("change",()=>{ const u=inUse[c.dataset.tool], t=c.dataset.team;
+    if(t==="Everyone") u.teams=c.checked?["Everyone"]:[]; else { u.teams=u.teams.filter(x=>x!=="Everyone"&&x!==t); if(c.checked) u.teams.push(t); }
+    fillTools(); refresh(); }));
+  $("toolsCard").querySelectorAll("input.numin").forEach(i=>i.addEventListener("change",()=>{ const v=i.value===""?"":Math.max(0,+i.value); inUse[i.dataset.tool][i.dataset.f]=v; refresh(); }));
+}
+/* ---------- report ---------- */
+function reportHTML(R){
+  const {A,T,gapList,share,alloc,rollout}=R; const hasTools=Object.keys(inUse).length>0;
+  const d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rubi X assessment report</title><style>body{font:15px/1.55 Arial,Helvetica,sans-serif;color:#152031;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 8px}.k{display:flex;gap:12px;flex-wrap:wrap}.k div{border:1px solid #DCE1E8;border-radius:10px;padding:12px 14px;min-width:150px}.k b{display:block;font-size:22px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #DCE1E8}th{font-size:12px;text-transform:uppercase;color:#56627A}.r{text-align:right}.n{color:#C2412D;font-weight:bold}.t{color:#9A5A0B;font-weight:bold}.o{color:#167A3C;font-weight:bold}.muted{color:#56627A;font-size:13px}</style></head><body>
+<p class="muted">Rubi X · Free assessment · ${esc(d)}</p><h1>How AI could reshape your organisation</h1>${example||sampleOn?`<p><b>Sample data.</b> ${example?"This report uses an example organisation for your industry and size, not your own structure.":"This report uses Rubi X's illustrative 27-person sample company."}</p>`:""}
+<p class="muted">Assumptions: ${esc(SCEN[scen].label)} adoption scenario · ${pct(SAVING)} time saved on AI-supported tasks · ${pct(REALISE)} realisation.</p>
+<div class="k"><div>People assessed<b>${fmt(A.people)}</b></div><div>AI exposure (research)<b>${pct(A.expo)}</b></div><div>AI use observed today<b>${pct(A.obs)}</b></div><div>Potential time saving today<b>${pct(share[0])}</b></div><div>Potential time saving in 3 years<b>${pct(share[2])}</b></div><div>Realisable capacity<b>${fmt(A.freed[2])} FTE of time</b></div>${A.hasPay?`<div>Pay cost of that time<b>${money(A.valTotal[2])} a year</b></div>`:""}<div>Likely under-invested areas<b>${gapList.length}</b></div>${hasTools?`<div>${T.anyActive?"Actively using AI":"Have an AI tool"}<b>${pct((T.anyActive?T.peopleActive:T.peopleWithAccess)/Math.max(1,T.people))}</b></div>`:""}</div>
+${hasTools?(()=>{ const C=spendCheck(T); return `<h2>AI spend check</h2><p>${C.hasCost?`AI tool spend ${money(C.spend)} a month. `:""}${C.util!=null?`${pct(C.util)} of licences used last month. `:""}${C.hasCost&&C.util!=null?`About ${money(C.unused)} a year on unused licences; possible saving about ${money(C.save)} a year.`:""}</p><table><tr><th>Tool</th><th>Teams</th><th class="r">Licences</th><th class="r">Active</th><th class="r">Use</th><th>Quick verdict</th></tr>${C.rows.map(p=>`<tr><td>${esc(p.t.name)}</td><td>${esc(p.teams.join(", "))}</td><td class="r">${fmt(p.seats)}</td><td class="r">${p.active!=null?fmt(p.active):"—"}</td><td class="r ${p.util!=null&&p.util<0.7?"n":""}">${p.util!=null?pct(p.util):"—"}</td><td>${esc(p.v.label)}</td></tr>`).join("")}</table>${T.overlaps.map(o=>`<p><b>Overlap:</b> ${esc(o.v.join(", "))} do the same job.</p>`).join("")}<p class="muted">Quick verdicts show use, not return. The Rubi X platform compares each tool's cost with the value of the time it saves.</p>
+<h2>Where to roll out AI next</h2><table><tr><th>Team</th><th class="r">Potential time saving (3 yrs)</th><th class="r">${T.anyActive?"Active today":"Have access"}</th></tr>${rollout.filter(t=>t.share[2]>=0.2&&t.use<0.5).map(t=>`<tr><td>${esc(t.team)}</td><td class="r">${pct(t.share[2])}</td><td class="r">${pct(t.use)}</td></tr>`).join("")||`<tr><td colspan="3">Every high-potential team already has good AI coverage.</td></tr>`}</table>`; })():""}
+<h2>Potential time saving, by team</h2><table><tr><th>Team</th><th class="r">People</th><th class="r">Today</th><th class="r">1 year</th><th class="r">3 years</th>${A.hasPay?`<th class="r">Pay cost of realisable time (3 yrs)</th>`:""}</tr>${A.teams.map(t=>`<tr><td>${esc(t.team)}</td><td class="r">${fmt(t.n)}</td><td class="r">${pct(t.share[0])}</td><td class="r">${pct(t.share[1])}</td><td class="r"><b>${pct(t.share[2])}</b></td>${A.hasPay?`<td class="r">${t.payN?money(t.val[2]):"—"}</td>`:""}</tr>`).join("")}</table>
+<h2>Where you might be under-invested</h2><p>Likely gaps, based on what organisations of your size usually need, checked against your job titles.</p><table><tr><th>Capability</th><th>Status</th><th>Why it matters</th></tr>${A.gaps.map(g=>`<tr><td>${esc(g.k)}</td><td class="${g.status==="none"?"n":g.status==="thin"?"t":"o"}">${g.status==="none"?"No clear owner":g.status==="thin"?"Stretched":"Covered"}</td><td>${esc(g.why)}</td></tr>`).join("")}</table>
+<h2>Where realisable capacity could go</h2>${alloc.length?`<ul>${alloc.map(a=>`<li>${fmt(a.give)} FTE of time → <b>${esc(a.g.k)}</b></li>`).join("")}</ul>`:"<p>Not enough realisable capacity yet to cover the gaps.</p>"}<p class="muted">FTE of time is not people. These figures are not headcount reductions or cash savings.</p>
+<h2>Your full plan: preview</h2>${(()=>{ const P=planPreview(R); const m=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:cur,maximumFractionDigits:0}).format(v); return `<ul><li><b>${fmt(P.rolesChanging)}</b> people in ${fmt(P.titlesChanging)} roles whose work changes most</li><li><b>${fmt(P.newRoles)}</b> new capabilities to create</li><li><b>${fmt(P.redeploy)}</b> FTE of realisable time to redeploy</li><li><b>${m(P.reskill)}</b> indicative reskilling budget</li></ul><p class="muted">The AI Org Check sets out the role-by-role redesign, cost and payback of each change, legal steps by country, know-how to protect, and a board pack.</p>`; })()}
+<h2>Recommended next step: the AI Org Check</h2><p>A detailed organisational assessment: workforce and financial modelling, capability gap analysis, a proposed organisation design, a transition roadmap, and an executive review with a board-ready report.${CFG.SITE_URL?` Request a tailored proposal at ${esc(CFG.SITE_URL)}.`:CFG.CONTACT_EMAIL?` Contact ${esc(CFG.CONTACT_EMAIL)} to request a tailored proposal.`:""}</p>
+<h2>Sources</h2><ol class="muted">${SOURCES.filter(x=>x.url).map(x=>`<li>${esc(x.by)}. <i>${esc(x.t)}</i>. ${esc(x.ver)}. ${esc(x.url)}. Licence: ${esc(x.lic)}.</li>`).join("")}</ol>
+<h2>Method</h2><ul class="muted">${METHOD.map(([k,v])=>`<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}</ul>
+<p class="muted">Quick estimate from job titles using O*NET tasks (US Department of Labor), exposure ratings from Eloundou et al. (2023) and observed AI use from the Anthropic Economic Index, with the ${esc(SCEN[scen].label.toLowerCase())} adoption scenario. Scenario timing, time saved and realisation are Rubi X assumptions. AI tool figures are as entered.${country==="UK"?" UK titles matched via ONS SOC 2020; UK pay from ONS ASHE 2026 (provisional), full-time median; UK exposure from the Department for Education (2023).":""} It shows where AI overlaps with the work, not job loss. Gap checks are rules of thumb.</p></body></html>`;
+}
+let dl=null;
+(async()=>{ try{ dl=window.claude?.use? await window.claude.use("downloads") : null; }catch(e){ dl=null; } })();
+async function saveDoc(name,html){
+  if(dl){ try{ await dl.save({filename:name,data:html}); }catch(e){ if(e?.code!=="declined") say("The report couldn't be saved. Try again.",true); } return; }
+  try{ const u=URL.createObjectURL(new Blob([html],{type:"text/html"})); const l=document.createElement("a"); l.href=u; l.download=name; document.body.append(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+  catch(e){ say("Saving files isn't available here.",true); }
+}
+async function downloadReport(R){
+  const html=reportHTML(R), name="rubix-assessment-report.html";
+  if(dl){ try{ await dl.save({filename:name,data:html}); }catch(e){ if(e?.code!=="declined") say("The report couldn't be saved. Try again.",true); } return; }
+  try{ const u=URL.createObjectURL(new Blob([html],{type:"text/html"})); const l=document.createElement("a"); l.href=u; l.download=name; document.body.append(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+  catch(e){ say("Saving files isn't available here.",true); }
+}
+/* ---------- report gate: email to download, separate optional consents ----------
+   Submissions go through RubixLeads (js/leads.js): LEAD_ENDPOINT in js/config.js on a hosted site,
+   this page's own claude.ai storage inside Claude, otherwise preview mode (nothing is sent).
+   The report is only marked as unlocked on this device after a backend confirms receipt.
+   Never sent: the team list, job titles, salaries or AI tool figures. Headline numbers only with the opt-in box. */
+const UNLOCK="rubix-report-unlocked";
+const isUnlocked=()=>{ try{ return localStorage.getItem(UNLOCK)==="confirmed"; }catch(e){ return false; } };
+function headline(R){ const {A,gapList,share}=R; return {people:A.people, teams:A.teams.length, scenario:scen, potentialToday:Math.round(share[0]*100), potential3y:Math.round(share[2]*100), realisableFte:+A.freed[2].toFixed(1), gaps:gapList.length}; }
+function openGate(R,o){
+  const O=o||{source:"assessment", title:"Get your executive summary", download:()=>downloadReport(R),
+    shareText:`Include my headline results (for example ${fmt(R.A.people)} people, ${pct(R.share[2])} potential time saving in 3 years, ${R.gapList.length} likely gaps) so you can prepare for a call.`,
+    fields:()=>({mode: example? "example" : sampleOn? "sample" : "own list", industry: example? INDUSTRIES[example.ind].label:null, size: example? SIZES[example.size].label+" ("+SIZES[example.size].range+")":null}),
+    results:()=>headline(R)};
+  if(isUnlocked()){ O.download(); return; }
+  const opener=document.activeElement;
+  const priv=CFG.PRIVACY_URL?` <a href="${esc(CFG.PRIVACY_URL)}" target="_blank" rel="noopener">Privacy notice</a>.`:"";
+  const wrap=document.createElement("div"); wrap.className="gate-scrim"; wrap.innerHTML=`<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateIntro">
+    <div class="row" style="justify-content:space-between"><h3 id="gateTitle">${esc(O.title)}</h3><button type="button" class="btn line sm" id="gateClose">Close</button></div>
+    <p class="note" id="gateIntro">Tell us who you are and we'll download your report. Every box below is optional and separate.</p>
+    <p class="gpreview" id="gPreview" hidden></p>
+    <form id="gateForm" novalidate>
+      <label class="gf" for="gName">Your name<input id="gName" autocomplete="name" required aria-required="true"></label>
+      <label class="gf" for="gEmail">Work email<input id="gEmail" type="email" autocomplete="email" required aria-required="true" aria-describedby="gEmailHint"></label>
+      <p class="note" id="gEmailHint" aria-live="polite"></p>
+      <div class="g2"><label class="gf" for="gOrg">Organisation<input id="gOrg" autocomplete="organization"></label>
+      <label class="gf" for="gRole">Your role<select id="gRole"><option>CEO or founder</option><option>COO or operations</option><option>CFO or finance</option><option>CHRO, HR or people</option><option>CIO, CDO or CTO</option><option>Transformation director</option><option>Private equity operating partner</option><option>Consultant or adviser</option><option>Other</option></select></label></div>
+      <fieldset class="gconsent"><legend class="note">Optional</legend>
+      <label class="gcheck"><input type="checkbox" id="gUpdates"> <span>Send me a short quarterly update when AI changes my organisation's forecast.</span></label>
+      <label class="gcheck"><input type="checkbox" id="gMarketing"> <span>Send me occasional news about Rubi X products and events.</span></label>
+      <label class="gcheck"><input type="checkbox" id="gCall"> <span>I'd like to talk about the AI Org Check.</span></label>
+      <label class="gcheck"><input type="checkbox" id="gShare"> <span>${esc(O.shareText)}</span></label>
+      </fieldset>
+      <p class="note">What we receive: the details above and the boxes you tick. ${O.source==="score"?"Your answers stay in this browser unless you tick the box to include your score.":"Your team list, job titles, salaries and AI tool figures stay in this browser and are never sent."} You can unsubscribe at any time.${priv}</p>
+      <p class="gerr" id="gErr" role="alert"></p>
+      <div class="row"><button class="btn amber" type="submit" id="gSubmit">Send and download my report</button><button class="btn line" type="button" id="gPlain" hidden>Download without sending</button></div>
+    </form></div>`;
+  document.body.append(wrap);
+  const g=id=>wrap.querySelector("#"+id), err=g("gErr"), btn=g("gSubmit"), plain=g("gPlain");
+  let inflight=false;
+  const keys=e=>{ if(e.key==="Escape"){ e.preventDefault(); close(); }
+    else if(e.key==="Tab"){ const f=[...wrap.querySelectorAll("button:not([hidden]):not(:disabled),input,select,a[href]")].filter(x=>x.offsetParent!==null); if(!f.length) return; const a=f[0], z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } };
+  function close(){ document.removeEventListener("keydown",keys,true); wrap.remove(); if(opener&&opener.focus) opener.focus(); }
+  document.addEventListener("keydown",keys,true);
+  wrap.addEventListener("click",e=>{ if(e.target===wrap) close(); });
+  g("gateClose").addEventListener("click",close);
+  plain.addEventListener("click",()=>{ close(); O.download(); say("Report downloaded. Your details were not sent."); });
+  g("gEmail").addEventListener("blur",()=>{ const c=RubixLeads.checkEmail(g("gEmail").value); g("gEmailHint").textContent= c.valid&&c.personal? "That looks like a personal address. A work email helps us tailor the follow-up, but it's your choice." : ""; });
+  RubixLeads.mode("lead").then(m=>{ if(m==="preview"){ const pv=g("gPreview"); pv.hidden=false; pv.textContent="Preview mode: this copy isn't connected to a form service yet, so nothing you enter will be sent."; btn.textContent="Download report (preview)"; } });
+  g("gName").focus();
+  g("gateForm").addEventListener("submit",async e=>{
+    e.preventDefault(); if(inflight) return;
+    const name=g("gName").value.trim(), em=RubixLeads.checkEmail(g("gEmail").value);
+    if(!name||!em.valid){ err.textContent=!name?"Add your name.":em.msg; (!name?g("gName"):g("gEmail")).focus(); return; }
+    const share=g("gShare").checked;
+    const lead={name,email:g("gEmail").value.trim(),organisation:g("gOrg").value.trim(),role:g("gRole").value,
+      quarterlyUpdates:g("gUpdates").checked, marketing:g("gMarketing").checked, wantsCall:g("gCall").checked,
+      country, ...O.fields(),
+      results: share? O.results() : null, source:O.source, requestedAt:new Date().toISOString()};
+    inflight=true; btn.disabled=true; btn.setAttribute("aria-busy","true"); btn.textContent="Sending…"; err.textContent=""; plain.hidden=true;
+    const res=await RubixLeads.submit("lead","leads",lead);
+    inflight=false; btn.removeAttribute("aria-busy");
+    if(res.ok){
+      try{ localStorage.setItem(UNLOCK,"confirmed"); }catch(x){}
+      track("lead_captured",{source:O.source,backend:res.mode}); if(lead.wantsCall) track("org_check_enquiry",{source:O.source});
+      close(); O.download();
+      say("Report downloaded. We've received your details"+(lead.quarterlyUpdates?" and will send your quarterly updates.":"."));
+      return;
+    }
+    if(res.mode==="preview"){ close(); O.download(); say("Report downloaded (preview mode). Nothing was sent, because no form service is connected yet."); return; }
+    btn.disabled=false; btn.textContent="Try again"; plain.hidden=false; err.textContent=res.message;
+  });
+}
+/* ---------- owner view of report requests (inside Claude only) ---------- */
+(async()=>{ try{ if(!window.claude?.use) return; const u=await window.claude.use("user"); const d=await window.claude.use("db"); if(!u||!d||!(await u.isOwner())) return;
+  const box=document.createElement("div"); box.className="wrap"; box.innerHTML=`<div class="card" style="margin-block:0 40px"><div class="card-h"><div><h3>Report requests</h3><p class="note" id="leadCount">Loading…</p></div><span class="note">Only you can see this.</span></div><div class="tbl"><table><thead><tr><th>When</th><th>Name</th><th>Email</th><th>Organisation</th><th>Role</th><th>Updates</th><th>Marketing</th><th>Call</th><th>Headline</th></tr></thead><tbody id="leadRows"></tbody></table></div></div>`;
+  document.body.append(box);
+  const timer=setTimeout(()=>{ document.getElementById("leadCount").textContent="Report requests can't be reached right now."; },10000);
+  d.collection("leads").orderBy("requestedAt","desc").onSnapshot(snap=>{ if(!snap.metadata.fromCache) clearTimeout(timer); const rows=snap.docs.map(x=>x.data());
+    document.getElementById("leadCount").textContent= rows.length? rows.length+" report "+(rows.length===1?"request":"requests") : "No report requests yet.";
+    const tb=document.getElementById("leadRows"); tb.textContent="";
+    rows.forEach(r=>{ const tr=document.createElement("tr"); [String(r.requestedAt||"").slice(0,10),r.name,r.email,r.organisation,r.role,r.quarterlyUpdates?"Yes":"No",r.marketing?"Yes":"No",r.wantsCall?"Yes":"No",r.results? `${r.results.people} people · ${r.results.potential3y??r.results.in3y}% in 3 yrs · ${r.results.gaps} gaps`:"Not shared"].forEach(v=>{ const td=document.createElement("td"); td.textContent=v||"—"; tr.append(td); }); tb.append(tr); });
+  },()=>{ clearTimeout(timer); document.getElementById("leadCount").textContent="Report requests couldn't be loaded."; });
+}catch(e){} })();
+/* ---------- full-plan preview ---------- */
+function planPreview(R){
+  const {A,gapList}=R;
+  const changing=entries.filter(e=>OCC[e.soc]&&occShare(e.soc)[2]>=0.25);
+  const rolesChanging=changing.reduce((a,e)=>a+e.n,0), titlesChanging=new Set(changing.map(e=>e.title)).size;
+  const newRoles=gapList.filter(g=>g.status==="none").length;
+  const perHead=cur==="GBP"?1200:cur==="EUR"?1400:1500;
+  const reskill=rolesChanging*perHead;
+  return {rolesChanging,titlesChanging,newRoles,reskill,redeploy:A.freed[2]};
+}
+function planHTML(R){
+  const P=planPreview(R);
+  const m=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:cur,maximumFractionDigits:0,notation:v>=1e6?"compact":"standard"}).format(v);
+  return `<div class="card-h"><div><span class="eyebrow" style="color:var(--teal)">Recommended next step</span><h3 style="margin-top:4px">What the AI Org Check would give you</h3><p>A preview from your results. The full plan sets out every change, its cost and how to make it.</p></div></div>
+   <div class="plan-grid">
+     <div class="pp"><b class="num">${fmt(P.rolesChanging)}</b><span>people in ${fmt(P.titlesChanging)} ${P.titlesChanging===1?"role":"roles"} whose work changes most, each with a redesigned role description</span></div>
+     <div class="pp"><b class="num">${fmt(P.newRoles)}</b><span>new ${P.newRoles===1?"capability":"capabilities"} to create, with who could move into ${P.newRoles===1?"it":"them"}</span></div>
+     <div class="pp"><b class="num">${fmt(P.redeploy)}</b><span>FTE of realisable time to redeploy, team by team (time, not people)</span></div>
+     <div class="pp"><b class="num">${m(P.reskill)}</b><span>indicative reskilling budget, at about ${m(P.reskill/Math.max(1,P.rolesChanging))} a person</span></div>
+   </div>
+   <div class="locked" aria-label="Locked sections of the full plan">
+     ${["Role-by-role redesign, with new titles and reporting lines","Cost of each change and payback in months","Legal and consultation steps for each country you employ in","Which know-how to protect before anyone moves","A board pack you can present as it is"].map(t=>`<div class="lk"><svg class="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>${esc(t)}</span></div>`).join("")}
+   </div>
+   <div class="row" style="margin-top:14px"><a class="btn amber" href="index.html#start" data-nav="proposal">Request a tailored proposal</a> <a class="btn line" href="platform.html" data-nav="platform">Explore the platform</a><span class="note">The reskilling budget is an indicative figure for planning, not a quote.</span></div>`;
+}
+
+/* (sources) */
+/* ---------- source library ---------- */
+const SOURCES=[
+  {g:"Occupations and tasks",t:"O*NET 31.0 Database",by:"National Center for O*NET Development, for the US Department of Labor, Employment and Training Administration",ver:"Release 31.0",use:"The tasks in each of 923 occupations, how important and how frequent each task is (used to weight time), and about 8,000 reported job titles used to match your titles.",lic:"CC BY 4.0",url:"https://www.onetcenter.org/database.html"},
+  {g:"Occupations and tasks",t:"O*NET-SOC 2010 to 2019 taxonomy crosswalk",by:"National Center for O*NET Development",ver:"2019 taxonomy",use:"Converts older US occupation codes to the current codes the task data uses (part of the UK linking chain).",lic:"CC BY 4.0",url:"https://www.onetcenter.org/taxonomy/2019/walk.html"},
+  {g:"What AI could do",t:"GPTs are GPTs: An Early Look at the Labor Market Impact Potential of Large Language Models",by:"Eloundou, Manning, Mishkin and Rock (OpenAI and University of Pennsylvania), 2023",ver:"arXiv:2303.10130; task-level labels from the authors' public data",use:"For every O*NET task, whether a language model could cut the time it takes by at least half (E1), could with extra tools (E2), or not (E0). We use their β measure (E1 + ½·E2), averaging the human and GPT-4 ratings, as each task's potential.",lic:"Published research data (see repository)",url:"https://arxiv.org/abs/2303.10130",url2:"https://github.com/openai/GPTs-are-GPTs"},
+  {g:"What AI is used for today",t:"Labor market impacts of AI: A new measure and early evidence",by:"Anthropic, March 2026",ver:"Task penetration and occupation observed exposure (labor_market_impacts)",use:"How much each task is actually being done with AI in work settings today, with automated use counted fully and assisted use counted half. This is each task's starting point.",lic:"Open data (see dataset card)",url:"https://www.anthropic.com/research/labor-market-impacts",url2:"https://huggingface.co/datasets/Anthropic/EconomicIndex"},
+  {g:"What AI is used for today",t:"Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations (Anthropic Economic Index)",by:"Anthropic, 2025",ver:"arXiv:2503.04761; release 2025-03-27, automation_vs_augmentation_by_task",use:"For each task, the share of AI use where AI does the work itself (directive, feedback loop) versus helps a person (iteration, validation, learning). Used in the full product to separate tasks to redesign from tasks to augment.",lic:"Open data (see dataset card)",url:"https://arxiv.org/abs/2503.04761",url2:"https://huggingface.co/datasets/Anthropic/EconomicIndex"},
+  {g:"Cross-checks",t:"Working with AI: Measuring the Applicability of Generative AI to Occupations",by:"Tomlinson, Jaffe, Wang, Counts and Suri (Microsoft Research), 2025",ver:"arXiv:2507.07935; ai_applicability_scores.csv",use:"An independent occupation-level score from 200,000 Copilot conversations. Not used in the calculation; kept as a cross-check on the forecast.",lic:"Published research data (see repository)",url:"https://arxiv.org/abs/2507.07935",url2:"https://github.com/microsoft/working-with-ai"},
+  {g:"UK data",t:"SOC 2020 Volume 2: the coding index",by:"Office for National Statistics",ver:"Version 14, August 2026",use:"About 24,000 UK job titles mapped to UK occupation codes (SOC 2020), each with its international code (ISCO-08). Used to recognise UK titles and to link UK occupations to the task data.",lic:"Open Government Licence v3.0",url:"https://www.ons.gov.uk/methodology/classificationsandstandards/standardoccupationalclassificationsoc/soc2020/soc2020volume2codingrulesandconventions"},
+  {g:"UK data",t:"Annual Survey of Hours and Earnings (ASHE), Table 14: earnings by occupation",by:"Office for National Statistics",ver:"2026 provisional, Table 14.7a, full-time employees, median gross annual pay by 4-digit SOC 2020",use:"Benchmark UK pay for each occupation when you don't provide salaries.",lic:"Open Government Licence v3.0",url:"https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14"},
+  {g:"UK data",t:"The impact of AI on UK jobs and training",by:"Department for Education, Unit for Future Skills, November 2023",ver:"Annex 1 data, AI occupational exposure (AIOE) by SOC 2010, based on Felten, Raj and Seamans",use:"The UK government's exposure ranking for each occupation, shown next to your matches as an independent UK check. Mapped from SOC 2010 to SOC 2020 using the ONS coding index.",lic:"Open Government Licence v3.0",url:"https://www.gov.uk/government/publications/the-impact-of-ai-on-uk-jobs-and-training"},
+  {g:"UK data",t:"iscoCrosswalks: crosswalks between classifications of occupations",by:"Kouretsis and Bampouris (2022), based on the concordance by Hardy, Keister and Lewandowski, University of Warsaw (Economics of Transition, doi:10.1111/ecot.12145)",ver:"R package 1.0.0, isco08_soc10 table",use:"Links international occupation codes (ISCO-08) to US occupation codes (SOC 2010), the bridge between UK and US data.",lic:"MIT",url:"https://github.com/eworx-org/iscoCrosswalks"},
+  {g:"Rubi X's own rules",t:"Capability gap rules of thumb",by:"Rubi X",ver:"Shown on each gap card",use:"Ratios such as about one product manager per five engineers, or a security owner once you have 20+ people and a technical team. These are planning heuristics, not research findings, and are shown openly so you can judge them.",lic:"—",url:null},
+  {g:"Your data",t:"Your team list and AI tool figures",by:"You",ver:"As entered",use:"Job titles, teams, headcounts, optional salaries, and AI tool licences and active users. Processed only in your browser; nothing is uploaded.",lic:"—",url:null}
+];
+const METHOD=[
+  ["Matching titles","Each job title is matched to an O*NET occupation: first by curated rules for common titles, then by exact match to O*NET's reported titles (or, in UK mode, the ONS coding index), then by the closest words. Close-word matches are marked “Check”. You can change any match."],
+  ["Time per task","For each occupation we take its O*NET tasks and weight them by importance × log₁₀(1 + yearly frequency). The six heaviest tasks are kept separately and the rest grouped, then scaled to a 40-hour week."],
+  ["Today","Each task's share today is its observed AI use (Anthropic task penetration), capped at the task's upper exposure (Eloundou γ)."],
+  ["Over time","Each task moves from today towards a ceiling along an S-shaped adoption curve: share(t) = today + (ceiling − today) × L(t), where L is a logistic curve with a 12-month scale, rescaled so L(0) = 0. Expected scenario: ceiling = Eloundou β, midpoint 36 months (about 8% of the gap closed in 1 year, 48% in 3 years). Accelerated: ceiling = γ, midpoint 18 months. Conservative: ceiling = (α + β) ÷ 2, midpoint 60 months. The scenarios and their timing are Rubi X assumptions, not measurements."],
+  ["Potential time saving","Eloundou et al. define exposure as cutting a task's time by at least half, so the default is time saved = AI-supported hours × 50% (adjustable to 30% or 70%). A team's figure is the people-weighted average of its occupations; FTE of time = people × share."],
+  ["Realisable capacity","Rubi X assumption: only part of the time saved can realistically be redirected to other work (meetings, handovers and part-days don't add up to whole roles). Default 50%, adjustable to 25% or 75%. Shown as FTE of time, never as people or roles to remove."],
+  ["Value","Where pay is known (yours, or UK median in UK mode), value = realisable FTE × annual pay. This is the pay cost of that time, not a cash saving: it only becomes a saving if spending actually changes."],
+  ["UK linking","UK title → SOC 2020 (ONS) → ISCO-08 (ONS) → SOC 2010 (Warsaw crosswalk) → O*NET 2019 (O*NET crosswalk). Where several US occupations fit, the one whose name best matches the UK occupation is chosen; uncertain links are marked “Check”."],
+  ["AI tools","Access and active use per team combine tools so that one person using two tools counts once. Utilisation = active users ÷ licences. Quick verdicts are Rubi X rules of thumb: review under 40% used, right-size under 70% (keeping active users plus 15%), otherwise keep. They show use, not return: the platform compares cost with the value of time saved."]
+];
+const LIMITS=["Scenario timing, time saved and realisation are Rubi X planning assumptions, not research findings. Change them to see a range.","Exposure is not job loss. The sources measure where AI overlaps with tasks; most roles change shape rather than disappear.","Task data describes US occupations. UK roles are linked to the closest US equivalent.","Observed use comes from one AI provider's traffic, so today's figures likely understate total use.","Quick views use example organisations, not your structure.","Gap checks are rules of thumb, not benchmarks."];
+function sourcesHTML(){
+  const groups=[...new Set(SOURCES.map(s=>s.g))];
+  return `<div class="card-h"><div><h3>Sources &amp; method</h3><p>Every number on this page traces back to these sources. Written for technical readers who want to check our working.</p></div><button class="btn line sm" type="button" id="copyCites">Copy citations</button></div>
+   ${groups.map(g=>`<h4 class="srcg">${esc(g)}</h4><div class="srcs">${SOURCES.filter(s=>s.g===g).map(s=>`<div class="src"><b>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><span class="note">${esc(s.by)} · ${esc(s.ver)}</span><p>${esc(s.use)}</p><span class="note">Licence: ${esc(s.lic)}${s.url2?` · <a href="${s.url2}" target="_blank" rel="noopener">Data</a>`:""}</span></div>`).join("")}</div>`).join("")}
+   <details class="meth"><summary>Method, step by step</summary><dl>${METHOD.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>
+   <details class="meth"><summary>Limits</summary><ul>${LIMITS.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></details>`;
+}
+function citationsText(){ return SOURCES.filter(s=>s.url).map(s=>`${s.by}. ${s.t}. ${s.ver}. ${s.url}${s.url2?" (data: "+s.url2+")":""}. Licence: ${s.lic}.`).join("\n"); }
+
+/* ---------- quick view: example organisations by industry and size ---------- */
+const SIZES={small:{label:"Small",range:"10–50",n:30},medium:{label:"Medium",range:"50–75",n:62},large:{label:"Large",range:"75–150",n:110},xl:{label:"XL",range:"150+",n:300},ent:{label:"Enterprise",range:"national",n:2500},entint:{label:"Enterprise",range:"international",n:12000}};
+const BACK=[["Finance Manager","Finance",1],["Accountant","Finance",1.4],["Payroll Specialist","Finance",.5],["HR Business Partner","People",1],["Recruiter","People",.7],["Marketing Manager","Marketing",.8],["Content Writer","Marketing",.6],["IT Support Analyst","Technology",.8],["Executive Assistant","Leadership",.4],["Office Manager","Operations",.5]];
+const INDUSTRIES={
+  software:{label:"Software & technology",core:[["Software Engineer","Engineering",10],["Senior Software Engineer","Engineering",4],["Product Manager","Product",2],["UX Designer","Product",1.5],["QA Analyst","Engineering",1.5],["DevOps Engineer","Engineering",1.5],["Data Scientist","Data",1],["Account Executive","Sales",3],["Sales Development Rep","Sales",2],["Customer Success Manager","Customer success",2],["Support Specialist","Customer support",2]]},
+  professional:{label:"Professional services",core:[["Consultant","Consulting",10],["Senior Consultant","Consulting",4],["Business Analyst","Consulting",3],["Solicitor","Legal",3],["Paralegal","Legal",2],["Accountant","Advisory",4],["Project Manager","Delivery",2],["Account Manager","Client services",2],["Data Analyst","Data",1]]},
+  finance:{label:"Financial services & insurance",core:[["Financial Analyst","Finance & risk",4],["Underwriter","Underwriting",3],["Claims Handler","Claims",4],["Customer Service Representative","Customer service",6],["Credit Controller","Collections",2],["Compliance Officer","Compliance",2],["Software Engineer","Technology",3],["Data Analyst","Data",2],["Account Manager","Sales",3]]},
+  retail:{label:"Retail",core:[["Sales Associate","Stores",20],["Cashier","Stores",8],["Store Manager","Stores",2],["Order Picker","Distribution",4],["Warehouse Associate","Distribution",5],["Customer Service Representative","Customer service",3],["Buyer","Buying & merchandising",1],["Delivery Driver","Distribution",2],["Ecommerce Manager","Online",1]]},
+  health:{label:"Healthcare & care",core:[["Registered Nurse","Clinical",10],["Nursing Assistant","Clinical",12],["Care Assistant","Care",8],["Receptionist","Patient services",3],["Medical Secretary","Patient services",2],["Pharmacist","Pharmacy",1],["Lab Technician","Diagnostics",2],["Physiotherapist","Therapies",1],["Practice Manager","Management",1]]},
+  manufacturing:{label:"Manufacturing",core:[["Machine Operator","Production",10],["Production Operative","Production",10],["Quality Inspector","Quality",3],["Maintenance Technician","Engineering",3],["Mechanical Engineer","Engineering",2],["Production Manager","Production",1],["Supply Chain Planner","Supply chain",2],["Warehouse Associate","Supply chain",4],["Health and Safety Officer","Health & safety",1],["Procurement Specialist","Supply chain",1]]},
+  logistics:{label:"Logistics & transport",core:[["Delivery Driver","Transport",12],["HGV Driver","Transport",8],["Warehouse Associate","Warehouse",15],["Order Picker","Warehouse",8],["Logistics Coordinator","Planning",3],["Transport Planner","Planning",2],["Fleet Manager","Transport",1],["Customer Service Representative","Customer service",3]]},
+  hospitality:{label:"Hospitality & food",core:[["Chef","Kitchen",6],["Kitchen Porter","Kitchen",4],["Waiter","Front of house",12],["Bartender","Front of house",4],["Receptionist","Front of house",3],["Room Attendant","Housekeeping",5],["Restaurant Manager","Management",2],["Events Coordinator","Sales & events",1]]},
+  education:{label:"Education",core:[["Teacher","Teaching",20],["Teaching Assistant","Teaching",10],["Head Teacher","Leadership",1],["School Administrator","Administration",3],["Lecturer","Teaching",5],["Librarian","Learning resources",1],["IT Technician","Technology",1]]},
+  public:{label:"Public sector & charity",core:[["Policy Officer","Policy",4],["Caseworker","Services",6],["Administrator","Administration",6],["Social Worker","Services",4],["Project Manager","Programmes",2],["Data Analyst","Data",1],["Customer Service Representative","Contact centre",4],["Communications Officer","Communications",1],["Fundraiser","Fundraising",1]]}
+};
+function generateOrg(ind,size){
+  const N=SIZES[size].n, I=INDUSTRIES[ind];
+  const lead=[["Chief Executive Officer","Leadership",1]];
+  if(N>=50) lead.push(["Chief Operating Officer","Leadership",1]);
+  if(N>=75) lead.push(["Finance Director","Leadership",1],["Head of People","People",1]);
+  if(N>=150) lead.push(["Chief Technology Officer","Leadership",1],["Head of Marketing","Marketing",1]);
+  if(N>=1000) lead.push(["Head of Data","Data",1],["Head of Customer Service","Customer service",1]);
+  const leadCount=t=>N>=1000&&t!=="Chief Executive Officer"&&/Head/.test(t)?Math.round(N/400):1;
+  const leadN=lead.reduce((a,[t])=>a+leadCount(t),0);
+  const backScale=N<50?.35:N<150?.6:1;
+  const pool=[...I.core.map(r=>[...r]),...BACK.map(([t,te,w])=>[t,te,w*backScale*(I.core.reduce((a,r)=>a+r[2],0)/40)])];
+  const W=pool.reduce((a,r)=>a+r[2],0), rest=N-leadN;
+  let rows=pool.map(([t,te,w])=>({title:t,team:te,raw:rest*w/W}));
+  rows.forEach(r=>{ r.n=Math.floor(r.raw); r.frac=r.raw-r.n; });
+  let left=rest-rows.reduce((a,r)=>a+r.n,0); [...rows].sort((a,b)=>b.frac-a.frac).slice(0,left).forEach(r=>r.n++);
+  rows=rows.filter(r=>r.n>0).map(r=>({title:r.title,team:r.team,n:r.n,sal:null}));
+  lead.forEach(([t,te])=>rows.push({title:t,team:te,n:leadCount(t),sal:null}));
+  if(size==="entint"){ const regions=[["UK",.4],["North America",.35],["Europe",.25]]; const out=[];
+    rows.forEach(r=>{ if(r.team==="Leadership"){ out.push(r); return; } let used=0; regions.forEach(([g,f],i)=>{ const n=i===regions.length-1? r.n-used : Math.round(r.n*f); used+=n; if(n>0) out.push({...r,team:r.team+" · "+g,n}); }); });
+    rows=out; }
+  return rows;
+}
+let haveList=false, haveTools=false, qInd="software", qSize="medium", example=null, toolsOpen=false, sampleOn=false;
+function modeText(){
+  if(haveList&&haveTools) return "Full report: your real team list and your AI tools.";
+  if(haveList) return "Your real team list. You can add AI tools on the results page at any time.";
+  if(haveTools) return "Your AI tools, on an example organisation for your industry and size. Add your team list later for real results.";
+  return "Quick view: an example organisation for your industry and size. Tick your team list or AI tools instead if you have them.";
+}
+function setHave(){
+  document.querySelectorAll(".path").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.have==="list"?haveList:b.dataset.have==="tools"?haveTools:(!haveList&&!haveTools))));
+  $("panelQuick").hidden=haveList; $("panelList").hidden=!haveList;
+  $("step2Text").textContent= haveList? "Add your team list" : "Tell us about your organisation";
+  $("modeLine").textContent=modeText();
+  $("runBtn").textContent="Show my results";
+  $("sampleRow").hidden=!haveList;
+  $("panelTools").hidden=!haveTools; if(haveTools) drawPick();
+  persist();
+}
+document.querySelectorAll(".path").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.have;
+  if(k==="quick"){ haveList=false; haveTools=false; } else if(k==="list") haveList=!haveList; else haveTools=!haveTools;
+  setHave(); }));
+$("indSel").innerHTML=Object.entries(INDUSTRIES).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join("");
+function drawSizes(){ $("sizeBtns").innerHTML=Object.entries(SIZES).map(([k,v])=>`<button type="button" class="sz" data-size="${k}" aria-pressed="${k===qSize}">${esc(v.label)}<small>${esc(v.range)}</small></button>`).join("");
+  $("sizeBtns").querySelectorAll(".sz").forEach(b=>b.addEventListener("click",()=>{ qSize=b.dataset.size; drawSizes(); persist(); })); }
+drawSizes();
+$("indSel").addEventListener("change",e=>{ qInd=e.target.value; persist(); });
+const SAMPLE_ORG={"Customer service":[["Customer Service Advisor",720,25500],["Customer Service Team Leader",60,32000],["Complaints Handler",80,27500],["Customer Service Manager",12,45000],["Quality Assurance Analyst",20,30000]],"Claims":[["Claims Handler",380,28000],["Claims Team Leader",30,36000],["Claims Manager",8,52000],["Loss Adjuster",45,42000],["Fraud Investigator",25,38000]],"Underwriting":[["Underwriter",160,48000],["Underwriting Assistant",70,27000],["Senior Underwriter",40,65000],["Actuary",22,78000],["Actuarial Analyst",28,45000]],"Sales":[["Account Manager",140,42000],["Business Development Manager",60,55000],["Sales Executive",180,32000],["Sales Manager",18,68000],["Sales Administrator",40,25000]],"Marketing":[["Marketing Executive",45,32000],["Content Writer",20,30000],["Digital Marketing Manager",14,48000],["Graphic Designer",16,32000],["Marketing Director",2,110000],["Social Media Manager",8,36000]],"Engineering":[["Software Engineer",260,62000],["Senior Software Engineer",90,80000],["DevOps Engineer",35,70000],["QA Engineer",45,48000],["Engineering Manager",22,95000],["Solutions Architect",15,90000]],"Data & analytics":[["Data Analyst",40,42000],["Data Engineer",22,65000],["Data Scientist",14,70000],["Head of Data",1,115000]],"Product & design":[["Product Manager",28,72000],["Product Owner",20,60000],["UX Designer",18,55000],["Business Analyst",45,50000]],"IT":[["IT Support Technician",60,28000],["Systems Administrator",25,45000],["Network Engineer",14,50000],["Cyber Security Analyst",9,60000],["IT Manager",6,72000]],"Finance":[["Accountant",45,48000],["Accounts Payable Clerk",30,25000],["Credit Controller",20,28000],["Financial Analyst",22,52000],["Payroll Administrator",12,29000],["Finance Manager",10,70000],["Chief Financial Officer",1,210000]],"People team":[["HR Advisor",24,34000],["Recruiter",22,35000],["HR Business Partner",10,55000],["Learning and Development Manager",4,52000],["HR Director",1,120000]],"Legal & compliance":[["Compliance Officer",30,48000],["Solicitor",12,75000],["Paralegal",14,30000],["Risk Analyst",18,52000],["Data Protection Officer",2,65000]],"Operations":[["Operations Manager",20,58000],["Project Manager",30,58000],["Administrator",90,23500],["Office Manager",6,32000],["Facilities Coordinator",10,27000],["Procurement Specialist",12,42000]],"Leadership":[["Chief Executive Officer",1,350000],["Chief Operating Officer",1,250000],["Chief Technology Officer",1,240000],["Director",14,140000]]};
+function sampleCSV(){
+  let seed=7; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
+  const rows=[]; let i=1;
+  for(const [team,roles] of Object.entries(SAMPLE_ORG)) for(const [t,n,sal] of roles) for(let k=0;k<n;k++) rows.push(["NB"+String(i++).padStart(5,"0"),t,team,Math.round(sal*(0.88+rnd()*0.26)/100)*100]);
+  for(let k=rows.length-1;k>0;k--){ const j=Math.floor(rnd()*(k+1)); [rows[k],rows[j]]=[rows[j],rows[k]]; }
+  const q=v=>{ const x=String(v); return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; };
+  return [["Employee ID","Job Title","Department","Annual Salary"],...rows].map(r=>r.map(q).join(",")).join("\n")+"\n";
+}
+$("sampleDl").addEventListener("click",async()=>{
+  const csv=sampleCSV(), name="rubix-example-team-list.csv";
+  if(dl){ try{ await dl.save({filename:name,data:csv}); }catch(e){ if(e?.code!=="declined") say("The file couldn't be saved. Try again.",true); } return; }
+  try{ const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); const l=document.createElement("a"); l.href=u; l.download=name; document.body.append(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+  catch(e){ say("Saving files isn't available here.",true); }
+});
+const ord=n=>{ const t=n%100; return n+((t>=11&&t<=13)?"th":["th","st","nd","rd"][n%10]||"th"); };
+let pickQuery="";
+function drawPick(){
+  const q=pickQuery.trim().toLowerCase();
+  const picked=TOOLS.filter(t=>inUse[t.id]);
+  const rest=TOOLS.filter(t=>!inUse[t.id]&&(!q||(t.name+" "+t.cat).toLowerCase().includes(q)));
+  const shown=[...picked,...rest.slice(0,q?24:12)];
+  const custom=q&&!TOOLS.some(t=>t.name.toLowerCase()===q);
+  $("pickChips").innerHTML=shown.map(t=>`<button type="button" class="pchip" data-pick="${t.id}" aria-pressed="${!!inUse[t.id]}">${inUse[t.id]?"✓ ":"+ "}${esc(t.name)}</button>`).join("")+(custom?`<button type="button" class="pchip more" data-pickcustom="1">+ Add “${esc(pickQuery.trim().slice(0,60))}”</button>`:"");
+  const n=picked.length;
+  $("pickNote").textContent= n? n+(n===1?" tool":" tools")+" selected. You can add licences and active users on the results page to see how much each one is used." : "Tap each tool your organisation pays for. Search for any that aren't shown.";
+  $("pickChips").querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{ const id=b.dataset.pick; if(inUse[id]) delete inUse[id]; else inUse[id]={teams:["Everyone"],seats:"",active:"",cost:""}; drawPick(); persist(); if(entries.length){ fillTools(); refresh(); } }));
+  const c=$("pickChips").querySelector("[data-pickcustom]"); if(c) c.addEventListener("click",()=>{ const name=pickQuery.trim().slice(0,60); const id="custom-"+Date.now(); const t={id,name,cat:"Other AI tool",kind:"other"}; TOOLS.push(t); TOOL[id]=t; inUse[id]={teams:["Everyone"],seats:"",active:"",cost:""}; pickQuery=""; $("pickSearch").value=""; drawPick(); if(entries.length){ fillTools(); refresh(); } });
+}
+$("pickSearch").addEventListener("input",e=>{ pickQuery=e.target.value; drawPick(); });
+function runQuick(){
+  const rows=generateOrg(qInd,qSize); const S=SIZES[qSize], people=rows.reduce((a,r)=>a+r.n,0);
+  example={ind:qInd,size:qSize,people};
+  load(rows,"example");
+  const frag="q-"+qInd+"-"+qSize+"-"+country.toLowerCase();
+  try{ history.replaceState(null,"",location.href.split("#")[0]+"#"+frag); }catch(_){ }
+  BR.route(frag);
+  afterRun();
+}
+function afterRun(){ if(haveTools && !Object.keys(inUse).length){ toolsOpen=true; fillTools(); setTimeout(()=>{ const t=$("toolsCard"); if(t){ t.scrollIntoView({behavior:"smooth",block:"start"}); const s=$("toolSearch"); s&&s.focus({preventScroll:true}); } },350); } }
+let started=false;
+function track(name,props){ BR.track(name,props); }
+function markStarted(mode){ if(started) return; started=true; track("assessment_started",{mode}); }
+$("sampleCo").addEventListener("click",()=>{ markStarted("sample"); load(parseText(SAMPLE),"the 27-person sample company"); afterRun(); });
+window.addEventListener("pagehide",()=>{ if(!BR.embedded&&started&&!completedOnce) track("assessment_abandoned",{source:"assessment"}); });
+$("runBtn").addEventListener("click",()=>{
+  markStarted(haveList?"own_list":"example");
+  if(!haveList){ runQuick(); return; }
+  const t=$("pasteBox").value.trim();
+  if(!t){ say("Add your team list first: choose a file or paste it. Or untick “My team list” for a quick view.",true); return; }
+  load(parseText(t)); afterRun();
+});
+function bannerHTML(){
+  if(sampleOn) return `<div class="banner"><p><b>Sample data: Rubi X's illustrative 27-person software company</b> (the same company as the platform demonstration). This quick estimate assumes typical AI adoption in every team; the platform also applies each team's adoption speed, so team figures differ slightly. Add your own team list for real results.</p><button class="btn amber sm" type="button" id="useMine">Add my team list</button></div>`;
+  if(!example) return `<div class="banner"><p><b>${Object.keys(inUse).length?"Your results: your team list and your AI tools.":"Your results from your team list."}</b> Change any job-title match below, add your AI tools, or download the report to share. Your list stays in this browser.</p></div>`;
+  const S=SIZES[example.size];
+  return `<div class="banner"><p><b>Quick view: a typical ${esc(S.label.toLowerCase())} (${esc(S.range)}) ${esc(INDUSTRIES[example.ind].label.toLowerCase())} organisation of ${fmt(example.people)} people${country==="UK"?" in the UK":" in the US"}.</b> It's an example built from common roles in your industry${Object.keys(inUse).length?", with your AI tools":""}. Back at your desk, run it again with your own team list for your real results.${example.size==="entint"?" International pay uses one country's benchmark; the full product handles several.":""}</p>
+    <div class="row"><button class="btn amber sm" type="button" id="useMine">Add my team list</button><button class="btn line sm" type="button" id="copyLink">Copy link for later</button></div></div>`;
+}
+function wireBanner(){
+  const u=$("useMine"); if(u) u.addEventListener("click",()=>{ haveList=true; setHave(); window.scrollTo({top:0,behavior:"smooth"}); });
+  const c=$("copyLink"); if(c) c.addEventListener("click",async()=>{ const url=BR.shareUrl(example?"q-"+example.ind+"-"+example.size+"-"+country.toLowerCase():"");
+    if(!url){ c.textContent="Links work once the site is hosted"; c.disabled=true; return; }
+    try{ await navigator.clipboard.writeText(url); c.textContent="Link copied"; }catch(e){ c.textContent="Copy this link: "+url; } });
+}
+/* ---------- remember choices on this device ---------- */
+const STORE="rubix-assessment-v1";
+function persist(){ try{ localStorage.setItem(STORE,JSON.stringify({haveList,haveTools,qInd,qSize,country,inUse:Object.fromEntries(Object.entries(inUse).filter(([k])=>TOOL[k]&&!k.startsWith("custom-")))})); }catch(e){} }
+function restore(){
+  let st=null; try{ st=JSON.parse(localStorage.getItem(STORE)||"null"); }catch(e){}
+  const m=/^#q-([a-z]+)-([a-z]+)-(us|uk)$/.exec(location.hash||"");
+  if(st){ if(INDUSTRIES[st.qInd]) qInd=st.qInd; if(SIZES[st.qSize]) qSize=st.qSize; if(st.country) country=st.country; if(st.inUse) inUse=st.inUse; haveList=!!st.haveList; haveTools=!!st.haveTools; }
+  if(m&&INDUSTRIES[m[1]]&&SIZES[m[2]]){ qInd=m[1]; qSize=m[2]; country=m[3].toUpperCase(); haveList=false; }
+  $("indSel").value=qInd; $("countrySel").value=country; drawSizes(); setHave();
+  $("countryNote").textContent= country==="UK"? "UK job titles and UK median pay (ONS) when you don't add salaries; amounts in £." : "";
+  if(country==="UK") cur="GBP";
+  if(m&&INDUSTRIES[m[1]]) runQuick();
+}
+
+/* ---------- inputs ---------- */
+const SAMPLE=`Job title,Team,People,Average salary
+Chief Executive Officer,Leadership,1,250000
+Chief Operating Officer,Leadership,1,210000
+Chief Technology Officer,Engineering,1,205000
+Engineering Manager,Engineering,1,175000
+Backend Engineer,Engineering,2,135000
+Frontend Engineer,Engineering,1,125000
+Data Engineer,Engineering,1,140000
+QA Engineer,Engineering,1,105000
+DevOps Engineer,Engineering,1,140000
+Product Manager,Product & design,1,145000
+Product Designer,Product & design,1,120000
+Head of Sales,Sales,1,160000
+Account Executive,Sales,2,95000
+Sales Development Rep,Sales,1,65000
+Customer Success Manager,Sales,1,90000
+Head of Marketing,Marketing,1,155000
+Content Marketer,Marketing,1,75000
+Performance Marketer,Marketing,1,85000
+Marketing Designer,Marketing,1,80000
+Finance Manager,Finance & operations,1,120000
+Operations Analyst,Finance & operations,1,80000
+Support Specialist,Customer support,1,55000
+Head of People,People,1,140000
+People Partner,People,1,90000
+Recruiter,People,1,75000`;
+async function readFile(f){
+  if(!f) return; markStarted("own_list");
+  if(/\.(xlsx|xls)$/i.test(f.name)){
+    say("Reading "+f.name+"…");
+    try{
+      if(!window.XLSX) await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload=res; s.onerror=rej; document.head.append(s); });
+      const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}); const ws=wb.Sheets[wb.SheetNames[0]];
+      load(parseRows(XLSX.utils.sheet_to_json(ws,{header:1,defval:""})),f.name); afterRun();
+    }catch(e){ say("That Excel file couldn't be read here. Save it as CSV and try again.",true); }
+    return;
+  }
+  const t=await f.text(); load(parseText(t),f.name); afterRun();
+}
+$("countrySel").addEventListener("change",e=>{ country=e.target.value; matchCache.clear(); matchKind.clear(); matchS20.clear();
+  $("countryNote").textContent= country==="UK"? "UK job titles and UK median pay (ONS) when you don't add salaries; amounts in £." : "US job titles; pay from your list.";
+  if(country==="UK") cur="GBP"; else if(cur==="GBP") cur="USD";
+  if(example){ runQuick(); } else if(entries.length){ entries.forEach(x=>{ if(!x.userSet) x.soc=matchSoc(x.title); }); render(); } persist(); });
+$("file").addEventListener("change",e=>readFile(e.target.files[0]));
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop",e=>readFile(e.dataTransfer.files[0]));
+/* ---------- AI Org Readiness Score: 27 statements across 9 areas, scored in this browser ----------
+   Points: Not started 0 · Discussed 1 · Some teams 2 · Most teams 3 · In place and measured 4 · Don't know 0 (counted).
+   Area score = its three answers ÷ 12 × 100; overall = the average of the 9 areas, equally weighted.
+   Bands (Rubi X judgement, not research): 0–39 Falling behind, 40–69 Catching up, 70–100 On track.
+   Answers stay on this device; they are only sent if the person ticks the box in the report form. */
+const SQ=[
+ {p:"Leadership and strategy",q:["Our leadership team has agreed what AI should achieve for the organisation, in business outcomes.","A named executive owns AI across the organisation, with a budget.","AI is in our business plan, with targets we review at least quarterly."],
+  good:"Leaders agree a few business outcomes for AI, one executive owns them with a budget, and progress is reviewed every quarter.",step:"Hold a two-hour leadership session to agree the outcomes AI must deliver, and name one owner.",help:["Talk to us about the AI Org Check","call"]},
+ {p:"Workforce insight",q:["We know which teams' work AI is most likely to change in the next one to three years.","We have estimated how much time AI could free in each team.","We have decided how freed capacity will be used: growth, quality or redeployment."],
+  good:"You know, team by team, how much work AI could support over one to three years, and what you will do with the time.",step:"Run the forecast below with your team list to see where AI could change the work.",help:["Run the forecast with your team list","list"]},
+ {p:"Organisation design",q:["We have checked whether our structure (layers, spans, handoffs) still fits as AI takes on tasks.","Role descriptions are being updated to show how people work alongside AI.","We plan organisation changes in steps tied to evidence of AI adoption, not one big redesign."],
+  good:"Structure changes are planned in steps, tied to evidence of adoption, and roles describe how people work with AI.",step:"Pick the two teams with the most AI potential and review their layers, spans and handoffs.",help:["See the organisation redesign demo","platform"]},
+ {p:"Skills and capability",q:["We know which capabilities we need for AI that we do not have today.","We have a reskilling plan for the people whose roles will change most.","We have decided which capabilities to build internally, hire or buy in."],
+  good:"You know the capabilities you are missing, have decided which to build, hire or buy in, and have a reskilling plan for changing roles.",step:"List the five capabilities your AI plans depend on, and mark each one build, hire or buy.",help:["See likely capability gaps for your size","quick"]},
+ {p:"AI tools and spend",q:["We know every AI tool in use, including ones teams bought themselves.","We track licences against active use for each AI tool.","We can show the value each major AI tool delivers against its cost."],
+  good:"Every AI tool is on one list, with licences, active users and the value it delivers.",step:"Pull licence and active-user numbers from each tool's admin page and add them to the AI spend check.",help:["Run the AI spend check","tools"]},
+ {p:"AI projects and delivery",q:["Every AI project has a named owner and a measure of success.","We review AI projects regularly and stop the ones that are not delivering.","AI projects that work are scaled to other teams, with a plan and a budget."],
+  good:"Every AI project has an owner and a measure, is reviewed regularly, and is kept, fixed or stopped on evidence.",step:"List every AI project with its owner, cost and measure, and mark any that have none.",help:["Ask about an AI project review","call"]},
+ {p:"Data and technology",q:["The data our priority AI uses is accurate, accessible and owned by someone.","Our systems connect to AI tools securely, without manual workarounds.","We have the skills to run and support AI in day-to-day operations."],
+  good:"The data behind your priority AI uses is accurate and owned, and systems connect securely without workarounds.",step:"For your most important AI use, name the data it needs, who owns it and how good it is.",help:["Talk to us about the AI Org Check","call"]},
+ {p:"Governance and responsible use",q:["We have an AI use policy that staff know and follow.","We assess data protection, security and bias risks before an AI tool goes live.","A named person checks AI outputs used in decisions that affect customers or staff."],
+  good:"Staff know and follow an AI use policy, risks are checked before launch, and a named person checks AI output in decisions about people.",step:"Publish a one-page AI use policy and a short checklist to run before any AI tool goes live.",help:["Talk to us about the AI Org Check","call"]},
+ {p:"People, change and culture",q:["We have told staff how AI will affect their work, and what it means for jobs.","Managers are equipped to lead their teams through AI-driven change.","We measure how staff feel about AI, and act on what we hear."],
+  good:"Staff have heard plainly how AI affects their work, managers can lead the change, and you track how people feel.",step:"Brief managers first, then tell staff what will change, what won't, and how affected roles will be supported.",help:["Talk to us about the AI Org Check","call"]}
+];
+const SANS=[["0","Not started"],["1","Discussed, nothing in place"],["2","In place for some teams"],["3","In place for most teams"],["4","In place and measured"],["dk","Don't know"]];
+const SPRI=[7,1,0,2,3,4,5,6,8]; // tie-break for gaps: governance, then workforce insight, then table order
+const SSTORE="rubix-score-v1";
+let sc={a:Array(27).fill(null),page:0,done:false};
+function sSave(){ try{ localStorage.setItem(SSTORE,JSON.stringify(sc)); }catch(e){} }
+function sLoad(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)||"null"); if(s&&Array.isArray(s.a)&&s.a.length===27){ sc={a:s.a.map(x=>x==="dk"||[0,1,2,3,4].includes(x)?x:null),page:Math.min(8,Math.max(0,s.page|0)),done:!!s.done}; } }catch(e){} }
+const sBand=s=>s>=70?["On track","p-ok"]:s>=40?["Catching up","p-thin"]:["Falling behind","p-none"];
+function scoreOf(){
+  const pts=x=>x==="dk"?0:(x||0);
+  const raw=SQ.map((P,k)=>({k,p:P.p,raw:[0,1,2].reduce((a,j)=>a+pts(sc.a[k*3+j]),0)/12*100}));
+  const pil=raw.map(x=>({...x,s:Math.round(x.raw)}));
+  const overall=Math.round(raw.reduce((a,x)=>a+x.raw,0)/9);
+  const dk=sc.a.filter(x=>x==="dk").length;
+  const gaps=[...pil].sort((a,b)=>a.raw-b.raw||SPRI.indexOf(a.k)-SPRI.indexOf(b.k)).slice(0,3);
+  const strong=pil.filter(x=>!gaps.includes(x)).sort((a,b)=>b.raw-a.raw||a.k-b.k).slice(0,2);
+  return {pil,overall,dk,gaps,strong};
+}
+const answered=()=>sc.a.filter(x=>x!==null).length;
+function sIntro(){
+  const n=answered(), S=sc.done?scoreOf():null;
+  $("scoreStart").textContent= sc.done? "Change my answers" : n? "Continue the score" : "Start the score";
+  $("scoreSeen").hidden=!sc.done;
+  $("scoreResume").textContent= sc.done? `Your score: ${S.overall} out of 100 (${sBand(S.overall)[0].toLowerCase()}).` : n? `${n} of 27 answered. You can carry on where you left off.` : "Your answers stay on this device.";
+}
+function sOpen(){ $("scoreIntro").hidden=true; $("scoreQ").hidden=false; if(!answered()) track("score_started",{}); sDraw(true); }
+function sClose(){ $("scoreQ").hidden=true; $("scoreIntro").hidden=false; sIntro(); $("scoreStart").focus(); }
+function sDraw(focus){
+  const P=SQ[sc.page], box=$("scoreQ");
+  box.innerHTML=`<div class="sprog"><span>Area ${sc.page+1} of 9</span><div class="bar" role="progressbar" aria-label="Score progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="${sc.page+1}" aria-valuetext="Area ${sc.page+1} of 9"><i style="width:${(sc.page+1)/9*100}%"></i></div></div>
+   <h3 id="sPillar" tabindex="-1">${esc(P.p)}</h3>
+   ${P.q.map((q,j)=>{ const i=sc.page*3+j; return `<fieldset class="sq"><legend>${i+1}. ${esc(q)}</legend><div class="sopts">${SANS.map(([v,l])=>`<label class="sopt"><input type="radio" name="sq${i}" value="${v}" data-i="${i}"${String(sc.a[i])===v?" checked":""}><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`; }).join("")}
+   <p class="msg err" id="sErr" role="alert"></p>
+   <div class="row snav"><button type="button" class="btn ghost" id="sBack"${sc.page?"":" hidden"}>Back</button><button type="button" class="btn amber" id="sNext">${sc.page===8?"See my score":"Next area"}</button><button type="button" class="linkbtn" id="sQuit">Save and come back later</button></div>`;
+  box.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",()=>{ sc.a[+r.dataset.i]=r.value==="dk"?"dk":+r.value; sSave(); $("sErr").textContent=""; }));
+  $("sBack").addEventListener("click",()=>{ sc.page--; sSave(); sDraw(true); });
+  $("sQuit").addEventListener("click",()=>{ sSave(); sClose(); });
+  $("sNext").addEventListener("click",()=>{
+    const miss=[0,1,2].map(j=>sc.page*3+j).find(i=>sc.a[i]===null);
+    if(miss!==undefined){ $("sErr").textContent="Answer all three statements, or choose Don't know."; const r=box.querySelector(`input[name=sq${miss}]`); r&&r.focus(); return; }
+    if(sc.page<8){ sc.page++; sSave(); sDraw(true); $("scoreBox").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+    sc.done=true; sSave(); track("score_completed",{}); sClose(); sShow(true);
+  });
+  if(focus) $("sPillar").focus({preventScroll:true});
+}
+function sShow(scroll){
+  const S=scoreOf(), [bw,bc]=sBand(S.overall), out=$("scoreOut");
+  out.hidden=false;
+  out.innerHTML=`<div class="card">
+    <div class="card-h"><div><span class="eyebrow" style="color:var(--teal)">Your AI Org Readiness Score</span><h2 id="sHead" tabindex="-1">You are ${bw.toLowerCase()}: ${S.overall} out of 100</h2></div>
+      <div class="row"><button class="btn amber sm" type="button" id="sDl">Download your score report</button><button class="btn line sm" type="button" id="sRedo">Change my answers</button></div></div>
+    <p class="note">Your own rating of 27 statements across 9 areas. 70 and over is on track, 40 to 69 catching up, under 40 falling behind.</p>
+    <div class="sbars">${S.pil.map(x=>{ const [w,c]=sBand(x.s); return `<div class="sbr"><span class="sbn">${esc(x.p)}</span><div class="bar" aria-hidden="true"><i style="width:${Math.max(2,x.s)}%"></i></div><span class="num">${x.s}</span><span class="pill ${c}">${w}</span></div>`; }).join("")}</div>
+    ${S.dk>=5?`<p class="sdk"><b>Visibility gap:</b> you answered "Don't know" ${S.dk} times. Not knowing where you stand is a risk in itself, and a good place to start.</p>`:""}
+  </div>
+  <div class="card"><div class="card-h"><div><h3>Your top three gaps</h3><p>The areas with the lowest scores, with what good looks like and a first step for the next 90 days.</p></div></div>
+    <div class="sgaps">${S.gaps.map((g,n)=>{ const P=SQ[g.k], [w,c]=sBand(g.s); return `<div class="sgap"><div class="row" style="justify-content:space-between"><h4>${n+1}. ${esc(P.p)}</h4><span class="pill ${c}">${g.s} · ${w}</span></div><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step:</b> ${esc(P.step)}</p><button type="button" class="btn line sm" data-sact="${P.help[1]}">${esc(P.help[0])}</button></div>`; }).join("")}</div>
+  </div>
+  <div class="card"><h3>Where you are strongest</h3><ul class="sstrong">${S.strong.map(x=>`<li><b>${esc(x.p)}</b>: ${x.s} out of 100 (${sBand(x.s)[0].toLowerCase()}).</li>`).join("")}</ul></div>
+  <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Next step</span><h3 style="font-size:1.35rem">Talk through your top three gaps</h3><p>A 30-minute call about ${esc(S.gaps.map(g=>SQ[g.k].p.toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1"))}, and what the AI Org Check would cover for your organisation.</p></div>
+    <div class="row"><a class="btn amber" href="index.html#start" data-nav="call">Book a call</a><button type="button" class="btn ghost" data-sact="quick">See where AI changes your teams</button></div></div>
+  <p class="note">About this score: it is a self-assessment, not an audit or a benchmark. The 9 areas and the band cut-offs are Rubi X's judgement, drawn from published work on AI and the workforce listed in the forecast's sources. Comparisons with similar organisations will be added once enough have taken it.</p>`;
+  $("sRedo").addEventListener("click",()=>{ sc.page=0; sSave(); $("scoreBox").scrollIntoView({behavior:"smooth",block:"start"}); sOpen(); });
+  $("sDl").addEventListener("click",()=>{ track("score_report_requested",{}); openGate(null,scoreGate()); });
+  out.querySelectorAll("[data-sact]").forEach(b=>b.addEventListener("click",()=>sAct(b.dataset.sact)));
+  sIntro();
+  if(scroll){ out.scrollIntoView({behavior:"smooth",block:"start"}); $("sHead").focus({preventScroll:true}); }
+}
+function sAct(a){
+  if(a==="call"||a==="platform"){ BR.nav(a); return; }
+  if(a==="list"){ haveList=true; } else if(a==="tools"){ haveTools=true; } else { haveList=false; }
+  setHave(); const h=$("fcHead"); h.scrollIntoView({behavior:"smooth",block:"start"}); h.focus({preventScroll:true});
+}
+function scoreReportHTML(){
+  const S=scoreOf(), d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rubi X AI Org Readiness Score</title><style>body{font:15px/1.55 Arial,Helvetica,sans-serif;color:#152031;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 8px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #DCE1E8}.r{text-align:right}.muted{color:#56627A;font-size:13px}.bar{display:inline-block;height:8px;background:#E9A24B;border-radius:4px}</style></head><body>
+<p class="muted">Rubi X · AI Org Readiness Score · ${esc(d)}</p><h1>You are ${esc(sBand(S.overall)[0].toLowerCase())}: ${S.overall} out of 100</h1>
+<p>A self-assessment of 27 statements across 9 areas. 70 and over is on track, 40 to 69 catching up, under 40 falling behind.</p>
+<h2>Score by area</h2><table><tr><th>Area</th><th class="r">Score</th><th>Band</th><th></th></tr>${S.pil.map(x=>`<tr><td>${esc(x.p)}</td><td class="r">${x.s}</td><td>${esc(sBand(x.s)[0])}</td><td style="width:30%"><span class="bar" style="width:${Math.max(2,x.s)}%"></span></td></tr>`).join("")}</table>
+${S.dk>=5?`<p><b>Visibility gap:</b> "Don't know" was the answer ${S.dk} times. Not knowing where you stand is a risk in itself.</p>`:""}
+<h2>Top three gaps</h2>${S.gaps.map((g,n)=>{ const P=SQ[g.k]; return `<h3>${n+1}. ${esc(P.p)} (${g.s})</h3><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step for the next 90 days:</b> ${esc(P.step)}</p>`; }).join("")}
+<h2>Where you are strongest</h2><ul>${S.strong.map(x=>`<li>${esc(x.p)}: ${x.s} out of 100</li>`).join("")}</ul>
+<h2>Your answers</h2><table><tr><th>#</th><th>Statement</th><th>Answer</th></tr>${SQ.flatMap((P,k)=>P.q.map((q,j)=>{ const i=k*3+j, v=sc.a[i]; return `<tr><td>${i+1}</td><td>${esc(q)}</td><td>${esc((SANS.find(([x])=>x===String(v))||["","Not answered"])[1])}</td></tr>`; })).join("")}</table>
+<h2>Recommended next step: the AI Org Check</h2><p>A detailed organisational assessment that starts from these gaps: workforce and financial modelling, capability gap analysis, a review of current AI projects, a proposed organisation design and a transition roadmap, reviewed with your leadership team.</p>
+<h2>About this score</h2><p class="muted">A self-assessment, not an audit or a benchmark. Each area scores its three answers out of 12 (Not started 0, Discussed 1, Some teams 2, Most teams 3, In place and measured 4, Don't know 0); the overall score is the average of the 9 areas. The areas and band cut-offs are Rubi X's judgement.</p>
+</body></html>`;
+}
+function scoreGate(){ const S=scoreOf(); return {
+  source:"score",
+  download:()=>saveDoc("rubix-ai-org-readiness-score.html",scoreReportHTML()),
+  shareText:`Include my score (${S.overall} out of 100) and my top three gaps so you can prepare for a call.`,
+  fields:()=>({mode:"score"}),
+  results:()=>({overall:S.overall,band:sBand(S.overall)[0],areas:Object.fromEntries(S.pil.map(x=>[x.p,x.s])),topGaps:S.gaps.map(g=>g.p),dontKnow:S.dk}),
+  title:"Get your score report"}; }
+$("scoreStart").addEventListener("click",()=>{ if(sc.done) sc.page=0; sOpen(); });
+$("scoreSeen").addEventListener("click",()=>sShow(true));
+sLoad(); sIntro();
+if(sc.done) sShow(false);
+if((location.hash||"")==="#score") sOpen();
+
+restore();
+</script>
+</body>
+</html>
