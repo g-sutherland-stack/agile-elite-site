@@ -151,6 +151,9 @@ details p{color:var(--muted);margin-top:10px;max-width:68ch}
 .signup{background:var(--ink);color:var(--on-ink);border-radius:24px;padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .signup p{color:var(--on-ink-muted)}
 .signup a.mail{color:var(--amber);font-weight:600}
+.signup h3{font:800 1.3rem var(--f-display);color:var(--on-ink);margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#interest[hidden]{display:none}
 .soon{display:inline-block;background:var(--amber);color:var(--ink);border-radius:999px;padding:3px 10px;margin-right:10px;letter-spacing:.06em}
 form{display:grid;gap:12px}
 label{font:600 .85rem var(--f-display);color:var(--on-ink-muted);display:grid;gap:6px}
@@ -284,6 +287,7 @@ body.xopen{overflow:hidden}
       <a class="hide-sm" href="#ai-projects">AI projects</a>
       <a class="hide-sm" href="#decisions">Decisions</a>
       <a href="#platform" data-open="platform">Platform</a>
+      <a class="hide-sm" href="#start" data-enquiry="interest">Register interest</a>
       <a class="btn amber sm" href="#assessment" data-open="assessment">Free AI assessment</a>
     </nav>
   </div>
@@ -303,6 +307,7 @@ body.xopen{overflow:hidden}
         </div>
         <p class="cube">AI is changing organisational structures, and it's like solving a Rubik's Cube that keeps resetting. Rubi X shows which pieces could move, and how to line them back up while bringing your people with you.</p>
         <p class="small"><span class="dot"></span>Free, takes a few minutes and needs no sign-up. Your team list stays in your browser.</p>
+        <p class="small">Rubi X is coming soon. <a class="u-link" href="#start" data-enquiry="interest">Register your interest</a> to hear when it launches.</p>
       </div>
       <div class="demo" role="region" aria-label="Example forecast, sample data">
         <div class="views" role="tablist" aria-label="Forecast view">
@@ -507,7 +512,7 @@ body.xopen{overflow:hidden}
         <details><summary>How accurate is it?</summary><p>It is a planning estimate, not a prediction of any individual's job. It shows where AI overlaps with your organisation's work, today and over time, across conservative, expected and accelerated scenarios. Forecasts have not yet been validated against outcomes, so Rubi X does not quote an accuracy figure. Adding your own data makes it more specific.</p></details>
         <details><summary>What data do you need, and where does it go?</summary><p>Your teams and roles to start; salaries and countries add costs. The free assessment processes your list in your browser and does not upload it. There is no sign-up, and your report downloads straight to your device.</p></details>
         <details><summary>How long does it take?</summary><p>The free AI assessment takes minutes.</p></details>
-        <details><summary>When can we use Rubi X?</summary><p>Rubi X is coming soon. You can use the free AI assessment and explore a preview of the platform with sample data now. There is no sign-up or pricing yet.</p></details>
+        <details><summary>When can we use Rubi X?</summary><p>Rubi X is coming soon. You can use the free AI assessment and explore a preview of the platform with sample data now. There is no pricing yet; <a class="u-link" href="#start" data-enquiry="interest">register your interest</a> to hear when it launches.</p></details>
       </div>
     </div>
   </section>
@@ -517,12 +522,30 @@ body.xopen{overflow:hidden}
       <div class="signup">
         <div>
           <span class="eyebrow">Coming soon</span>
-          <h2 class="mt-10">Rubi X is on its way.</h2>
-          <p>The free AI assessment and a preview of the platform are open now. The AI Org Check and the full platform are coming soon. There is nothing to sign up for and nothing to pay.</p>
+          <h2 class="mt-10">Rubi X is on its way. Register your interest.</h2>
+          <p>The free AI assessment and a preview of the platform are open now. The AI Org Check and the full platform are coming soon, and there is nothing to pay.</p>
           <ul class="perks"><li>Free AI assessment: your AI Org Readiness Score and a forecast for your teams</li><li>Platform preview: every view, with a 27-person sample company</li><li>Coming soon: the AI Org Check and the full platform</li></ul>
+          <div class="cta-row mt-10"><a class="btn amber" href="#assessment" data-open="assessment">Get your free AI assessment</a><a class="btn line" href="#platform" data-open="platform">Explore the platform</a></div>
         </div>
         <div>
-          <div class="cta-row"><a class="btn amber" href="#assessment" data-open="assessment">Get your free AI assessment</a><a class="btn line" href="#platform" data-open="platform">Explore the platform</a></div>
+          <form name="rubix-interest" id="interest" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate aria-labelledby="interestTitle">
+            <input type="hidden" name="form-name" value="rubix-interest">
+            <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+            <h3 id="interestTitle">Register your interest</h3>
+            <p class="fine">Be the first to hear when Rubi X launches.</p>
+            <label for="iName">Your name<input id="iName" name="name" type="text" autocomplete="name" required aria-required="true"></label>
+            <label for="iEmail">Work email<input id="iEmail" name="email" type="email" autocomplete="email" required aria-required="true"></label>
+            <div class="two">
+              <label for="iCompany">Organisation <span class="muted-70">(optional)</span><input id="iCompany" name="organisation" type="text" autocomplete="organization"></label>
+              <label for="iRole">Your role <span class="muted-70">(optional)</span><select id="iRole" name="role"><option value="">Choose…</option><option>CEO or founder</option><option>COO or operations</option><option>CFO or finance</option><option>CHRO, HR or people</option><option>CIO, CDO or CTO</option><option>Transformation director</option><option>Private equity operating partner</option><option>Consultant or adviser</option><option>Other</option></select></label>
+            </div>
+            <label class="chk"><input type="checkbox" id="iUpdates" name="quarterly_update" value="yes"> <span>Also send me a short quarterly update on how AI is changing workforce plans.</span></label>
+            <input type="hidden" name="source" id="iSource" value="landing">
+            <p class="fine">We use these details only to tell you when Rubi X launches and, if you tick the box, to send the quarterly update. Please don't include anyone else's personal data.</p>
+            <button class="btn amber" type="submit" id="iBtn">Register your interest</button>
+            <div class="fmsg err" id="iErr" hidden role="alert"></div>
+          </form>
+          <div class="joined" id="iDone" hidden role="status" tabindex="-1"><b>Thanks, you're on the list.</b><p id="iDoneText"></p></div>
           <p class="mt-10">Want to talk about AI and your organisation in the meantime? Email <a class="mail" href="mailto:admin@agileelite.org">admin@agileelite.org</a>.</p>
         </div>
       </div>
@@ -542,7 +565,7 @@ body.xopen{overflow:hidden}
     <button type="button" class="btn ghost" data-close>← Back to Rubi X</button>
     <h2 class="hide-xs" id="xvTitle-assessment">Free AI assessment</h2>
     <a class="btn ghost hide-xs" href="#platform" data-open="platform">Explore the platform</a>
-    <a class="btn amber" href="#start" data-enquiry="org-check">Talk to us</a>
+    <a class="btn amber" href="#start" data-enquiry="interest">Register interest</a>
   </div>
   <div class="xbody"></div>
 </section>
@@ -551,7 +574,7 @@ body.xopen{overflow:hidden}
     <button type="button" class="btn ghost" data-close>← Back to Rubi X</button>
     <h2 class="hide-xs" id="xvTitle-platform">Rubi X platform <span class="muted-70">· coming soon, preview with sample data</span></h2>
     <a class="btn ghost hide-xs" href="#assessment" data-open="assessment">Free AI assessment</a>
-    <a class="btn amber" href="#start" data-enquiry="platform">Talk to us</a>
+    <a class="btn amber" href="#start" data-enquiry="interest">Register interest</a>
   </div>
   <div class="xbody"></div>
 </section>

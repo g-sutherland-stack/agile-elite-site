@@ -183,7 +183,34 @@ $("exStats").innerHTML = [
   ["7", "areas likely to be under-invested"]
 ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
-/* ======================= contact (coming soon: no sign-up form) ======================= */
+/* ======================= register your interest (Netlify Forms) ======================= */
+(function(){
+  const f = $("interest"); if(!f) return;
+  const KEY = "rubix-interest-v1", err = $("iErr"), btn = $("iBtn");
+  const done = (name, email) => { f.hidden = true; const d = $("iDone"); d.hidden = false;
+    $("iDoneText").textContent = (name ? "Thanks, " + name.split(" ")[0] + ". " : "") + "We'll email " + email + " when Rubi X launches."; };
+  try{ const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.email) done(s.name || "", s.email); }catch(e){}
+  let busy = false;
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); if(busy) return; err.hidden = true;
+    const name = $("iName").value.trim(), email = $("iEmail").value.trim();
+    const say = (t, el) => { err.hidden = false; err.textContent = t; if(el) el.focus(); };
+    if(!name) return say("Add your name so we know who to reply to.", $("iName"));
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say("Check your email address: it doesn't look complete.", $("iEmail"));
+    if(!navigator.onLine) return say("You seem to be offline. Connect and try again.");
+    busy = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Registering…";
+    let ok = false;
+    try{
+      const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams(new FormData(f)).toString()});
+      ok = r.ok;
+    }catch(x){ ok = false; }
+    busy = false; btn.disabled = false; btn.removeAttribute("aria-busy");
+    if(ok){ try{ localStorage.setItem(KEY, JSON.stringify({name, email})); }catch(x){} done(name, email); $("iDone").focus(); track("interest_registered", {source:$("iSource").value}); return; }
+    btn.textContent = "Try again";
+    say("We couldn't register you just now. Try again" + (CFG.CONTACT_EMAIL ? ", or email " + CFG.CONTACT_EMAIL + "." : "."));
+  });
+})();
+/* ======================= contact ======================= */
 if(CFG.CONTACT_EMAIL){ const a = document.createElement("a"); a.href = "mailto:" + CFG.CONTACT_EMAIL; a.textContent = CFG.CONTACT_EMAIL; $("footContact").append(" · ", a); }
 
 /* ======================= views: #assessment and #platform ======================= */
@@ -282,12 +309,14 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]");
   if(o){ e.preventDefault(); go(o.dataset.open, o.dataset.route || ""); return; }
   const q = e.target.closest("[data-enquiry]");
-  if(q){ e.preventDefault(); if(state.open) leave({scrollTo:"start"}); else $("start").scrollIntoView({block:"start"}); return; }
+  if(q){ e.preventDefault(); const src = $("iSource"); if(src) src.value = state.open ? state.open : (q.dataset.enquiry || "landing");
+    if(state.open) leave({scrollTo:"start"}); else $("start").scrollIntoView({block:"start"});
+    const n = $("iName"); if(n && !$("interest").hidden) setTimeout(() => n.focus({preventScroll:true}), 300); return; }
   if(e.target.closest("[data-close]")){ e.preventDefault(); leave(); }
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && state.open){ e.preventDefault(); leave(); } });
 /* Messages from the embedded documents: only from our own frames, only known types and destinations. */
-const NAV = {home:() => leave(), call:() => leave({scrollTo:"start"}), proposal:() => leave({scrollTo:"start"}),
+const NAV = {home:() => leave(), call:() => { const s = $("iSource"); if(s) s.value = state.open || "embedded"; leave({scrollTo:"start"}); }, proposal:() => { const s = $("iSource"); if(s) s.value = state.open || "embedded"; leave({scrollTo:"start"}); },
   pricing:() => leave({scrollTo:"start"}), assessment:() => go("assessment"), platform:() => go("platform"), aispend:() => go("platform", "aispend")};
 window.addEventListener("message", e => {
   const name = Object.keys(state.frames).find(k => state.frames[k] && e.source === state.frames[k].contentWindow);

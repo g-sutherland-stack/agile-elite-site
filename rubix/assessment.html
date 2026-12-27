@@ -515,7 +515,7 @@ function render(){
    <div class="card" id="flowCard"></div>
    <div class="card plan" id="planCard"></div>
    <div class="card" id="matchCard"></div>
-   <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Coming soon</span><h3 style="font-size:1.35rem">The AI Org Check</h3><p>A detailed assessment with workforce and financial modelling, capability gap analysis, a proposed organisation design and a transition roadmap, reviewed with your leadership team.</p></div><a class="btn amber" href="index.html#start" data-nav="proposal">Talk to us</a></div>
+   <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Coming soon</span><h3 style="font-size:1.35rem">The AI Org Check</h3><p>A detailed assessment with workforce and financial modelling, capability gap analysis, a proposed organisation design and a transition roadmap, reviewed with your leadership team.</p></div><a class="btn amber" href="index.html#start" data-nav="proposal">Register your interest</a></div>
    <div class="card" id="sourcesCard"></div>
    <p class="note">This is a quick estimate from job titles and the tools you enter. Potential time saving is not released capacity, and full-time equivalents (FTE) of time are not people: nothing here is a headcount reduction or a cash saving. Gap checks are rules of thumb for organisations of your size.</p>`;
   completedOnce=true; track("assessment_completed",{mode:example?"example":sampleOn?"sample":"own_list"});
@@ -812,7 +812,7 @@ function planHTML(R){
    <div class="locked" aria-label="Locked sections of the full plan">
      ${["Role-by-role redesign, with new titles and reporting lines","Cost of each change and payback in months","Legal and consultation steps for each country you employ in","Which know-how to protect before anyone moves","A board pack you can present as it is"].map(t=>`<div class="lk"><svg class="lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>${esc(t)}</span></div>`).join("")}
    </div>
-   <div class="row" style="margin-top:14px"><a class="btn amber" href="index.html#start" data-nav="proposal">Talk to us</a> <a class="btn line" href="platform.html" data-nav="platform">Explore the platform</a><span class="note">The reskilling budget is an indicative figure for planning, not a quote.</span></div>`;
+   <div class="row" style="margin-top:14px"><a class="btn amber" href="index.html#start" data-nav="proposal">Register your interest</a> <a class="btn line" href="platform.html" data-nav="platform">Explore the platform</a><span class="note">The reskilling budget is an indicative figure for planning, not a quote.</span></div>`;
 }
 
 /* (sources) */
@@ -1125,8 +1125,8 @@ function sShow(scroll){
     <div class="sgaps">${S.gaps.map((g,n)=>{ const P=SQ[g.k], [w,c]=sBand(g.s); return `<div class="sgap"><div class="row" style="justify-content:space-between"><h4>${n+1}. ${esc(P.p)}</h4><span class="pill ${c}">${g.s} · ${w}</span></div><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step:</b> ${esc(P.step)}</p><button type="button" class="btn line sm" data-sact="${P.help[1]}">${esc(P.help[0])}</button></div>`; }).join("")}</div>
   </div>
   <div class="card"><h3>Where you are strongest</h3><ul class="sstrong">${S.strong.map(x=>`<li><b>${esc(x.p)}</b>: ${x.s} out of 100 (${sBand(x.s)[0].toLowerCase()}).</li>`).join("")}</ul></div>
-  <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Next step</span><h3 style="font-size:1.35rem">Talk through your top three gaps</h3><p>A 30-minute call about ${esc(S.gaps.map(g=>SQ[g.k].p.toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1"))}, and what the AI Org Check, coming soon, would cover for your organisation.</p></div>
-    <div class="row"><a class="btn amber" href="index.html#start" data-nav="call">Talk to us</a><button type="button" class="btn ghost" data-sact="quick">See where AI changes your teams</button></div></div>
+  <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Next step</span><h3 style="font-size:1.35rem">Help with your top three gaps</h3><p>Rubi X is coming soon. Register your interest to hear when it launches, including how the AI Org Check could help with ${esc(S.gaps.map(g=>SQ[g.k].p.toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1"))}.</p></div>
+    <div class="row"><a class="btn amber" href="index.html#start" data-nav="call">Register your interest</a><button type="button" class="btn ghost" data-sact="quick">See where AI changes your teams</button></div></div>
   <p class="note">About this score: it is a self-assessment, not an audit or a benchmark. The 9 areas and the band cut-offs are Rubi X's judgement, drawn from published work on AI and the workforce listed in the forecast's sources. Comparisons with similar organisations will be added once enough have taken it.</p>`;
   $("sRedo").addEventListener("click",()=>{ sc.page=0; sSave(); $("scoreBox").scrollIntoView({behavior:"smooth",block:"start"}); sOpen(); });
   $("sDl").addEventListener("click",()=>{ track("score_report_requested",{}); openGate(null,scoreGate()); });
