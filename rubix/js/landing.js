@@ -183,6 +183,16 @@ $("exStats").innerHTML = [
   ["7", "areas likely to be under-invested"]
 ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
+/* ======================= report campaign banner ======================= */
+(function(){
+  const C = window.RubixCampaign, el = $("campaign"); if(!C || !el) return;
+  const e = t => String(t || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  el.innerHTML = `<span class="ck">Based on findings in ${e(C.publisher)}'s ${e(C.report)}</span><b>${e(C.headline)}</b><p>${e(C.sub)}</p>
+    <div class="cta-row"><a class="btn amber sm" href="#assessment/score" data-open="assessment" data-route="score">Take the 27-question score</a>${C.url ? `<a class="btn ghost sm" href="${e(C.url)}" target="_blank" rel="noopener">Read the report ↗</a>` : ""}</div>
+    <p class="fine">${e(C.publisher)} research is independent and public. Rubi X is not affiliated with or endorsed by ${e(C.publisher)}.</p>`;
+  el.hidden = false;
+  track("campaign_view", {campaign:C.key});
+})();
 /* ======================= register your interest (Netlify Forms) ======================= */
 (function(){
   const f = $("interest"); if(!f) return;
@@ -190,6 +200,7 @@ $("exStats").innerHTML = [
   const done = (name, email) => { f.hidden = true; const d = $("iDone"); d.hidden = false;
     $("iDoneText").textContent = (name ? "Thanks, " + name.split(" ")[0] + ". " : "") + "We'll email " + email + " when Rubi X launches."; };
   try{ const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.email) done(s.name || "", s.email); }catch(e){}
+  if(window.RubixCampaign && $("iCampaign")) $("iCampaign").value = window.RubixCampaign.key;
   let busy = false;
   f.addEventListener("submit", async e => {
     e.preventDefault(); if(busy) return; err.hidden = true;
@@ -228,7 +239,8 @@ function srcFor(name, route){
     }
     return state.blobs[name] + frag;
   }
-  return v.file + frag;
+  const C = window.RubixCampaign;
+  return v.file + (C ? "?campaign=" + encodeURIComponent(C.key) : "") + frag;
 }
 function setState(name, kind, msg){
   const body = $("xv-" + name).querySelector(".xbody");

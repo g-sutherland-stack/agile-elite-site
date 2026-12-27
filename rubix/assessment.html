@@ -73,6 +73,13 @@ textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255
 @media (max-width:860px){.paths{grid-template-columns:minmax(0,1fr)}.qgrid{grid-template-columns:minmax(0,1fr)}}
 .privacy{display:flex;gap:10px;align-items:flex-start;margin-top:18px;color:var(--on-ink-muted);font-size:.88rem;max-width:72ch}
 .privacy svg{flex:none;margin-top:2px}
+.srep{border:1px solid rgba(233,162,75,.5);background:rgba(233,162,75,.1);border-radius:12px;padding:12px 14px;margin-bottom:16px;color:var(--on-ink);font-size:.93rem;display:grid;gap:4px}
+.srep[hidden]{display:none}
+.srep .k{font:700 .72rem var(--f-display,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.srep a{color:var(--amber);font-weight:600}
+.srep .f{font-size:.78rem;color:var(--on-ink-muted)}
+.sshift{font-size:.88rem;color:var(--on-ink-muted);margin:-4px 0 6px}
+.sgap .inrep{font-size:.88rem;color:var(--muted)}
 .scorebox{background:var(--ink-2);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;margin-top:22px}
 .scorebox h2{font-size:1.35rem;margin:6px 0 6px}.scorebox p{color:var(--on-ink-muted);max-width:68ch}
 .scorebox h3{font-size:1.15rem;margin:12px 0 4px;color:var(--on-ink)}
@@ -226,6 +233,7 @@ select.occ.miss{border-color:var(--bad)}
     <h1>See how AI will reshape your organisation.</h1>
     <p class="lead">Get a quick view in a minute with whatever you have to hand. Run it again with your real data when you're back at your desk.</p>
     <section class="scorebox" id="scoreBox" aria-labelledby="scoreTitle">
+      <div class="srep" id="scoreRep" hidden></div>
       <div id="scoreIntro">
         <span class="eyebrow">Start here · about 5 minutes · no data needed</span>
         <h2 id="scoreTitle">Your AI Org Readiness Score</h2>
@@ -287,6 +295,7 @@ select.occ.miss{border-color:var(--bad)}
 <script src="js/config.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/bridge.js"></script>
+<script src="js/campaigns.js"></script>
 <script src="js/leads.js"></script>
 <script src="data/assessment-occupations.js"></script>
 <script src="data/assessment-uk.js"></script>
@@ -1085,6 +1094,10 @@ function scoreOf(){
   return {pil,overall,dk,gaps,strong};
 }
 const answered=()=>sc.a.filter(x=>x!==null).length;
+const CMP=window.RubixCampaign||null;
+(function(){ const el=$("scoreRep"); if(!CMP||!el) return;
+  el.innerHTML=`<span class="k">Based on findings in ${esc(CMP.publisher)}'s ${esc(CMP.report)}</span><span>${esc(CMP.headline)} The 27 statements below are grouped into Rubi X's 9 areas, each linked to the report's ${esc(CMP.themeWord||"theme")}s.</span>${CMP.url?`<span><a href="${esc(CMP.url)}" target="_blank" rel="noopener">Read the report ↗</a></span>`:""}<span class="f">${esc(CMP.publisher)} research is independent and public. Rubi X is not affiliated with or endorsed by ${esc(CMP.publisher)}.</span>`;
+  el.hidden=false; })();
 function sIntro(){
   const n=answered(), S=sc.done?scoreOf():null;
   $("scoreStart").textContent= sc.done? "Change my answers" : n? "Continue the score" : "Start the score";
@@ -1096,7 +1109,7 @@ function sClose(){ $("scoreQ").hidden=true; $("scoreIntro").hidden=false; sIntro
 function sDraw(focus){
   const P=SQ[sc.page], box=$("scoreQ");
   box.innerHTML=`<div class="sprog"><span>Area ${sc.page+1} of 9</span><div class="bar" role="progressbar" aria-label="Score progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="${sc.page+1}" aria-valuetext="Area ${sc.page+1} of 9"><i style="width:${(sc.page+1)/9*100}%"></i></div></div>
-   <h3 id="sPillar" tabindex="-1">${esc(P.p)}</h3>
+   <h3 id="sPillar" tabindex="-1">${esc(P.p)}</h3>${CMP&&CMP.map[sc.page]?`<p class="sshift">Relates to ${esc(CMP.publisher)}'s ${CMP.map[sc.page].length>1?esc(CMP.themeWord||"theme")+"s":esc(CMP.themeWord||"theme")}: ${CMP.map[sc.page].map(esc).join("; ")}</p>`:""}
    ${P.q.map((q,j)=>{ const i=sc.page*3+j; return `<fieldset class="sq"><legend>${i+1}. ${esc(q)}</legend><div class="sopts">${SANS.map(([v,l])=>`<label class="sopt"><input type="radio" name="sq${i}" value="${v}" data-i="${i}"${String(sc.a[i])===v?" checked":""}><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`; }).join("")}
    <p class="msg err" id="sErr" role="alert"></p>
    <div class="row snav"><button type="button" class="btn ghost" id="sBack"${sc.page?"":" hidden"}>Back</button><button type="button" class="btn amber" id="sNext">${sc.page===8?"See my score":"Next area"}</button><button type="button" class="linkbtn" id="sQuit">Save and come back later</button></div>`;
@@ -1122,7 +1135,7 @@ function sShow(scroll){
     ${S.dk>=5?`<p class="sdk"><b>Visibility gap:</b> you answered "Don't know" ${S.dk} times. Not knowing where you stand is a risk in itself, and a good place to start.</p>`:""}
   </div>
   <div class="card"><div class="card-h"><div><h3>Your top three gaps</h3><p>The areas with the lowest scores, with what good looks like and a first step for the next 90 days.</p></div></div>
-    <div class="sgaps">${S.gaps.map((g,n)=>{ const P=SQ[g.k], [w,c]=sBand(g.s); return `<div class="sgap"><div class="row" style="justify-content:space-between"><h4>${n+1}. ${esc(P.p)}</h4><span class="pill ${c}">${g.s} · ${w}</span></div><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step:</b> ${esc(P.step)}</p><button type="button" class="btn line sm" data-sact="${P.help[1]}">${esc(P.help[0])}</button></div>`; }).join("")}</div>
+    <div class="sgaps">${S.gaps.map((g,n)=>{ const P=SQ[g.k], [w,c]=sBand(g.s); return `<div class="sgap"><div class="row" style="justify-content:space-between"><h4>${n+1}. ${esc(P.p)}</h4><span class="pill ${c}">${g.s} · ${w}</span></div><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step:</b> ${esc(P.step)}</p>${CMP&&CMP.map[g.k]?`<p class="inrep">In ${esc(CMP.report)}: ${CMP.map[g.k].map(esc).join("; ")}</p>`:""}<button type="button" class="btn line sm" data-sact="${P.help[1]}">${esc(P.help[0])}</button></div>`; }).join("")}</div>
   </div>
   <div class="card"><h3>Where you are strongest</h3><ul class="sstrong">${S.strong.map(x=>`<li><b>${esc(x.p)}</b>: ${x.s} out of 100 (${sBand(x.s)[0].toLowerCase()}).</li>`).join("")}</ul></div>
   <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Next step</span><h3 style="font-size:1.35rem">Help with your top three gaps</h3><p>Rubi X is coming soon. Register your interest to hear when it launches, including how the AI Org Check could help with ${esc(S.gaps.map(g=>SQ[g.k].p.toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1"))}.</p></div>
@@ -1143,10 +1156,10 @@ function scoreReportHTML(){
   const S=scoreOf(), d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rubi X AI Org Readiness Score</title><style>body{font:15px/1.55 Arial,Helvetica,sans-serif;color:#152031;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 8px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #DCE1E8}.r{text-align:right}.muted{color:#56627A;font-size:13px}.bar{display:inline-block;height:8px;background:#E9A24B;border-radius:4px}</style></head><body>
 <p class="muted">Rubi X · AI Org Readiness Score · ${esc(d)}</p><h1>You are ${esc(sBand(S.overall)[0].toLowerCase())}: ${S.overall} out of 100</h1>
-<p>A self-assessment of 27 statements across 9 areas. 70 and over is on track, 40 to 69 catching up, under 40 falling behind.</p>
+<p>A self-assessment of 27 statements across 9 areas. 70 and over is on track, 40 to 69 catching up, under 40 falling behind.</p>${CMP?`<p>Based on findings in ${esc(CMP.publisher)}'s <i>${esc(CMP.report)}</i>${CMP.published?` (${esc(CMP.published)})`:""}${CMP.url?`: ${esc(CMP.url)}`:""}. ${esc(CMP.publisher)} research is independent and public; Rubi X is not affiliated with or endorsed by ${esc(CMP.publisher)}.</p>`:""}
 <h2>Score by area</h2><table><tr><th>Area</th><th class="r">Score</th><th>Band</th><th></th></tr>${S.pil.map(x=>`<tr><td>${esc(x.p)}</td><td class="r">${x.s}</td><td>${esc(sBand(x.s)[0])}</td><td style="width:30%"><span class="bar" style="width:${Math.max(2,x.s)}%"></span></td></tr>`).join("")}</table>
 ${S.dk>=5?`<p><b>Visibility gap:</b> "Don't know" was the answer ${S.dk} times. Not knowing where you stand is a risk in itself.</p>`:""}
-<h2>Top three gaps</h2>${S.gaps.map((g,n)=>{ const P=SQ[g.k]; return `<h3>${n+1}. ${esc(P.p)} (${g.s})</h3><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step for the next 90 days:</b> ${esc(P.step)}</p>`; }).join("")}
+<h2>Top three gaps</h2>${S.gaps.map((g,n)=>{ const P=SQ[g.k]; return `<h3>${n+1}. ${esc(P.p)} (${g.s})</h3>${CMP&&CMP.map[g.k]?`<p>In ${esc(CMP.report)}: ${CMP.map[g.k].map(esc).join("; ")}</p>`:""}<p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step for the next 90 days:</b> ${esc(P.step)}</p>`; }).join("")}
 <h2>Where you are strongest</h2><ul>${S.strong.map(x=>`<li>${esc(x.p)}: ${x.s} out of 100</li>`).join("")}</ul>
 <h2>Your answers</h2><table><tr><th>#</th><th>Statement</th><th>Answer</th></tr>${SQ.flatMap((P,k)=>P.q.map((q,j)=>{ const i=k*3+j, v=sc.a[i]; return `<tr><td>${i+1}</td><td>${esc(q)}</td><td>${esc((SANS.find(([x])=>x===String(v))||["","Not answered"])[1])}</td></tr>`; })).join("")}</table>
 <h2>Coming soon: the AI Org Check</h2><p>A detailed organisational assessment that starts from these gaps: workforce and financial modelling, capability gap analysis, a review of current AI projects, a proposed organisation design and a transition roadmap, reviewed with your leadership team.</p>

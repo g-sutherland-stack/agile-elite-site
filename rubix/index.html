@@ -154,6 +154,13 @@ details p{color:var(--muted);margin-top:10px;max-width:68ch}
 .signup h3{font:800 1.3rem var(--f-display);color:var(--on-ink);margin:0}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #interest[hidden]{display:none}
+.campaign{border:1px solid rgba(233,162,75,.55);background:rgba(233,162,75,.1);border-radius:14px;padding:14px 16px;margin-bottom:22px;display:grid;gap:8px}
+.campaign[hidden]{display:none}
+.campaign .ck{font:700 .74rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.campaign b{font:800 1.12rem/1.35 var(--f-display);color:var(--on-ink)}
+.campaign p{margin:0;color:var(--on-ink-muted);font-size:.95rem}
+.campaign .cta-row{margin-top:4px}
+.campaign .fine{font-size:.78rem}
 .soon{display:inline-block;background:var(--amber);color:var(--ink);border-radius:999px;padding:3px 10px;margin-right:10px;letter-spacing:.06em}
 form{display:grid;gap:12px}
 label{font:600 .85rem var(--f-display);color:var(--on-ink-muted);display:grid;gap:6px}
@@ -297,6 +304,7 @@ body.xopen{overflow:hidden}
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
+        <div class="campaign" id="campaign" hidden></div>
         <div class="eyebrow"><span class="soon">Coming soon</span>AI workforce planning and organisational design</div>
         <h1>See how AI will reshape your organisation.</h1>
         <p class="sub">Know which AI projects are worth keeping, where to invest next, which teams will change and what skills you'll need over the next three years.</p>
@@ -541,6 +549,7 @@ body.xopen{overflow:hidden}
             </div>
             <label class="chk"><input type="checkbox" id="iUpdates" name="quarterly_update" value="yes"> <span>Also send me a short quarterly update on how AI is changing workforce plans.</span></label>
             <input type="hidden" name="source" id="iSource" value="landing">
+            <input type="hidden" name="campaign" id="iCampaign" value="">
             <p class="fine">We use these details only to tell you when Rubi X launches and, if you tick the box, to send the quarterly update. Please don't include anyone else's personal data.</p>
             <button class="btn amber" type="submit" id="iBtn">Register your interest</button>
             <div class="fmsg err" id="iErr" hidden role="alert"></div>
@@ -584,6 +593,7 @@ body.xopen{overflow:hidden}
 <script src="js/leads.js"></script>
 <script src="data/sample-facts.js"></script>
 <script>window.RUBIX_EMBED_MODE="site";</script>
+<script src="js/campaigns.js"></script>
 <script src="js/landing.js"></script>
 </body>
 </html>

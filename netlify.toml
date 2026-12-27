@@ -1,2 +1,15 @@
 [build]
   publish = "."
+
+# Rubi X report campaigns (keys live in rubix/js/campaigns.js)
+#   /r/<key>        -> the Rubi X page framed by that report
+#   /r/<key>/score  -> straight into the 27-question score
+[[redirects]]
+  from = "/r/:campaign/score"
+  to = "/rubix/?campaign=:campaign#assessment/score"
+  status = 302
+
+[[redirects]]
+  from = "/r/:campaign"
+  to = "/rubix/?campaign=:campaign"
+  status = 302
