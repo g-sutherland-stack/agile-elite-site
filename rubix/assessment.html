@@ -83,6 +83,14 @@ textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255
 .scorebox{background:var(--ink-2);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;margin-top:22px}
 .scorebox h2{font-size:1.35rem;margin:6px 0 6px}.scorebox p{color:var(--on-ink-muted);max-width:68ch}
 .scorebox h3{font-size:1.15rem;margin:12px 0 4px;color:var(--on-ink)}
+.sdots{list-style:none;margin:12px 0 4px;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.sdots li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.68rem;line-height:1.2;color:var(--on-ink-muted)}
+.sdots li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 .78rem var(--f-display,inherit);border:1.5px solid rgba(255,255,255,.3);color:var(--on-ink)}
+.sdots li.done span{background:rgba(233,162,75,.25);border-color:var(--amber)}
+.sdots li.on span{background:var(--amber);border-color:var(--amber);color:var(--ink,#152031)}
+.sdots li.on b{color:var(--on-ink)}
+.sdots b{font-weight:600}
+@media (max-width:700px){.sdots b{display:none}.sdots li span{width:24px;height:24px}}
 .sprog{display:flex;gap:12px;align-items:center;font:700 .82rem var(--f-display);color:var(--on-ink-muted)}.sprog .bar{flex:1;background:rgba(255,255,255,.14)}
 .sq{border:0;padding:0;margin:14px 0 0;min-width:0}.sq legend{color:var(--on-ink);font-weight:500;padding:0;margin-bottom:8px;max-width:72ch}
 .sopts{display:flex;flex-wrap:wrap;gap:8px}
@@ -1108,11 +1116,12 @@ function sOpen(){ $("scoreIntro").hidden=true; $("scoreQ").hidden=false; if(!ans
 function sClose(){ $("scoreQ").hidden=true; $("scoreIntro").hidden=false; sIntro(); $("scoreStart").focus(); }
 function sDraw(focus){
   const P=SQ[sc.page], box=$("scoreQ");
-  box.innerHTML=`<div class="sprog"><span>Area ${sc.page+1} of 9</span><div class="bar" role="progressbar" aria-label="Score progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="${sc.page+1}" aria-valuetext="Area ${sc.page+1} of 9"><i style="width:${(sc.page+1)/9*100}%"></i></div></div>
+  box.innerHTML=`<div class="sprog"><span>Area ${sc.page+1} of 9 · questions ${sc.page*3+1}–${sc.page*3+3} of 27</span><div class="bar" role="progressbar" aria-label="Score progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="${sc.page+1}" aria-valuetext="Area ${sc.page+1} of 9"><i style="width:${(sc.page+1)/9*100}%"></i></div></div>
+   <ol class="sdots" aria-label="The 9 areas">${SQ.map((x,k)=>{ const done=[0,1,2].every(j=>sc.a[k*3+j]!==null); return `<li class="${k===sc.page?"on":done?"done":""}"${k===sc.page?' aria-current="step"':""}><span aria-hidden="true">${done&&k!==sc.page?"✓":k+1}</span><b>${esc(x.p)}</b></li>`; }).join("")}</ol>
    <h3 id="sPillar" tabindex="-1">${esc(P.p)}</h3>${CMP&&CMP.map[sc.page]?`<p class="sshift">Relates to ${esc(CMP.publisher)}'s ${CMP.map[sc.page].length>1?esc(CMP.themeWord||"theme")+"s":esc(CMP.themeWord||"theme")}: ${CMP.map[sc.page].map(esc).join("; ")}</p>`:""}
    ${P.q.map((q,j)=>{ const i=sc.page*3+j; return `<fieldset class="sq"><legend>${i+1}. ${esc(q)}</legend><div class="sopts">${SANS.map(([v,l])=>`<label class="sopt"><input type="radio" name="sq${i}" value="${v}" data-i="${i}"${String(sc.a[i])===v?" checked":""}><span>${esc(l)}</span></label>`).join("")}</div></fieldset>`; }).join("")}
    <p class="msg err" id="sErr" role="alert"></p>
-   <div class="row snav"><button type="button" class="btn ghost" id="sBack"${sc.page?"":" hidden"}>Back</button><button type="button" class="btn amber" id="sNext">${sc.page===8?"See my score":"Next area"}</button><button type="button" class="linkbtn" id="sQuit">Save and come back later</button></div>`;
+   <div class="row snav"><button type="button" class="btn ghost" id="sBack"${sc.page?"":" hidden"}>Back</button><button type="button" class="btn amber" id="sNext">${sc.page===8?"See my score":`Next: ${esc(SQ[sc.page+1].p)} (${sc.page+2} of 9)`}</button><button type="button" class="linkbtn" id="sQuit">Save and come back later</button></div>`;
   box.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",()=>{ sc.a[+r.dataset.i]=r.value==="dk"?"dk":+r.value; sSave(); $("sErr").textContent=""; }));
   $("sBack").addEventListener("click",()=>{ sc.page--; sSave(); sDraw(true); });
   $("sQuit").addEventListener("click",()=>{ sSave(); sClose(); });
