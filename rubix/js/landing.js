@@ -185,13 +185,15 @@ $("exStats").innerHTML = [
 
 /* ======================= report campaign banner ======================= */
 (function(){
-  const C = window.RubixCampaign, el = $("campaign"); if(!C || !el) return;
+  const el = $("campaign"); if(!el) return;
+  const F = window.RUBIX_FEATURED, featured = !window.RubixCampaign && F && Object.prototype.hasOwnProperty.call(window.RUBIX_CAMPAIGNS || {}, F);
+  const C = window.RubixCampaign || (featured ? Object.assign({key:F}, window.RUBIX_CAMPAIGNS[F]) : null); if(!C) return;
   const e = t => String(t || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   el.innerHTML = `<span class="ck">Based on findings in ${e(C.publisher)}'s ${e(C.report)}</span><b>${e(C.headline)}</b><p>${e(C.sub)}</p>
-    <div class="cta-row"><a class="btn amber sm" href="#assessment/score" data-open="assessment" data-route="score">Take the 27-question score</a>${C.url ? `<a class="btn ghost sm" href="${e(C.url)}" target="_blank" rel="noopener">Read the report ↗</a>` : ""}</div>
+    <div class="cta-row">${featured ? `<a class="btn amber sm" href="?campaign=${encodeURIComponent(C.key)}#assessment/score">Take the 27-question score</a>` : `<a class="btn amber sm" href="#assessment/score" data-open="assessment" data-route="score">Take the 27-question score</a>`}${C.url ? `<a class="btn ghost sm" href="${e(C.url)}" target="_blank" rel="noopener">Read the report ↗</a>` : ""}</div>
     <p class="fine">${e(C.publisher)} research is independent and public. Rubi X is not affiliated with or endorsed by ${e(C.publisher)}.</p>`;
   el.hidden = false;
-  track("campaign_view", {campaign:C.key});
+  track("campaign_view", {campaign:C.key, featured:!!featured});
 })();
 /* ======================= register your interest (Netlify Forms) ======================= */
 (function(){

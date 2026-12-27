@@ -8,6 +8,10 @@
    3 Skills and capability, 4 AI tools and spend, 5 AI projects and delivery, 6 Data and technology,
    7 Governance and responsible use, 8 People, change and culture). The mapping is Rubi X's, not the publisher's.
    Always present the report as independent public research: never imply endorsement or partnership. */
+/* The report shown on the normal Rubi X page when someone arrives without a report link.
+   Set to "" to show none. Its "Take the score" button opens the score framed by that report;
+   the normal assessment stays unchanged for everyone else. */
+window.RUBIX_FEATURED = "mckinsey-2026";
 window.RUBIX_CAMPAIGNS = {
   "mckinsey-2026": {
     report: "The State of Organizations 2026",
