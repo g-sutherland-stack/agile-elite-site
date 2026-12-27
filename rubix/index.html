@@ -1,0 +1,605 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Rubi X forecasts how AI could change the work across your organisation, team by team, and helps you redesign your structure, redeploy capacity and develop your future workforce.">
+<title>Rubi X</title>
+<meta name="claude:search" content="Website for Rubi X, an AI workforce planning and organisational design product. Visitors see a sample forecast of how AI could change each team, read about the keep, fix or stop AI project review and the AI spend check, compare the free assessment, AI Org Check and platform, and request a proposal. Dark navy hero with amber tiles and light sections below.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one long story page — dark hero with a live 3×3 "team grid", then light sections that follow the three steps, proof, price and a sign-up. */
+:root{
+  --ink:#152031; --ink-2:#1E2B40; --paper:#F5F6F8; --card:#FFFFFF; --text:#152031; --muted:#56627A; --line:#DCE1E8;
+  --amber:#E9A24B; --amber-soft:#FBEBD6; --tile:#FFFFFF; --teal:#0A6A5B; --on-ink:#EEF2F7; --on-ink-muted:#A5B0C2;
+  --f-display:"Manrope",ui-sans-serif,system-ui,sans-serif; --f-body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0F151F;--card:#172131;--text:#E6EBF2;--muted:#A0ABBE;--line:#283447;--amber-soft:#3A2B17;--teal:#34B89F;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0F151F;--card:#172131;--text:#E6EBF2;--muted:#A0ABBE;--line:#283447;--amber-soft:#3A2B17;--teal:#34B89F;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--text);font:16px/1.6 var(--f-body);margin:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.015em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.x{color:var(--amber)}
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);color:var(--on-ink);border-bottom:1px solid rgba(255,255,255,.07)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 1.3rem var(--f-display);letter-spacing:-.02em}
+nav{display:flex;gap:22px;align-items:center}
+nav a{text-decoration:none;color:var(--on-ink-muted);font-weight:500;font-size:.95rem}
+nav a:hover{color:var(--on-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:12px 20px;font:700 1rem var(--f-display);text-decoration:none;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.btn.amber{background:var(--amber);color:var(--ink)}
+.btn.amber:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.28);color:var(--on-ink)}
+.btn.ghost:hover{border-color:var(--on-ink)}
+.btn.sm{padding:8px 14px;font-size:.92rem}
+.btn.line{border-color:var(--line);color:var(--text);background:var(--card)}
+/* hero */
+.hero{background:var(--ink);color:var(--on-ink);padding-block:56px 72px;background-image:radial-gradient(circle at 85% 20%,rgba(233,162,75,.16),transparent 42%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start}
+.eyebrow{font:700 .78rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.hero h1{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.06;font-weight:800;margin:14px 0 18px}
+.hero .lead{font-size:1.15rem;color:var(--on-ink-muted);max-width:52ch}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.small{font-size:.86rem;color:var(--on-ink-muted);margin-top:14px}
+.hero .sub{font:700 clamp(1.1rem,1.8vw,1.35rem)/1.35 var(--f-display);color:var(--on-ink);max-width:46ch;margin-bottom:14px}
+.hero .cube{font-size:.98rem;color:var(--on-ink-muted);max-width:54ch;margin-top:14px;border-left:3px solid var(--amber);padding-left:12px}
+/* team grid */
+.demo{background:var(--ink-2);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px}
+.demo-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.demo-top b{font:700 .95rem var(--f-display)}
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--on-ink-muted);font:700 .85rem var(--f-display);padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--amber);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.t{position:relative;aspect-ratio:1/1;max-width:100%;border-radius:14px;background:var(--tile);color:var(--ink);overflow:hidden;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.t .fill{position:absolute;left:0;right:0;bottom:0;background:var(--amber);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.t .role,.t .v{position:relative;z-index:1}
+.t.all{outline:3px solid var(--amber);outline-offset:-3px}
+.t .role{font:700 .78rem/1.2 var(--f-display)}
+.t .v{font:500 1.35rem var(--f-mono);letter-spacing:-.03em}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:16px}
+.views button{border:0;background:transparent;color:var(--on-ink-muted);font:700 .86rem/1.25 var(--f-display);padding:9px 8px;border-radius:9px;cursor:pointer}
+.views button[aria-selected="true"]{background:var(--on-ink);color:var(--ink)}
+.t{border:0;text-align:left;cursor:pointer;font:inherit}
+.t.gap{background:var(--tile)}
+.t .badge{position:relative;z-index:1;align-self:flex-start;font:700 .7rem var(--f-display);border-radius:99px;padding:2px 8px}
+.b-none{background:#FBE3DE;color:#B42318}.b-thin{background:#FBEBD6;color:#9A5A0B}.b-risk{background:#E6E0F7;color:#5B3FB5}.b-free{background:var(--amber);color:var(--ink)}
+.t.gap.none{box-shadow:inset 0 -6px 0 #E5604B}.t.gap.thin{box-shadow:inset 0 -6px 0 var(--amber)}.t.gap.risk{box-shadow:inset 0 -6px 0 #8B6FE0}.t.gap.free{box-shadow:inset 0 -6px 0 var(--amber)}
+.t .fill{transition:height .6s cubic-bezier(.2,.8,.2,1),background-color .4s}
+.tiles[hidden]{display:none}
+.t .badge{transition:background-color .3s,color .3s}
+.t.sel{outline:3px solid var(--on-ink);outline-offset:2px}
+.detail{min-height:3.2em;margin:14px 0 0;color:var(--on-ink);font-size:.92rem;line-height:1.45}
+.legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:.8rem;color:var(--on-ink-muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--amber);margin-right:6px;vertical-align:-1px}
+/* sections */
+section{padding-block:84px}
+.kicker{font:700 .78rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+section h2{font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.12;margin:10px 0 14px;font-weight:800}
+.intro{font-size:1.1rem;color:var(--muted);max-width:62ch}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.q{border-top:3px solid var(--amber);padding-top:16px}
+.q h3{font-size:1.2rem;margin-bottom:6px}
+.q p{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.num{font:800 .85rem var(--f-display);color:var(--ink);background:var(--amber);width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.step h3{font-size:1.25rem}
+.step p{color:var(--muted)}
+.mini{margin-top:auto;border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:14px;font-size:.86rem}
+.mini .r{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.mini .bar2{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:3px}
+.mini .bar2 i{display:block;height:100%;background:var(--amber);border-radius:9px}
+.mono{font-family:var(--f-mono)}
+.pill{display:inline-block;font:700 .72rem var(--f-display);border-radius:99px;padding:2px 9px}
+.p-new{background:var(--amber-soft);color:#8A5208}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .p-new{color:#F4C88A}}
+:root[data-theme="dark"] .p-new{color:#F4C88A}
+.p-re{background:rgba(13,122,105,.13);color:var(--teal)}
+/* example */
+.example{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start;margin-top:36px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat b{display:block;font:500 2rem var(--f-mono);letter-spacing:-.03em}
+.stat span{color:var(--muted);font-size:.92rem}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 22px}
+.plan .row{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.plan .row:last-child{border-bottom:0}
+.plan .row p{color:var(--muted);font-size:.95rem}
+.plan .row b{font-family:var(--f-display)}
+.note{font-size:.85rem;color:var(--muted);margin-top:14px}
+/* research */
+.band{background:var(--ink);color:var(--on-ink)}
+.band .intro{color:var(--on-ink-muted)}
+.band .kicker{color:var(--amber)}
+.sources{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.src{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.src b{font:800 1.05rem var(--f-display)}
+.src span{color:var(--on-ink-muted);font-size:.92rem}
+.src a{color:var(--amber);font-weight:600;font-size:.9rem;margin-top:auto}
+/* safe */
+.safe{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px}
+.safe div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.safe h3{font-size:1.05rem;margin-bottom:6px}
+.safe p{color:var(--muted);font-size:.95rem}
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;align-items:stretch}
+.price{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.price.hl{border:2px solid var(--amber)}
+.price .tag{font:700 .78rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.price h3{font-size:1.4rem}
+.price .amt{font:800 1.6rem var(--f-display)}
+.price ul{margin:0;padding-left:18px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.price .btn{margin-top:auto}
+/* faq */
+.faq{margin-top:28px;max-width:820px}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font:700 1.1rem var(--f-display);list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--amber);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;max-width:68ch}
+/* signup */
+.signup{background:var(--ink);color:var(--on-ink);border-radius:24px;padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.signup p{color:var(--on-ink-muted)}
+form{display:grid;gap:12px}
+label{font:600 .85rem var(--f-display);color:var(--on-ink-muted);display:grid;gap:6px}
+input,select,textarea{font:inherit;color:var(--on-ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 12px;min-width:0;width:100%}
+select option{color:#152031}
+.ok{background:rgba(233,162,75,.15);border:1px solid var(--amber);border-radius:12px;padding:14px;color:var(--on-ink);font-size:.95rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:8px;box-shadow:0 0 0 4px rgba(233,162,75,.2);vertical-align:1px}
+.perks{margin:18px 0 0;padding-left:18px;color:var(--on-ink-muted);display:grid;gap:6px}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.joined{background:rgba(233,162,75,.12);border:1px solid var(--amber);border-radius:16px;padding:22px;display:grid;gap:8px}
+.joined[hidden],.ok[hidden],.admin[hidden]{display:none}
+.joined b{font:800 1.3rem var(--f-display)}
+.admin{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.admin-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.admin-h h3{font-size:1.2rem}.admin-h p{color:var(--muted);font-size:.9rem}
+.tblw{overflow-x:auto}
+.admin table{width:100%;border-collapse:collapse;font-size:.9rem}
+.admin th,.admin td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.admin th{font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+footer{padding-block:40px;color:var(--muted);font-size:.88rem}
+footer .bar{flex-wrap:wrap}
+@media (max-width:900px){
+  .hero-grid,.example,.signup{grid-template-columns:minmax(0,1fr)}
+  .qs,.steps,.prices{grid-template-columns:minmax(0,1fr)}
+  .sources,.safe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav a.hide-sm{display:none}
+}
+@media (max-width:560px){
+  .brand{white-space:nowrap;font-size:1.15rem}
+  nav{gap:12px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .sources,.safe,.stats{grid-template-columns:minmax(0,1fr)}
+  .signup{padding:26px}
+  section{padding-block:60px}
+  .t .v{font-size:1.05rem}
+}
+@media (prefers-reduced-motion:reduce){.t .fill{transition:none}}
+/* utilities (replace repeated inline styles) */
+.pt-0{padding-top:0}main section[id]{scroll-margin-top:96px}.mt-10{margin-top:10px}.mt-20{margin-top:20px}.u-link{color:inherit;text-decoration:underline}.muted-70{opacity:.75}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--amber);color:var(--ink);padding:10px 14px;border-radius:8px;font-weight:700}
+.skip:focus{left:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* hero forecast: tabs, panels, badges that don't rely on colour */
+.views button:focus-visible,.seg button:focus-visible,.t:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.t .badge{font:700 .72rem/1.2 var(--f-display);padding:3px 8px}
+.b-none{background:#FFF1EE;color:#A1240F;border:1px solid #E5604B}.b-thin{background:#FFF6EA;color:#7A4708;border:1px solid #E0A458}.b-risk{background:#F1EDFC;color:#4A2FA3;border:1px solid #8B6FE0}.b-free{background:var(--amber);color:var(--ink);border:1px solid #B97A2E}
+.t.gap.free{background:#FFF8EE}
+.gkey{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:.8rem;color:var(--on-ink-muted)}
+.gkey li{display:flex;align-items:center;gap:6px}.gkey .badge{position:static;flex:none}.b-bar{background:var(--amber);color:var(--ink)}.b-out{background:transparent;color:var(--on-ink);box-shadow:inset 0 0 0 2px var(--amber)}
+.panes{display:grid}.panes>[role=tabpanel]{grid-area:1/1;min-width:0}.panes>[role=tabpanel][hidden]{display:block;visibility:hidden}
+.centre-note{font-size:.84rem;color:var(--on-ink-muted);margin-top:10px;line-height:1.45}
+.centre-note b{color:var(--on-ink)}
+/* forecast-changes section */
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:32px}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start}
+.cap h3{font-size:1.05rem}.cap p{color:var(--muted);font-size:.93rem}
+.st{justify-self:start;font:700 .72rem var(--f-display);border-radius:99px;padding:2px 9px;border:1px solid}
+.st-av{background:rgba(13,122,105,.10);color:var(--teal);border-color:var(--teal)}
+.st-man{background:var(--amber-soft);color:#8A5208;border-color:#D99A48}
+.st-pl{background:transparent;color:var(--muted);border-color:var(--line);border-style:dashed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .st-man{color:#F4C88A}}
+:root[data-theme="dark"] .st-man{color:#F4C88A}
+.stkey{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:.88rem;color:var(--muted)}
+/* executive decisions */
+.roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:28px}
+.roles button{border:1px solid var(--line);background:var(--card);color:var(--text);font:700 .9rem var(--f-display);padding:9px 14px;border-radius:999px;cursor:pointer}
+.roles button[aria-selected="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+:root[data-theme="dark"] .roles button[aria-selected="true"]{background:var(--amber);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .roles button[aria-selected="true"]{background:var(--amber);color:var(--ink);border-color:var(--amber)}}
+.decision{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start}
+.decision .qq{font:800 clamp(1.25rem,2.2vw,1.6rem)/1.2 var(--f-display)}
+.decision ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.decision li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
+.decision li:last-child{border-bottom:0}
+.decision li b{font:500 1.25rem var(--f-mono);min-width:4.5ch}
+.decision li span{color:var(--muted);font-size:.95rem}
+/* method */
+.layers{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:l}
+.layers li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start}
+.layers h3{font-size:1rem}.layers p{color:var(--muted);font-size:.9rem}
+.tg{justify-self:start;font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:2px 8px}
+.tg-r{background:rgba(13,122,105,.12);color:var(--teal)}.tg-m{background:var(--line);color:var(--text)}.tg-a{background:var(--amber-soft);color:#8A5208}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-a{color:#F4C88A}}
+:root[data-theme="dark"] .tg-a{color:#F4C88A}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.scen div{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.scen b{font-family:var(--f-display)}.scen p{color:var(--muted);font-size:.9rem}
+/* pricing progression */
+.price .step-no{font:800 .8rem var(--f-display);color:var(--muted)}
+.price .amt{font-size:1.25rem}
+.prog{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:.92rem}
+.prog b{color:var(--text)}
+/* form states */
+.fmsg{border-radius:12px;padding:14px;font-size:.95rem}
+.fmsg[hidden]{display:none}
+.fmsg.err{background:rgba(229,96,75,.14);border:1px solid #E5604B;color:var(--on-ink)}
+.fmsg.pv{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.4);color:var(--on-ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font:400 .9rem var(--f-body);color:var(--on-ink-muted)}
+.chk input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--amber)}
+.fine{font-size:.82rem;color:var(--on-ink-muted)}
+.fine a{color:var(--on-ink)}
+button[aria-busy="true"]{opacity:.75;cursor:progress}
+/* embedded views */
+.xview{position:fixed;inset:0;z-index:60;padding:0!important;background:var(--paper);display:flex;flex-direction:column}
+.xview[hidden]{display:none}
+.xbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(12px, env(safe-area-inset-left, 0px));padding-top:calc(8px + env(safe-area-inset-top, 0px));background:var(--ink);color:var(--on-ink)}
+.xbar h2{font:800 1rem var(--f-display);margin:0 auto 0 4px}
+.xbar .btn{padding:7px 12px;font-size:.88rem}
+.xbody{position:relative;flex:1;min-height:0}
+.xbody iframe{border:0;width:100%;height:100%;display:block;background:var(--paper)}
+.xstate{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--paper);color:var(--text)}
+.xstate[hidden]{display:none}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--amber);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+body.xopen{overflow:hidden}
+@media (max-width:900px){.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.layers{grid-template-columns:repeat(2,minmax(0,1fr))}.decision{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.caps,.layers,.scen{grid-template-columns:minmax(0,1fr)}.xbar .hide-xs{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.spin{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<header id="siteHeader">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Rubi X home">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#22314A"/><rect x="11.6" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="26.8" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="42" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="11.6" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="26.8" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#F4B465" transform="rotate(45 32.6 32.6)"/><rect x="42" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="11.6" y="42" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="26.8" y="42" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="42" y="42" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/></svg>
+      <span>Rubi <span class="x">X</span></span>
+    </a>
+    <nav aria-label="Main">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#ai-projects">AI projects</a>
+      <a class="hide-sm" href="#decisions">Decisions</a>
+      <a class="hide-sm" href="#pricing">Pricing</a>
+      <a href="#platform" data-open="platform">Platform</a>
+      <a class="btn amber sm" href="#assessment" data-open="assessment">Free AI assessment</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" tabindex="-1">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">AI workforce planning and organisational design</div>
+        <h1>See how AI will reshape your organisation.</h1>
+        <p class="sub">Know which AI projects are worth keeping, where to invest next, which teams will change and what skills you'll need over the next three years.</p>
+        <p class="lead">Rubi X forecasts how AI could change the work across your organisation, team by team, and helps you redesign your structure, redeploy capacity and develop your future workforce.</p>
+        <div class="cta-row">
+          <a class="btn amber" href="#assessment" data-open="assessment">Get your free AI assessment</a>
+          <a class="btn ghost" href="#platform" data-open="platform">Explore the platform</a>
+        </div>
+        <p class="cube">AI is changing organisational structures, and it's like solving a Rubik's Cube that keeps resetting. Rubi X shows which pieces could move, and how to line them back up while bringing your people with you.</p>
+        <p class="small"><span class="dot"></span>Free, takes a few minutes and needs no sign-up. Your team list stays in your browser.</p>
+      </div>
+      <div class="demo" role="region" aria-label="Example forecast, sample data">
+        <div class="views" role="tablist" aria-label="Forecast view">
+          <button type="button" role="tab" id="vShift" aria-selected="true" aria-controls="pShift" tabindex="0">Where AI frees time</button>
+          <button type="button" role="tab" id="vGap" aria-selected="false" aria-controls="pGap" tabindex="-1">Where you might be under-invested</button>
+        </div>
+        <div class="demo-top">
+          <b id="demoTitle">Potential time saving, by team</b>
+          <div class="seg" id="hzSeg" role="group" aria-label="Time horizon">
+            <button type="button" data-h="0" aria-pressed="false">Today</button>
+            <button type="button" data-h="1" aria-pressed="false">1 year</button>
+            <button type="button" data-h="2" aria-pressed="true">3 years</button>
+          </div>
+        </div>
+        <div class="panes">
+        <div role="tabpanel" id="pShift" aria-labelledby="vShift">
+          <div class="tiles" id="tiles"></div>
+          <ul class="gkey" aria-label="Key">
+            <li><span class="badge b-bar">▮ 31%</span>Share of a team's working time AI could save</li>
+            <li><span class="badge b-out">▢ Outlined</span>The whole organisation</li>
+          </ul>
+          <p class="centre-note" id="centreNoteShift"></p>
+        </div>
+        <div role="tabpanel" id="pGap" aria-labelledby="vGap" hidden>
+          <div class="tiles" id="gtiles"></div>
+          <ul class="gkey" aria-label="Key">
+            <li><span class="badge b-none">○ No owner?</span>Missing ownership</li>
+            <li><span class="badge b-thin">◐ Stretched</span>One person or a side job</li>
+            <li><span class="badge b-risk">⚠ Know-how</span>Knowledge held by one person</li>
+            <li><span class="badge b-free">◆ FTE</span>Capacity that could be redirected</li>
+          </ul>
+          <p class="centre-note" id="centreNote"></p>
+        </div>
+        </div>
+        <p class="detail" id="detail" aria-live="polite"></p>
+        <div class="legend" id="legend"><span id="legendKey"><i></i>Share of each team's working time AI could save</span><span>Sample data: 27-person company</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">The problem</div>
+      <h2>Every board is asking what AI means for the organisation. Few leaders have a clear picture.</h2>
+      <p class="intro">AI is already changing how work gets done: writing, research, reporting, customer support, code. It changes what teams spend their time on and how they fit together. Without a clear picture, organisations either wait too long, or invest and restructure in the wrong places.</p>
+      <div class="qs">
+        <div class="q"><h3>Where could it matter most?</h3><p>Not every team is affected the same way. Some could see a quarter of their working time change; others very little.</p></div>
+        <div class="q"><h3>How soon?</h3><p>Some changes are happening now. Others are two or three years out. Workforce plans need both.</p></div>
+        <div class="q"><h3>How should we organise?</h3><p>Redesign roles, redeploy capacity, develop skills, recruit where you must. Each choice has a cost and a risk.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">How it works</div>
+      <h2>Three steps from "what does AI mean for us?" to a plan.</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><h3>Share your structure</h3><p>Your teams and roles are enough to start. Salaries and countries add costs; HR and payroll connections are on the roadmap.</p>
+          <div class="mini"><div class="r"><span>Account Executive</span><span class="mono">Sales</span></div><div class="r"><span>Software Developer</span><span class="mono">Engineering</span></div><div class="r"><span>Support Specialist</span><span class="mono">Operations</span></div></div></div>
+        <div class="step"><span class="num">2</span><h3>See the forecast</h3><p>For every team: how much of its working time AI could save today, in one year and in three, and the capabilities you're probably missing, where realisable capacity could go.</p>
+          <div class="mini" id="howBars"></div></div>
+        <div class="step"><span class="num">3</span><h3>Design the organisation</h3><p>A proposed new shape for your teams, with the cost, the steps involved and the know-how to protect. Compare options before you decide.</p>
+          <div class="mini"><div class="r"><span>AI Operations Lead</span><span class="pill p-new">New role</span></div><div class="r"><span>Customer support</span><span class="pill p-re">Evolves</span></div><div class="r"><span>Sales</span><span class="pill p-re">Evolves</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai-projects" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">AI project review</div>
+      <h2>Find out which AI projects are paying off, and what to do next.</h2>
+      <p class="intro">The forecast shows what AI could do for your teams. The AI project review shows what your current projects are actually doing. Put the two side by side and you can see where to spend more, what to repair and what to end.</p>
+      <div class="qs">
+        <div class="q"><h3>Keep</h3><p>It has an owner, people use it and there is evidence it helps. Fund it, and look for other teams that could use it.</p></div>
+        <div class="q"><h3>Fix</h3><p>The idea is sound but something is missing: an owner, a measure, training or good data. Agree the repair and a date to decide again.</p></div>
+        <div class="q"><h3>Stop</h3><p>Few people use it, it repeats another tool or nobody can show a result. End it, and move the money and time to a better use.</p></div>
+      </div>
+      <div class="example">
+        <div class="step">
+          <h3>What we ask about every project</h3>
+          <p><b>Purpose:</b> what problem was it meant to solve?</p>
+          <p><b>Owner:</b> who is responsible for the result?</p>
+          <p><b>Cost:</b> what do licences, suppliers and staff time add up to?</p>
+          <p><b>Use:</b> how many people use it, compared with how many could?</p>
+          <p><b>Result:</b> what has changed, and how do you know?</p>
+          <p><b>Risk:</b> what data does it touch, and who checks its work?</p>
+        </div>
+        <div>
+          <div class="plan">
+            <div class="row"><span class="pill p-re">Keep</span><div><b>Support reply assistant</b><p>The support lead owns it, the team uses it daily and reply times are tracked. Next step: extend it to customer onboarding.</p></div></div>
+            <div class="row"><span class="pill p-new">Fix</span><div><b>Sales research tool</b><p>Popular with part of the team, but nobody measures the result. Next step: name an owner, agree one measure and decide again in 90 days.</p></div></div>
+            <div class="row"><span class="pill b-none">Stop</span><div><b>Second meeting-notes tool</b><p>It does the same job as a tool the company already pays for. Next step: move its users across and cancel at renewal.</p></div></div>
+          </div>
+          <p class="note">Made-up projects, for illustration.</p>
+        </div>
+      </div>
+      <div class="cta-row"><a class="btn amber" href="#start" data-enquiry="org-check">Request an AI project review</a></div>
+      <p class="note">Included in the AI Org Check. We carry out the review with your team; it is not automated. Your leadership team makes every keep, fix or stop decision.</p>
+      <p class="note">For AI tool licences, the free assessment gives a quick spend check (unused licences and overlapping tools), and the <a class="u-link" href="#platform/aispend" data-open="platform" data-route="aispend">platform demonstration</a> compares each tool's cost with the value of the time it saves.</p>
+    </div>
+  </section>
+
+  <section id="continuous" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">Continuous workforce intelligence</div>
+      <h2>Your organisation changes. Your forecast should too.</h2>
+      <p class="intro">A one-off report is out of date as soon as AI tools improve, adoption grows or the organisation hires. Rubi X is designed to keep the forecast, the capability picture and the investment plan current, so leadership decisions rest on today's position, not last year's.</p>
+      <div class="caps" id="caps"></div>
+      <div class="stkey"><span><span class="st st-av">Available</span> In the free assessment or the platform demonstration today</span><span><span class="st st-man">Manual today</span> Done by re-running the assessment or by us in the AI Org Check</span><span><span class="st st-pl">Planned</span> On the roadmap, not yet built</span></div>
+      <p class="note">No live integrations or automated monitoring are operating yet. Connections shown in the platform demonstration are simulated with sample data.</p>
+    </div>
+  </section>
+
+  <section id="decisions" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">For the whole leadership team</div>
+      <h2>One organisation. Different decisions.</h2>
+      <p class="intro">The same forecast answers a different question for each executive. Choose a role to see what Rubi X shows them, using the sample company.</p>
+      <div class="roles" role="tablist" aria-label="Executive role" id="roleTabs"></div>
+      <div class="decision" role="tabpanel" id="rolePanel" tabindex="0"></div>
+      <p class="note">Sample data: Harbourline Labs, an illustrative 27-person company. Expected scenario, 50% time saved on AI-supported tasks, 50% realisation.</p>
+    </div>
+  </section>
+
+  <section id="example" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">An example</div>
+      <h2>What Rubi X found in a 27-person software organisation.</h2>
+      <p class="intro" id="exIntro">A sample company forecast three years out.</p>
+      <div class="example">
+        <div class="stats" id="exStats"></div>
+        <div class="plan">
+          <div class="row"><span class="pill b-none">Gaps</span><div><b>Where to invest</b><p>No one appears to own AI operations, security, revenue operations or learning. Data, customer success and product rest on one person each.</p></div></div>
+          <div class="row"><span class="pill p-new">New role</span><div><b>AI Operations</b><p>A new role, filled from within. The engineering team takes on the work it leaves, supported by AI.</p></div></div>
+          <div class="row"><span class="pill p-re">Evolves</span><div><b>Sales and support</b><p>AI could take on research, CRM updates and routine requests, so the team spends more time with customers.</p></div></div>
+          <div class="row"><span class="pill p-re">Evolves</span><div><b>Marketing, quality and design</b><p>Teams shift towards directing and reviewing AI work, with a skills plan for each team.</p></div></div>
+          <div class="row"><span class="pill">Plan</span><div><b>Before anything changes</b><p>Costs, the steps involved in each country and the know-how to protect are all shown, so nothing is a surprise.</p></div></div>
+        </div>
+      </div>
+      <p class="note">Sample data for illustration, the same company as the platform demonstration. Your results depend on your roles, countries and how fast your teams adopt AI.</p>
+    </div>
+  </section>
+
+  <section id="method" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">Methodology</div>
+      <h2>Five measures, kept separate.</h2>
+      <p class="intro">AI exposure is not adoption, potential time saving is not released capacity, and none of it is headcount or cash. Rubi X keeps each step visible, and labels what comes from published research and what is a Rubi X planning assumption.</p>
+      <ol class="layers">
+        <li><span class="tg tg-r">Research</span><h3>1. AI exposure</h3><p>Which tasks AI could speed up by half or more, task by task (OpenAI and University of Pennsylvania), weighted by time from O*NET.</p></li>
+        <li><span class="tg tg-r">Research</span><h3>2. Actual AI adoption</h3><p>Which tasks people already do with AI at work (Anthropic Economic Index), plus your own tool licences and active users where you add them.</p></li>
+        <li><span class="tg tg-m">Rubi X model</span><h3>3. Potential productivity improvement</h3><p>Adoption moving from today's level towards exposure along an S-shaped curve, times the time saved on supported tasks (50% by default).</p></li>
+        <li><span class="tg tg-a">Assumption</span><h3>4. Realisable capacity</h3><p>Only part of saved time can realistically be redirected: 50% by default, adjustable. Shown as full-time equivalents of time, never as people.</p></li>
+        <li><span class="tg tg-a">Assumption</span><h3>5. Financial impact</h3><p>Realisable capacity × fully loaded pay: the cost of that time. It is not a cash saving unless spending actually changes.</p></li>
+      </ol>
+      <div class="scen" aria-label="Adoption scenarios">
+        <div><b>Conservative</b><p>Ceiling between the lower and middle research ratings; adoption midpoint 60 months away.</p></div>
+        <div><b>Expected</b><p>Ceiling at the middle research rating (Eloundou β); midpoint 36 months.</p></div>
+        <div><b>Accelerated</b><p>Ceiling at the upper rating (Eloundou γ); midpoint 18 months.</p></div>
+      </div>
+      <p class="note">Scenario timings, time saved and realisation are Rubi X assumptions, not research findings, and you can change them in the assessment and the platform. Rubi X does not publish an accuracy figure: forecasts have not yet been validated against outcomes.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="kicker">Why you can check the numbers</div>
+      <h2>Built on published research, not guesswork.</h2>
+      <p class="intro">Every forecast traces back to the work each team does and to public research on what AI can do and is actually being used for.</p>
+      <div class="sources">
+        <div class="src"><b>US Department of Labor</b><span>O*NET: the tasks in about 900 occupations and how much time they take.</span><a href="https://www.onetcenter.org/database.html" target="_blank" rel="noopener">O*NET database<span class="sr-only"> (opens in a new tab)</span></a></div>
+        <div class="src"><b>OpenAI and University of Pennsylvania</b><span>Which tasks AI could speed up, rated task by task.</span><a href="https://arxiv.org/abs/2303.10130" target="_blank" rel="noopener">GPTs are GPTs<span class="sr-only"> (opens in a new tab)</span></a></div>
+        <div class="src"><b>Anthropic</b><span>Which tasks people actually use AI for at work today, and whether AI does them or helps.</span><a href="https://www.anthropic.com/research/labor-market-impacts" target="_blank" rel="noopener">Economic Index<span class="sr-only"> (opens in a new tab)</span></a></div>
+        <div class="src"><b>Microsoft Research</b><span>How applicable AI is to each occupation, from real conversations. Used as a cross-check.</span><a href="https://arxiv.org/abs/2507.07935" target="_blank" rel="noopener">Working with AI<span class="sr-only"> (opens in a new tab)</span></a></div>
+      </div>
+      <p class="small mt-20">Rubi X uses these public datasets. It is not affiliated with or endorsed by these organisations.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Safe by design</div>
+      <h2>Built to grow your organisation and your people.</h2>
+      <div class="safe">
+        <div><h3>Teams and roles, not performance</h3><p>Forecasts describe the work in teams and roles. Rubi X does not score anyone's performance.</p></div>
+        <div><h3>Your data stays yours</h3><p>The free assessment runs in your browser. Your team list and salaries are not uploaded.</p></div>
+        <div><h3>Leaders decide</h3><p>Every suggestion comes with its reasons. Your leadership team makes the call.</p></div>
+        <div><h3>Everything in view</h3><p>Costs, steps and know-how to protect appear before any decision.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="pt-0">
+    <div class="wrap">
+      <div class="kicker">How to work with us</div>
+      <h2>Start free. Go deeper when you're ready.</h2>
+      <p class="intro">Start with the free AI assessment. The AI Org Check is the natural next step: a review of your current AI projects, a detailed assessment and a proposed organisation design, reviewed with your leadership team. The platform then keeps your workforce plan current.</p>
+      <div class="prices">
+        <div class="price"><span class="step-no">Step 1 · Start here</span><h3>Free AI assessment</h3><div class="amt">Free</div><ul><li>AI Org Readiness Score: 27 questions across 9 areas</li><li>Initial organisational forecast</li><li>Team-level AI exposure</li><li>Potential capacity opportunities</li><li>Indicative capability gaps</li><li>AI tool spend check: unused licences and overlaps</li><li>Downloadable executive summary</li></ul><a class="btn line" href="#assessment" data-open="assessment">Get your free AI assessment</a></div>
+        <div class="price hl"><span class="tag">Recommended next step</span><span class="step-no">Step 2</span><h3>AI Org Check</h3><div class="amt">Fixed scope</div><ul><li>Keep, fix or stop recommendation for each AI project</li><li>Detailed organisational assessment</li><li>Workforce and financial modelling</li><li>Capability gap analysis</li><li>Proposed organisational design</li><li>Transition roadmap</li><li>Executive review and board-ready report</li></ul><a class="btn amber" href="#start" data-enquiry="org-check">Request a tailored proposal</a></div>
+        <div class="price"><span class="step-no">Step 3 · Ongoing</span><h3>Rubi X platform</h3><div class="amt">Subscription</div><ul><li>Continuous workforce intelligence</li><li>Scenario modelling</li><li>Ongoing organisational planning</li><li>Workforce investment decisions</li><li>AI spend and return: keep, cut or invest, tool by tool</li><li>Monitoring and reporting</li><li>AI project results against forecast (planned)</li></ul><a class="btn line" href="#platform" data-open="platform">Explore the platform</a><a class="u-link note" href="#start" data-enquiry="platform">Request a tailored proposal</a></div>
+      </div>
+      <p class="prog"><b>Assessment</b> → <b>AI Org Check</b> → <b>Platform</b>. Each step builds on the last: your assessment results carry into the AI Org Check.</p>
+    </div>
+  </section>
+
+  <section class="pt-0">
+    <div class="wrap">
+      <div class="kicker">Questions</div>
+      <h2>What people ask first.</h2>
+      <div class="faq">
+        <details><summary>Is this about reducing headcount?</summary><p>No. Rubi X shows how work across your organisation could change and helps you reshape teams around it, mostly by developing skills, redeploying capacity and building new capabilities. In the sample company, the proposed redesign changes and adds roles rather than removing any. Full-time equivalents of time are not people. Decisions always stay with your leadership team.</p></details>
+        <details><summary>We already have AI projects running. Is it too late?</summary><p>No, that's the best time for an AI project review. As part of the AI Org Check, we look at each project's purpose, owner, cost, use, results and risk, then recommend whether to keep it, fix it or stop it. You also see where the forecast suggests the money and time could do more.</p></details>
+        <details><summary>Where do the numbers come from?</summary><p>From published research by the US Department of Labor (O*NET), OpenAI and the University of Pennsylvania, Anthropic and Microsoft Research, applied to the work your teams do, plus Rubi X planning assumptions that are labelled as such. Every number can be traced to the work behind it.</p></details>
+        <details><summary>How accurate is it?</summary><p>It is a planning estimate, not a prediction of any individual's job. It shows where AI overlaps with your organisation's work, today and over time, across conservative, expected and accelerated scenarios. Forecasts have not yet been validated against outcomes, so Rubi X does not quote an accuracy figure. Adding your own data makes it more specific.</p></details>
+        <details><summary>What data do you need, and where does it go?</summary><p>Your teams and roles to start; salaries and countries add costs. The free assessment processes your list in your browser and does not upload it. If you ask for the executive summary or a call, we receive only the contact details and the boxes you tick.</p></details>
+        <details><summary>How long does it take?</summary><p>The free AI assessment takes minutes. An AI Org Check takes a few weeks, including a session with your leadership team.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="pt-0">
+    <div class="wrap">
+      <div class="signup">
+        <div>
+          <span class="eyebrow">Talk to us</span>
+          <h2 class="mt-10">Request a tailored proposal.</h2>
+          <p>Tell us a little about your organisation and we'll get in touch to find a time. No preparation needed. If you haven't yet, run the <a class="u-link" href="#assessment" data-open="assessment">free AI assessment</a> first and we can go through your results together.</p>
+          <ul class="perks"><li>A walkthrough of your assessment results</li><li>What the AI Org Check would cover, including your current AI projects</li><li>A proposal scoped to your organisation</li></ul>
+        </div>
+        <div>
+          <form id="lead" novalidate aria-describedby="formPreview">
+            <div class="fmsg pv" id="formPreview" hidden></div>
+            <label for="fType">I'm interested in<select id="fType" name="type"><option value="org-check">An AI Org Check proposal</option><option value="results">Talking through my assessment results</option><option value="platform">The Rubi X platform</option><option value="other">Something else</option></select></label>
+            <label for="fName">Your name<input id="fName" name="name" type="text" autocomplete="name" required aria-required="true"></label>
+            <label for="fEmail">Work email<input id="fEmail" name="email" type="email" autocomplete="email" required aria-required="true" aria-describedby="fEmailHint"></label>
+            <p class="fine" id="fEmailHint" aria-live="polite"></p>
+            <div class="two">
+              <label for="fCompany">Organisation<input id="fCompany" name="company" type="text" autocomplete="organization"></label>
+              <label for="fSize">Size<select id="fSize" name="size"><option>10–50 people</option><option>50–75 people</option><option>75–150 people</option><option>150+ people</option><option>Enterprise, one country</option><option>Enterprise, international</option></select></label>
+            </div>
+            <label for="fRole">Your role<select id="fRole" name="role"><option>CEO or founder</option><option>COO or operations</option><option>CFO or finance</option><option>CHRO, HR or people</option><option>CIO, CDO or CTO</option><option>Transformation director</option><option>Private equity operating partner</option><option>Consultant or adviser</option><option>Other</option></select></label>
+            <label for="fMsg"><span>What's on your mind? <span class="muted-70">(optional)</span></span><textarea id="fMsg" name="message" rows="3" maxlength="1000"></textarea></label>
+            <label class="chk"><input type="checkbox" id="fUpdates"> <span>Send me a short quarterly update on how AI is changing workforce plans.</span></label>
+            <label class="chk"><input type="checkbox" id="fMarketing"> <span>Send me occasional news about Rubi X products and events.</span></label>
+            <p class="fine">We use these details only to reply to you and, if you tick a box above, to send what you asked for. Please don't include employee names or personal data in your message.<span id="privacyLink"></span></p>
+            <button class="btn amber" type="submit" id="joinBtn">Request a call</button>
+            <div class="fmsg err" id="formErr" hidden role="alert"></div>
+          </form>
+          <div class="joined" id="joined" hidden role="status" tabindex="-1">
+            <b>Thanks, we've received your request.</b>
+            <p id="joinedText"></p>
+          </div>
+        </div>
+      </div>
+      <div class="admin" id="admin" hidden>
+        <div class="admin-h"><div><h3>Call requests</h3><p id="adminCount">Loading…</p></div><button class="btn line sm" type="button" id="exportBtn">Export CSV</button></div>
+        <div class="tblw"><table><thead><tr><th>Requested</th><th>Interest</th><th>Name</th><th>Email</th><th>Organisation</th><th>Size</th><th>Role</th><th>Updates</th><th>Marketing</th><th>Message</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+        <p class="note">Only you can see this list. Visitors see the form.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap bar">
+    <span>© 2026 Rubi X<span id="footContact"></span></span>
+    <span>Forecasts are planning estimates based on published research and labelled Rubi X assumptions. Rubik's Cube is a trademark of its owner; Rubi X is not affiliated with or endorsed by it.</span>
+  </div>
+</footer>
+
+<section class="xview" id="xv-assessment" hidden aria-labelledby="xvTitle-assessment">
+  <div class="xbar">
+    <button type="button" class="btn ghost" data-close>← Back to Rubi X</button>
+    <h2 class="hide-xs" id="xvTitle-assessment">Free AI assessment</h2>
+    <a class="btn ghost hide-xs" href="#platform" data-open="platform">Explore the platform</a>
+    <a class="btn amber" href="#start" data-enquiry="org-check">Request a proposal</a>
+  </div>
+  <div class="xbody"></div>
+</section>
+<section class="xview" id="xv-platform" hidden aria-labelledby="xvTitle-platform">
+  <div class="xbar">
+    <button type="button" class="btn ghost" data-close>← Back to Rubi X</button>
+    <h2 class="hide-xs" id="xvTitle-platform">Rubi X platform <span class="muted-70">· demonstration, sample data</span></h2>
+    <a class="btn ghost hide-xs" href="#assessment" data-open="assessment">Free AI assessment</a>
+    <a class="btn amber" href="#start" data-enquiry="platform">Request a proposal</a>
+  </div>
+  <div class="xbody"></div>
+</section>
+<!--@embedded-docs-->
+<script src="js/config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/leads.js"></script>
+<script src="data/sample-facts.js"></script>
+<script>window.RUBIX_EMBED_MODE="site";</script>
+<script src="js/landing.js"></script>
+</body>
+</html>
+
+</body></html>

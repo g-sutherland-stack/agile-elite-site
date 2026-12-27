@@ -574,7 +574,7 @@ div.page{scroll-margin-top:120px}
       <li><strong>Built on published research</strong><span>Forecasts trace back to public research on the work each role does and on how AI is really used.</span></li>
       <li><strong>Safe by design</strong><span>Teams, not individuals. No performance data. Every suggestion comes with its reasons, and your leaders decide.</span></li>
     </ul>
-    <div class="btns"><a class="btn primary" href="#rubix-assessment">Get your free assessment</a><a class="btn" href="#rubix-platform">Explore the platform</a></div>
+    <div class="btns"><a class="btn primary" href="/rubix/">See Rubi X</a><a class="btn" href="/rubix/#assessment">Get your free assessment</a></div>
     <p class="muted-note">Rubik's Cube is a trademark of its owner; Rubi X is not affiliated with or endorsed by it.</p>
   </section>
 
@@ -914,6 +914,10 @@ div.page{scroll-margin-top:120px}
 </div></footer>
 
 <script>
+(function(){const h=location.hash.slice(1),base=h.split("/")[0],sub=h.slice(base.length+1);
+  const go={"rubix":"/rubix/","rubix-assessment":"/rubix/","rubix-platform":"/rubix/#platform"+(sub?"/"+sub:"")};
+  if(go[base]&&!(base==="rubix-assessment"&&sub)) location.replace(go[base]);
+  else if(base==="rubix-assessment") location.replace("/rubix/#assessment/"+sub);})();
 const pages=["home","products","work-with-us","rubix-assessment","rubix-platform"];
 const anchors={"rubix-detail":"products","contact":"work-with-us","case-studies":"work-with-us","delpulse-detail":"products","fitb-detail":"products","undeniably-detail":"products"};
 function show(){
