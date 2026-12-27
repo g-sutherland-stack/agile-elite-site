@@ -83,6 +83,11 @@ textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255
 .scorebox{background:var(--ink-2);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;margin-top:22px}
 .scorebox h2{font-size:1.35rem;margin:6px 0 6px}.scorebox p{color:var(--on-ink-muted);max-width:68ch}
 .scorebox h3{font-size:1.15rem;margin:12px 0 4px;color:var(--on-ink)}
+.shelp{margin:10px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:.86rem}
+.shelp ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.shelp li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.shelp .tg{font:700 .7rem var(--f-display,inherit);white-space:nowrap;padding:2px 8px;border-radius:999px;border:1px solid var(--muted);color:var(--muted)}
+.shelp .tg-free{border-color:var(--teal);color:var(--teal)}
 .sdots{list-style:none;margin:12px 0 4px;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
 .sdots li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.68rem;line-height:1.2;color:var(--on-ink-muted)}
 .sdots li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 .78rem var(--f-display,inherit);border:1.5px solid rgba(255,255,255,.3);color:var(--on-ink)}
@@ -1085,7 +1090,29 @@ const SQ=[
   good:"Staff have heard plainly how AI affects their work, managers can lead the change, and you track how people feel.",step:"Brief managers first, then tell staff what will change, what won't, and how affected roles will be supported.",help:["Talk to us about the AI Org Check","call"]}
 ];
 const SANS=[["0","Not started"],["1","Discussed, nothing in place"],["2","In place for some teams"],["3","In place for most teams"],["4","In place and measured"],["dk","Don't know"]];
-const SPRI=[7,1,0,2,3,4,5,6,8]; // tie-break for gaps: governance, then workforce insight, then table order
+/* How Rubi X helps with each area: what is free now, in the AI Org Check (coming soon) and in the platform (preview). */
+const SHELP=[
+ {now:"",check:"A leadership session to agree outcomes and one owner, and an executive review",plat:"Decisions view"},
+ {now:"The team forecast below",check:"Workforce and financial modelling",plat:"AI impact forecast"},
+ {now:"",check:"A proposed organisation design",plat:"Org redesign and scenarios"},
+ {now:"Likely capability gaps in the forecast below",check:"Capability gap analysis and a reskilling plan",plat:"Org redesign"},
+ {now:"The AI spend check below",check:"Keep, cut or invest for each tool",plat:"AI spend & return"},
+ {now:"",check:"A keep, fix or stop review of every AI project",plat:"Results against forecast (planned)"},
+ {now:"",check:"Data readiness, with specialist associates",plat:"Connections (planned)"},
+ {now:"",check:"Policy and risk checks, with specialist associates",plat:"Compliance"},
+ {now:"",check:"Change support, with specialist associates",plat:"Team health"}];
+/* The next step for each outcome. */
+function sNext(S){
+  const names=esc(S.gaps.map(g=>SQ[g.k].p.toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1"));
+  if(S.dk>=9) return {eye:"Next step",h:"First, see where you stand",p:`You answered "Don't know" to ${S.dk} of 27 statements. Run the forecast with your team list to see where AI could change the work, then explore the platform preview, which keeps that picture up to date.`,
+    btns:`<button type="button" class="btn amber" data-sact="list">Run the forecast with your team list</button><button type="button" class="btn ghost" data-sact="platform">Explore the platform preview</button>`};
+  if(S.overall>=70) return {eye:"Next step",h:"Stay ahead as AI changes",p:"The basics are in place. The Rubi X platform (coming soon) keeps your forecast, AI spend and organisation design up to date as AI moves, so you can test changes before you make them.",
+    btns:`<button type="button" class="btn amber" data-sact="platform">Explore the platform preview</button><a class="btn ghost" href="index.html#start" data-nav="call">Register your interest</a>`};
+  if(S.overall>=40) return {eye:"Next step · coming soon",h:"Close your top three gaps",p:`AI is in parts of your organisation, unevenly. The AI Org Check (coming soon) starts from your gaps in ${names}: workforce and financial modelling, a review of your AI projects, a proposed design and a roadmap. Register your interest to hear when it opens.`,
+    btns:`<a class="btn amber" href="index.html#start" data-nav="call">Register your interest</a><button type="button" class="btn ghost" data-sact="quick">See where AI changes your teams</button>`};
+  return {eye:"Next step · coming soon",h:"Start with a clear owner and a few outcomes",p:`Most of the basics are not in place yet, which is common. The AI Org Check (coming soon) starts with a leadership session to agree what AI should achieve and who owns it, then works through ${names}. Register your interest, and run the free forecast now to see where AI could change your teams.`,
+    btns:`<a class="btn amber" href="index.html#start" data-nav="call">Register your interest</a><button type="button" class="btn ghost" data-sact="quick">See where AI changes your teams</button>`};
+}
 const SSTORE="rubix-score-v1";
 let sc={a:Array(27).fill(null),page:0,done:false};
 function sSave(){ try{ localStorage.setItem(SSTORE,JSON.stringify(sc)); }catch(e){} }
@@ -1097,8 +1124,13 @@ function scoreOf(){
   const pil=raw.map(x=>({...x,s:Math.round(x.raw)}));
   const overall=Math.round(raw.reduce((a,x)=>a+x.raw,0)/9);
   const dk=sc.a.filter(x=>x==="dk").length;
-  const gaps=[...pil].sort((a,b)=>a.raw-b.raw||SPRI.indexOf(a.k)-SPRI.indexOf(b.k)).slice(0,3);
-  const strong=pil.filter(x=>!gaps.includes(x)).sort((a,b)=>b.raw-a.raw||a.k-b.k).slice(0,2);
+  /* Ties: the area with more "Not started" or "Don't know" answers is the bigger gap, then more "Discussed".
+     A full tie is ordered from a point that depends on the answers, so no area is favoured across organisations. */
+  const low=(k,v)=>[0,1,2].filter(j=>v.includes(sc.a[k*3+j])).length;
+  const off=sc.a.reduce((a,x,i)=>a+(i+1)*(x==="dk"?5:(x||0)+1),0)%9;
+  const tie=k=>(k-off+9)%9;
+  const gaps=[...pil].sort((a,b)=>a.raw-b.raw||low(b.k,[0,"dk"])-low(a.k,[0,"dk"])||low(b.k,[1])-low(a.k,[1])||tie(a.k)-tie(b.k)).slice(0,3);
+  const strong=pil.filter(x=>!gaps.includes(x)&&x.s>=40).sort((a,b)=>b.raw-a.raw||a.k-b.k).slice(0,2);
   return {pil,overall,dk,gaps,strong};
 }
 const answered=()=>sc.a.filter(x=>x!==null).length;
@@ -1134,25 +1166,26 @@ function sDraw(focus){
   if(focus) $("sPillar").focus({preventScroll:true});
 }
 function sShow(scroll){
-  const S=scoreOf(), [bw,bc]=sBand(S.overall), out=$("scoreOut");
+  const S=scoreOf(), [bw,bc]=sBand(S.overall), out=$("scoreOut"), allOk=S.gaps.every(g=>g.s>=70), NX=sNext(S);
   out.hidden=false;
   out.innerHTML=`<div class="card">
-    <div class="card-h"><div><span class="eyebrow" style="color:var(--teal)">Your AI Org Readiness Score</span><h2 id="sHead" tabindex="-1">You are ${bw.toLowerCase()}: ${S.overall} out of 100</h2></div>
+    <div class="card-h"><div><span class="eyebrow" style="color:var(--teal)">Your AI Org Readiness Score</span><h2 id="sHead" tabindex="-1">${S.dk>=9?"You can't yet see where you stand":"You are "+bw.toLowerCase()}: ${S.overall} out of 100</h2></div>
       <div class="row"><button class="btn amber sm" type="button" id="sDl">Download your score report</button><button class="btn line sm" type="button" id="sRedo">Change my answers</button></div></div>
     <p class="note">Your own rating of 27 statements across 9 areas. 70 and over is on track, 40 to 69 catching up, under 40 falling behind.</p>
     <div class="sbars">${S.pil.map(x=>{ const [w,c]=sBand(x.s); return `<div class="sbr"><span class="sbn">${esc(x.p)}</span><div class="bar" aria-hidden="true"><i style="width:${Math.max(2,x.s)}%"></i></div><span class="num">${x.s}</span><span class="pill ${c}">${w}</span></div>`; }).join("")}</div>
     ${S.dk>=5?`<p class="sdk"><b>Visibility gap:</b> you answered "Don't know" ${S.dk} times. Not knowing where you stand is a risk in itself, and a good place to start.</p>`:""}
   </div>
-  <div class="card"><div class="card-h"><div><h3>Your top three gaps</h3><p>The areas with the lowest scores, with what good looks like and a first step for the next 90 days.</p></div></div>
-    <div class="sgaps">${S.gaps.map((g,n)=>{ const P=SQ[g.k], [w,c]=sBand(g.s); return `<div class="sgap"><div class="row" style="justify-content:space-between"><h4>${n+1}. ${esc(P.p)}</h4><span class="pill ${c}">${g.s} · ${w}</span></div><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step:</b> ${esc(P.step)}</p>${CMP&&CMP.map[g.k]?`<p class="inrep">In ${esc(CMP.report)}: ${CMP.map[g.k].map(esc).join("; ")}</p>`:""}<button type="button" class="btn line sm" data-sact="${P.help[1]}">${esc(P.help[0])}</button></div>`; }).join("")}</div>
+  <div class="card"><div class="card-h"><div><h3>${allOk?"Areas to strengthen next":"Your top three gaps"}</h3><p>${allOk?"Every area is on track. These three have the most room to improve, with what good looks like and a next step.":"The areas with the lowest scores, with what good looks like and a first step for the next 90 days."}</p></div></div>
+    <div class="sgaps">${S.gaps.map((g,n)=>{ const P=SQ[g.k], H=SHELP[g.k], [w,c]=sBand(g.s); return `<div class="sgap"><div class="row" style="justify-content:space-between"><h4>${n+1}. ${esc(P.p)}</h4><span class="pill ${c}">${g.s} · ${w}</span></div><p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step:</b> ${esc(P.step)}</p>${CMP&&CMP.map[g.k]?`<p class="inrep">In ${esc(CMP.report)}: ${CMP.map[g.k].map(esc).join("; ")}</p>`:""}<div class="shelp"><b>How Rubi X helps</b><ul>${H.now?`<li><span class="tg tg-free">Free now</span> ${esc(H.now)}</li>`:""}<li><span class="tg">AI Org Check · coming soon</span> ${esc(H.check)}</li><li><span class="tg">Platform · preview</span> ${esc(H.plat)}</li></ul></div><button type="button" class="btn line sm" data-sact="${P.help[1]}">${esc(P.help[0])}</button></div>`; }).join("")}</div>
   </div>
-  <div class="card"><h3>Where you are strongest</h3><ul class="sstrong">${S.strong.map(x=>`<li><b>${esc(x.p)}</b>: ${x.s} out of 100 (${sBand(x.s)[0].toLowerCase()}).</li>`).join("")}</ul></div>
-  <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">Next step</span><h3 style="font-size:1.35rem">Help with your top three gaps</h3><p>Rubi X is coming soon. Register your interest to hear when it launches, including how the AI Org Check could help with ${esc(S.gaps.map(g=>SQ[g.k].p.toLowerCase()).join(", ").replace(/, ([^,]*)$/," and $1"))}.</p></div>
-    <div class="row"><a class="btn amber" href="index.html#start" data-nav="call">Register your interest</a><button type="button" class="btn ghost" data-sact="quick">See where AI changes your teams</button></div></div>
+  <div class="card"><h3>Where you are strongest</h3>${S.strong.length?`<ul class="sstrong">${S.strong.map(x=>`<li><b>${esc(x.p)}</b>: ${x.s} out of 100 (${sBand(x.s)[0].toLowerCase()}).</li>`).join("")}</ul>`:`<p class="note">No area scores 40 or more yet. That is a clear starting point: the first steps above are the place to begin.</p>`}</div>
+  <div class="cta"><div><span class="eyebrow" style="color:var(--amber)">${NX.eye}</span><h3 style="font-size:1.35rem">${NX.h}</h3><p>${NX.p}</p></div>
+    <div class="row">${NX.btns}</div></div>
   <p class="note">About this score: it is a self-assessment, not an audit or a benchmark. The 9 areas and the band cut-offs are Rubi X's judgement, drawn from published work on AI and the workforce listed in the forecast's sources. Comparisons with similar organisations will be added once enough have taken it.</p>`;
   $("sRedo").addEventListener("click",()=>{ sc.page=0; sSave(); $("scoreBox").scrollIntoView({behavior:"smooth",block:"start"}); sOpen(); });
   $("sDl").addEventListener("click",()=>{ track("score_report_requested",{}); openGate(null,scoreGate()); });
   out.querySelectorAll("[data-sact]").forEach(b=>b.addEventListener("click",()=>sAct(b.dataset.sact)));
+  track("score_outcome",{band:S.dk>=9?"visibility":bw,gap1:S.gaps[0].k});
   sIntro();
   if(scroll){ out.scrollIntoView({behavior:"smooth",block:"start"}); $("sHead").focus({preventScroll:true}); }
 }
@@ -1164,12 +1197,13 @@ function sAct(a){
 function scoreReportHTML(){
   const S=scoreOf(), d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rubi X AI Org Readiness Score</title><style>body{font:15px/1.55 Arial,Helvetica,sans-serif;color:#152031;max-width:820px;margin:32px auto;padding:0 20px}h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 8px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #DCE1E8}.r{text-align:right}.muted{color:#56627A;font-size:13px}.bar{display:inline-block;height:8px;background:#E9A24B;border-radius:4px}</style></head><body>
-<p class="muted">Rubi X · AI Org Readiness Score · ${esc(d)}</p><h1>You are ${esc(sBand(S.overall)[0].toLowerCase())}: ${S.overall} out of 100</h1>
+<p class="muted">Rubi X · AI Org Readiness Score · ${esc(d)}</p><h1>${S.dk>=9?"You can't yet see where you stand":"You are "+esc(sBand(S.overall)[0].toLowerCase())}: ${S.overall} out of 100</h1>
 <p>A self-assessment of 27 statements across 9 areas. 70 and over is on track, 40 to 69 catching up, under 40 falling behind.</p>${CMP?`<p>Based on findings in ${esc(CMP.publisher)}'s <i>${esc(CMP.report)}</i>${CMP.published?` (${esc(CMP.published)})`:""}${CMP.url?`: ${esc(CMP.url)}`:""}. ${esc(CMP.publisher)} research is independent and public; Rubi X is not affiliated with or endorsed by ${esc(CMP.publisher)}.</p>`:""}
 <h2>Score by area</h2><table><tr><th>Area</th><th class="r">Score</th><th>Band</th><th></th></tr>${S.pil.map(x=>`<tr><td>${esc(x.p)}</td><td class="r">${x.s}</td><td>${esc(sBand(x.s)[0])}</td><td style="width:30%"><span class="bar" style="width:${Math.max(2,x.s)}%"></span></td></tr>`).join("")}</table>
 ${S.dk>=5?`<p><b>Visibility gap:</b> "Don't know" was the answer ${S.dk} times. Not knowing where you stand is a risk in itself.</p>`:""}
-<h2>Top three gaps</h2>${S.gaps.map((g,n)=>{ const P=SQ[g.k]; return `<h3>${n+1}. ${esc(P.p)} (${g.s})</h3>${CMP&&CMP.map[g.k]?`<p>In ${esc(CMP.report)}: ${CMP.map[g.k].map(esc).join("; ")}</p>`:""}<p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step for the next 90 days:</b> ${esc(P.step)}</p>`; }).join("")}
-<h2>Where you are strongest</h2><ul>${S.strong.map(x=>`<li>${esc(x.p)}: ${x.s} out of 100</li>`).join("")}</ul>
+<h2>${S.gaps.every(g=>g.s>=70)?"Areas to strengthen next":"Top three gaps"}</h2>${S.gaps.map((g,n)=>{ const P=SQ[g.k], H=SHELP[g.k]; return `<h3>${n+1}. ${esc(P.p)} (${g.s})</h3>${CMP&&CMP.map[g.k]?`<p>In ${esc(CMP.report)}: ${CMP.map[g.k].map(esc).join("; ")}</p>`:""}<p><b>What good looks like:</b> ${esc(P.good)}</p><p><b>First step for the next 90 days:</b> ${esc(P.step)}</p><p class="muted"><b>How Rubi X helps:</b> ${H.now?`free now: ${esc(H.now.replace(/ below$/,""))}; `:""}AI Org Check (coming soon): ${esc(H.check)}; platform (preview): ${esc(H.plat)}.</p>`; }).join("")}
+<h2>Where you are strongest</h2>${S.strong.length?`<ul>${S.strong.map(x=>`<li>${esc(x.p)}: ${x.s} out of 100</li>`).join("")}</ul>`:"<p>No area scores 40 or more yet.</p>"}
+<h2>Next step: ${esc(sNext(S).h)}</h2><p>${sNext(S).p}</p>
 <h2>Your answers</h2><table><tr><th>#</th><th>Statement</th><th>Answer</th></tr>${SQ.flatMap((P,k)=>P.q.map((q,j)=>{ const i=k*3+j, v=sc.a[i]; return `<tr><td>${i+1}</td><td>${esc(q)}</td><td>${esc((SANS.find(([x])=>x===String(v))||["","Not answered"])[1])}</td></tr>`; })).join("")}</table>
 <h2>Coming soon: the AI Org Check</h2><p>A detailed organisational assessment that starts from these gaps: workforce and financial modelling, capability gap analysis, a review of current AI projects, a proposed organisation design and a transition roadmap, reviewed with your leadership team.</p>
 <h2>About this score</h2><p class="muted">A self-assessment, not an audit or a benchmark. Each area scores its three answers out of 12 (Not started 0, Discussed 1, Some teams 2, Most teams 3, In place and measured 4, Don't know 0); the overall score is the average of the 9 areas. The areas and band cut-offs are Rubi X's judgement.</p>
