@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Rubi X forecasts how AI could change the work across your organisation, team by team, and helps you redesign your structure, redeploy capacity and develop your future workforce.">
 <title>Rubi X</title>
-<meta name="claude:search" content="Website for Rubi X, an AI workforce planning and organisational design product. Visitors see a sample forecast of how AI could change each team, read about the keep, fix or stop AI project review and the AI spend check, compare the free assessment, AI Org Check and platform, and request a proposal. Dark navy hero with amber tiles and light sections below.">
+<meta name="claude:search" content="Website for Rubi X, an AI workforce planning and organisational design product. Visitors see a sample forecast of how AI could change each team, read about the keep, fix or stop AI project review and the AI spend check, try the free assessment and a preview of the platform. Rubi X is coming soon: no sign-up or pricing yet. Dark navy hero with amber tiles and light sections below.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -150,6 +150,8 @@ details p{color:var(--muted);margin-top:10px;max-width:68ch}
 /* signup */
 .signup{background:var(--ink);color:var(--on-ink);border-radius:24px;padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .signup p{color:var(--on-ink-muted)}
+.signup a.mail{color:var(--amber);font-weight:600}
+.soon{display:inline-block;background:var(--amber);color:var(--ink);border-radius:999px;padding:3px 10px;margin-right:10px;letter-spacing:.06em}
 form{display:grid;gap:12px}
 label{font:600 .85rem var(--f-display);color:var(--on-ink-muted);display:grid;gap:6px}
 input,select,textarea{font:inherit;color:var(--on-ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 12px;min-width:0;width:100%}
@@ -281,7 +283,6 @@ body.xopen{overflow:hidden}
       <a class="hide-sm" href="#how">How it works</a>
       <a class="hide-sm" href="#ai-projects">AI projects</a>
       <a class="hide-sm" href="#decisions">Decisions</a>
-      <a class="hide-sm" href="#pricing">Pricing</a>
       <a href="#platform" data-open="platform">Platform</a>
       <a class="btn amber sm" href="#assessment" data-open="assessment">Free AI assessment</a>
     </nav>
@@ -292,7 +293,7 @@ body.xopen{overflow:hidden}
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow">AI workforce planning and organisational design</div>
+        <div class="eyebrow"><span class="soon">Coming soon</span>AI workforce planning and organisational design</div>
         <h1>See how AI will reshape your organisation.</h1>
         <p class="sub">Know which AI projects are worth keeping, where to invest next, which teams will change and what skills you'll need over the next three years.</p>
         <p class="lead">Rubi X forecasts how AI could change the work across your organisation, team by team, and helps you redesign your structure, redeploy capacity and develop your future workforce.</p>
@@ -399,8 +400,8 @@ body.xopen{overflow:hidden}
           <p class="note">Made-up projects, for illustration.</p>
         </div>
       </div>
-      <div class="cta-row"><a class="btn amber" href="#start" data-enquiry="org-check">Request an AI project review</a></div>
-      <p class="note">Included in the AI Org Check. We carry out the review with your team; it is not automated. Your leadership team makes every keep, fix or stop decision.</p>
+      <div class="cta-row"><a class="btn amber" href="#start" data-enquiry="org-check">Talk to us about an AI project review</a></div>
+      <p class="note">Part of the AI Org Check, coming soon. We carry out the review with your team; it is not automated. Your leadership team makes every keep, fix or stop decision.</p>
       <p class="note">For AI tool licences, the free assessment gives a quick spend check (unused licences and overlapping tools), and the <a class="u-link" href="#platform/aispend" data-open="platform" data-route="aispend">platform demonstration</a> compares each tool's cost with the value of the time it saves.</p>
     </div>
   </section>
@@ -495,31 +496,18 @@ body.xopen{overflow:hidden}
     </div>
   </section>
 
-  <section id="pricing" class="pt-0">
-    <div class="wrap">
-      <div class="kicker">How to work with us</div>
-      <h2>Start free. Go deeper when you're ready.</h2>
-      <p class="intro">Start with the free AI assessment. The AI Org Check is the natural next step: a review of your current AI projects, a detailed assessment and a proposed organisation design, reviewed with your leadership team. The platform then keeps your workforce plan current.</p>
-      <div class="prices">
-        <div class="price"><span class="step-no">Step 1 · Start here</span><h3>Free AI assessment</h3><div class="amt">Free</div><ul><li>AI Org Readiness Score: 27 questions across 9 areas</li><li>Initial organisational forecast</li><li>Team-level AI exposure</li><li>Potential capacity opportunities</li><li>Indicative capability gaps</li><li>AI tool spend check: unused licences and overlaps</li><li>Downloadable executive summary</li></ul><a class="btn line" href="#assessment" data-open="assessment">Get your free AI assessment</a></div>
-        <div class="price hl"><span class="tag">Recommended next step</span><span class="step-no">Step 2</span><h3>AI Org Check</h3><div class="amt">Fixed scope</div><ul><li>Keep, fix or stop recommendation for each AI project</li><li>Detailed organisational assessment</li><li>Workforce and financial modelling</li><li>Capability gap analysis</li><li>Proposed organisational design</li><li>Transition roadmap</li><li>Executive review and board-ready report</li></ul><a class="btn amber" href="#start" data-enquiry="org-check">Request a tailored proposal</a></div>
-        <div class="price"><span class="step-no">Step 3 · Ongoing</span><h3>Rubi X platform</h3><div class="amt">Subscription</div><ul><li>Continuous workforce intelligence</li><li>Scenario modelling</li><li>Ongoing organisational planning</li><li>Workforce investment decisions</li><li>AI spend and return: keep, cut or invest, tool by tool</li><li>Monitoring and reporting</li><li>AI project results against forecast (planned)</li></ul><a class="btn line" href="#platform" data-open="platform">Explore the platform</a><a class="u-link note" href="#start" data-enquiry="platform">Request a tailored proposal</a></div>
-      </div>
-      <p class="prog"><b>Assessment</b> → <b>AI Org Check</b> → <b>Platform</b>. Each step builds on the last: your assessment results carry into the AI Org Check.</p>
-    </div>
-  </section>
-
   <section class="pt-0">
     <div class="wrap">
       <div class="kicker">Questions</div>
       <h2>What people ask first.</h2>
       <div class="faq">
         <details><summary>Is this about reducing headcount?</summary><p>No. Rubi X shows how work across your organisation could change and helps you reshape teams around it, mostly by developing skills, redeploying capacity and building new capabilities. In the sample company, the proposed redesign changes and adds roles rather than removing any. Full-time equivalents of time are not people. Decisions always stay with your leadership team.</p></details>
-        <details><summary>We already have AI projects running. Is it too late?</summary><p>No, that's the best time for an AI project review. As part of the AI Org Check, we look at each project's purpose, owner, cost, use, results and risk, then recommend whether to keep it, fix it or stop it. You also see where the forecast suggests the money and time could do more.</p></details>
+        <details><summary>We already have AI projects running. Is it too late?</summary><p>No, that's the best time for an AI project review. In the AI Org Check, coming soon, we look at each project's purpose, owner, cost, use, results and risk, then recommend whether to keep it, fix it or stop it. You also see where the forecast suggests the money and time could do more.</p></details>
         <details><summary>Where do the numbers come from?</summary><p>From published research by the US Department of Labor (O*NET), OpenAI and the University of Pennsylvania, Anthropic and Microsoft Research, applied to the work your teams do, plus Rubi X planning assumptions that are labelled as such. Every number can be traced to the work behind it.</p></details>
         <details><summary>How accurate is it?</summary><p>It is a planning estimate, not a prediction of any individual's job. It shows where AI overlaps with your organisation's work, today and over time, across conservative, expected and accelerated scenarios. Forecasts have not yet been validated against outcomes, so Rubi X does not quote an accuracy figure. Adding your own data makes it more specific.</p></details>
-        <details><summary>What data do you need, and where does it go?</summary><p>Your teams and roles to start; salaries and countries add costs. The free assessment processes your list in your browser and does not upload it. If you ask for the executive summary or a call, we receive only the contact details and the boxes you tick.</p></details>
-        <details><summary>How long does it take?</summary><p>The free AI assessment takes minutes. An AI Org Check takes a few weeks, including a session with your leadership team.</p></details>
+        <details><summary>What data do you need, and where does it go?</summary><p>Your teams and roles to start; salaries and countries add costs. The free assessment processes your list in your browser and does not upload it. There is no sign-up, and your report downloads straight to your device.</p></details>
+        <details><summary>How long does it take?</summary><p>The free AI assessment takes minutes.</p></details>
+        <details><summary>When can we use Rubi X?</summary><p>Rubi X is coming soon. You can use the free AI assessment and explore a preview of the platform with sample data now. There is no sign-up or pricing yet.</p></details>
       </div>
     </div>
   </section>
@@ -528,40 +516,15 @@ body.xopen{overflow:hidden}
     <div class="wrap">
       <div class="signup">
         <div>
-          <span class="eyebrow">Talk to us</span>
-          <h2 class="mt-10">Request a tailored proposal.</h2>
-          <p>Tell us a little about your organisation and we'll get in touch to find a time. No preparation needed. If you haven't yet, run the <a class="u-link" href="#assessment" data-open="assessment">free AI assessment</a> first and we can go through your results together.</p>
-          <ul class="perks"><li>A walkthrough of your assessment results</li><li>What the AI Org Check would cover, including your current AI projects</li><li>A proposal scoped to your organisation</li></ul>
+          <span class="eyebrow">Coming soon</span>
+          <h2 class="mt-10">Rubi X is on its way.</h2>
+          <p>The free AI assessment and a preview of the platform are open now. The AI Org Check and the full platform are coming soon. There is nothing to sign up for and nothing to pay.</p>
+          <ul class="perks"><li>Free AI assessment: your AI Org Readiness Score and a forecast for your teams</li><li>Platform preview: every view, with a 27-person sample company</li><li>Coming soon: the AI Org Check and the full platform</li></ul>
         </div>
         <div>
-          <form id="lead" novalidate aria-describedby="formPreview">
-            <div class="fmsg pv" id="formPreview" hidden></div>
-            <label for="fType">I'm interested in<select id="fType" name="type"><option value="org-check">An AI Org Check proposal</option><option value="results">Talking through my assessment results</option><option value="platform">The Rubi X platform</option><option value="other">Something else</option></select></label>
-            <label for="fName">Your name<input id="fName" name="name" type="text" autocomplete="name" required aria-required="true"></label>
-            <label for="fEmail">Work email<input id="fEmail" name="email" type="email" autocomplete="email" required aria-required="true" aria-describedby="fEmailHint"></label>
-            <p class="fine" id="fEmailHint" aria-live="polite"></p>
-            <div class="two">
-              <label for="fCompany">Organisation<input id="fCompany" name="company" type="text" autocomplete="organization"></label>
-              <label for="fSize">Size<select id="fSize" name="size"><option>10–50 people</option><option>50–75 people</option><option>75–150 people</option><option>150+ people</option><option>Enterprise, one country</option><option>Enterprise, international</option></select></label>
-            </div>
-            <label for="fRole">Your role<select id="fRole" name="role"><option>CEO or founder</option><option>COO or operations</option><option>CFO or finance</option><option>CHRO, HR or people</option><option>CIO, CDO or CTO</option><option>Transformation director</option><option>Private equity operating partner</option><option>Consultant or adviser</option><option>Other</option></select></label>
-            <label for="fMsg"><span>What's on your mind? <span class="muted-70">(optional)</span></span><textarea id="fMsg" name="message" rows="3" maxlength="1000"></textarea></label>
-            <label class="chk"><input type="checkbox" id="fUpdates"> <span>Send me a short quarterly update on how AI is changing workforce plans.</span></label>
-            <label class="chk"><input type="checkbox" id="fMarketing"> <span>Send me occasional news about Rubi X products and events.</span></label>
-            <p class="fine">We use these details only to reply to you and, if you tick a box above, to send what you asked for. Please don't include employee names or personal data in your message.<span id="privacyLink"></span></p>
-            <button class="btn amber" type="submit" id="joinBtn">Request a call</button>
-            <div class="fmsg err" id="formErr" hidden role="alert"></div>
-          </form>
-          <div class="joined" id="joined" hidden role="status" tabindex="-1">
-            <b>Thanks, we've received your request.</b>
-            <p id="joinedText"></p>
-          </div>
+          <div class="cta-row"><a class="btn amber" href="#assessment" data-open="assessment">Get your free AI assessment</a><a class="btn line" href="#platform" data-open="platform">Explore the platform</a></div>
+          <p class="mt-10">Want to talk about AI and your organisation in the meantime? Email <a class="mail" href="mailto:admin@agileelite.org">admin@agileelite.org</a>.</p>
         </div>
-      </div>
-      <div class="admin" id="admin" hidden>
-        <div class="admin-h"><div><h3>Call requests</h3><p id="adminCount">Loading…</p></div><button class="btn line sm" type="button" id="exportBtn">Export CSV</button></div>
-        <div class="tblw"><table><thead><tr><th>Requested</th><th>Interest</th><th>Name</th><th>Email</th><th>Organisation</th><th>Size</th><th>Role</th><th>Updates</th><th>Marketing</th><th>Message</th></tr></thead><tbody id="adminRows"></tbody></table></div>
-        <p class="note">Only you can see this list. Visitors see the form.</p>
       </div>
     </div>
   </section>
@@ -579,16 +542,16 @@ body.xopen{overflow:hidden}
     <button type="button" class="btn ghost" data-close>← Back to Rubi X</button>
     <h2 class="hide-xs" id="xvTitle-assessment">Free AI assessment</h2>
     <a class="btn ghost hide-xs" href="#platform" data-open="platform">Explore the platform</a>
-    <a class="btn amber" href="#start" data-enquiry="org-check">Request a proposal</a>
+    <a class="btn amber" href="#start" data-enquiry="org-check">Talk to us</a>
   </div>
   <div class="xbody"></div>
 </section>
 <section class="xview" id="xv-platform" hidden aria-labelledby="xvTitle-platform">
   <div class="xbar">
     <button type="button" class="btn ghost" data-close>← Back to Rubi X</button>
-    <h2 class="hide-xs" id="xvTitle-platform">Rubi X platform <span class="muted-70">· demonstration, sample data</span></h2>
+    <h2 class="hide-xs" id="xvTitle-platform">Rubi X platform <span class="muted-70">· coming soon, preview with sample data</span></h2>
     <a class="btn ghost hide-xs" href="#assessment" data-open="assessment">Free AI assessment</a>
-    <a class="btn amber" href="#start" data-enquiry="platform">Request a proposal</a>
+    <a class="btn amber" href="#start" data-enquiry="platform">Talk to us</a>
   </div>
   <div class="xbody"></div>
 </section>

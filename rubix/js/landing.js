@@ -183,61 +183,8 @@ $("exStats").innerHTML = [
   ["7", "areas likely to be under-invested"]
 ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
-/* ======================= contact form ======================= */
-if(CFG.PRIVACY_URL){ const a = document.createElement("a"); a.href = CFG.PRIVACY_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Privacy notice"; $("privacyLink").append(" ", a, "."); }
+/* ======================= contact (coming soon: no sign-up form) ======================= */
 if(CFG.CONTACT_EMAIL){ const a = document.createElement("a"); a.href = "mailto:" + CFG.CONTACT_EMAIL; a.textContent = CFG.CONTACT_EMAIL; $("footContact").append(" · ", a); }
-let db = null, user = null, dl = null, uid = null, inflight = false;
-const formErr = $("formErr");
-function showErr(t){ formErr.hidden = false; formErr.textContent = t; }
-function showJoined(d){ $("lead").hidden = true; const j = $("joined"); j.hidden = false; const first = String(d.name || "").trim().split(" ")[0];
-  $("joinedText").textContent = (first ? "Thanks, " + first + ". " : "") + "We'll email " + (d.email || "you") + " to find a time to talk about " + (d.company || "your organisation") + "."; j.focus(); }
-RubixLeads.mode("call").then(m => { if(m === "preview"){ const p = $("formPreview"); p.hidden = false;
-  p.textContent = "Preview mode: this copy isn't connected to a form service yet, so requests can't be sent from here." + (CFG.CONTACT_EMAIL ? " Email " + CFG.CONTACT_EMAIL + " instead." : ""); } });
-$("fEmail").addEventListener("blur", () => { const c = RubixLeads.checkEmail($("fEmail").value); $("fEmailHint").textContent = c.valid && c.personal ? "That looks like a personal address. A work email helps us prepare, but it's your choice." : ""; });
-async function boot(){
-  if(!window.claude?.use) return;
-  try{ [db, user, dl] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("downloads")]); }catch(e){ return; }
-  uid = user ? await user.id() : null;
-  if(db && uid){ try{ const snap = await db.doc("waitlist/" + uid).get(); if(snap.exists) showJoined(snap.data()); }catch(e){} }
-  if(user && db && await user.isOwner()) ownerPanel();
-}
-let rows = [];
-function ownerPanel(){
-  $("admin").hidden = false;
-  const timer = setTimeout(() => { $("adminCount").textContent = "The list can't be reached right now. It will appear when the connection returns."; }, 10000);
-  db.collection("waitlist").orderBy("joinedAt", "desc").onSnapshot(snap => {
-    if(!snap.metadata.fromCache) clearTimeout(timer);
-    rows = snap.docs.map(d => d.data());
-    $("adminCount").textContent = rows.length ? rows.length + (rows.length === 1 ? " request" : " requests") : "No requests yet. They'll appear here as people ask for a call.";
-    const tb = $("adminRows"); tb.textContent = "";
-    rows.forEach(r => { const tr = document.createElement("tr");
-      [String(r.joinedAt || "").slice(0, 10), r.type, r.name, r.email, r.company, r.size, r.role, r.quarterlyUpdates ? "Yes" : "No", r.marketing ? "Yes" : "No", r.message]
-        .forEach(v => { const td = document.createElement("td"); td.textContent = v || "—"; tr.append(td); }); tb.append(tr); });
-  }, e => { clearTimeout(timer); $("adminCount").textContent = "The list couldn't be loaded (" + e.code + ")."; });
-}
-$("exportBtn").addEventListener("click", async () => {
-  if(!rows.length){ $("adminCount").textContent = "Nothing to export yet."; return; }
-  const q = v => { const t = String(v ?? ""); return /^[=+\-@]/.test(t) ? "'" + t : /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const csv = [["requested","interest","name","email","organisation","size","role","quarterly_updates","marketing","message"], ...rows.map(r => [r.joinedAt, r.type, r.name, r.email, r.company, r.size, r.role, r.quarterlyUpdates ? "yes" : "no", r.marketing ? "yes" : "no", r.message])].map(r => r.map(q).join(",")).join("\n");
-  if(!dl){ $("adminCount").textContent = "Saving files isn't available in this view."; return; }
-  try{ await dl.save({filename:"rubix-call-requests.csv", data:csv}); }catch(e){ if(e?.code !== "declined") $("adminCount").textContent = "The file couldn't be saved. Try again."; }
-});
-$("lead").addEventListener("submit", async e => {
-  e.preventDefault(); if(inflight) return;
-  formErr.hidden = true;
-  const d = {type:$("fType").value, name:$("fName").value.trim(), email:$("fEmail").value.trim(), company:$("fCompany").value.trim(), size:$("fSize").value, role:$("fRole").value,
-    message:$("fMsg").value.trim().slice(0, 1000), quarterlyUpdates:$("fUpdates").checked, marketing:$("fMarketing").checked, source:"landing", joinedAt:new Date().toISOString()};
-  const em = RubixLeads.checkEmail(d.email);
-  if(!d.name){ showErr("Add your name so we know who to reply to."); $("fName").focus(); return; }
-  if(!em.valid){ showErr(em.msg); $("fEmail").focus(); return; }
-  const btn = $("joinBtn"); inflight = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Sending…";
-  const res = await RubixLeads.submit("call", "waitlist", d);
-  inflight = false; btn.disabled = false; btn.removeAttribute("aria-busy");
-  if(res.ok){ showJoined(d); track("call_request_completed", {source:"landing", backend:res.mode}); if(d.type === "org-check") track("org_check_enquiry", {source:"landing"}); return; }
-  btn.textContent = res.mode === "preview" ? "Request a call" : "Try again";
-  showErr(res.message + (res.mode === "preview" && CFG.CONTACT_EMAIL ? " Email " + CFG.CONTACT_EMAIL + " instead." : ""));
-});
-boot();
 
 /* ======================= views: #assessment and #platform ======================= */
 const MODE = window.RUBIX_EMBED_MODE || "site";        // "inline": documents embedded in this file; "site": separate pages
@@ -335,13 +282,13 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]");
   if(o){ e.preventDefault(); go(o.dataset.open, o.dataset.route || ""); return; }
   const q = e.target.closest("[data-enquiry]");
-  if(q){ e.preventDefault(); $("fType").value = q.dataset.enquiry; if(state.open) leave({scrollTo:"start"}); else { $("start").scrollIntoView({block:"start"}); $("fName").focus({preventScroll:true}); } return; }
+  if(q){ e.preventDefault(); if(state.open) leave({scrollTo:"start"}); else $("start").scrollIntoView({block:"start"}); return; }
   if(e.target.closest("[data-close]")){ e.preventDefault(); leave(); }
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && state.open){ e.preventDefault(); leave(); } });
 /* Messages from the embedded documents: only from our own frames, only known types and destinations. */
-const NAV = {home:() => leave(), call:() => { $("fType").value = "results"; leave({scrollTo:"start"}); }, proposal:() => { $("fType").value = "org-check"; leave({scrollTo:"start"}); },
-  pricing:() => leave({scrollTo:"pricing"}), assessment:() => go("assessment"), platform:() => go("platform"), aispend:() => go("platform", "aispend")};
+const NAV = {home:() => leave(), call:() => leave({scrollTo:"start"}), proposal:() => leave({scrollTo:"start"}),
+  pricing:() => leave({scrollTo:"start"}), assessment:() => go("assessment"), platform:() => go("platform"), aispend:() => go("platform", "aispend")};
 window.addEventListener("message", e => {
   const name = Object.keys(state.frames).find(k => state.frames[k] && e.source === state.frames[k].contentWindow);
   if(!name || !e.data || typeof e.data.type !== "string") return;
@@ -364,7 +311,7 @@ window.addEventListener("pagehide", () => { if(state.started && !state.completed
 track("landing_view", {});
 if("IntersectionObserver" in window){
   const io = new IntersectionObserver(es => { if(es.some(x => x.isIntersecting)){ track("pricing_viewed", {}); io.disconnect(); } }, {threshold:.35});
-  io.observe($("pricing"));
+  if($("pricing")) io.observe($("pricing"));
 }
 route();
 })();
