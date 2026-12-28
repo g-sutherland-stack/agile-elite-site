@@ -87,7 +87,30 @@ textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255
 .modes [role=tab][aria-selected=true]{border-color:var(--amber);background:rgba(233,162,75,.12);box-shadow:inset 0 -3px 0 var(--amber)}
 .modes [role=tab] .mdone{font:700 .72rem var(--f-display);color:var(--ink);background:var(--amber);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
 body.mode-score #fcPanel,body.mode-score #results,body.mode-forecast #scoreBox,body.mode-forecast #scoreOut{display:none!important}
-.about{display:grid;gap:12px;margin-top:10px}
+.fsub{margin:4px 0 0;color:var(--on-ink-muted)}
+.roles legend.step{padding:0;margin:0 0 10px}
+fieldset.roles{margin-top:22px}
+.more{margin-top:18px;color:var(--amber)}
+.tin{background:var(--ink);color:var(--on-ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:500 .95rem var(--f-body);width:100%}
+.tin::placeholder{color:var(--on-ink-muted)}
+#concernOtherWrap{margin-top:10px;max-width:520px}
+.calc{position:fixed;inset:0;z-index:1000;background:rgba(10,16,28,.72);display:grid;place-items:center;padding:16px}
+.calc-card{background:var(--ink-2,#1E2B40);color:var(--on-ink);border:1.5px solid rgba(255,255,255,.16);border-radius:18px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.calc-card h2{margin:10px 0 4px;font-size:1.35rem}
+.calc-card .lede{margin:0 0 12px;color:var(--on-ink-muted)}
+.calc-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.calc-steps li{display:grid;grid-template-columns:26px 1fr;gap:10px;opacity:.55;transition:opacity .3s}
+.calc-steps li.on,.calc-steps li.done{opacity:1}
+.calc-steps li i{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:grid;place-items:center;font:700 .75rem var(--f-display);font-style:normal}
+.calc-steps li.on i{border-color:var(--amber);color:var(--amber)}
+.calc-steps li.done i{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.calc-steps b{display:block}.calc-steps span{color:var(--on-ink-muted);font-size:.9rem}
+.calc-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:16px 0 6px}
+.calc-bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .8s linear}
+.calc-foot{font-size:.85rem;color:var(--on-ink-muted);margin:10px 0 14px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--amber);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:rgba(255,255,255,.2)}.calc-bar i{transition:none}}
 .roles{border:0;margin:0;padding:0}.roles legend{font-size:.9rem;color:var(--on-ink-muted);margin-bottom:6px}
 .rchips{display:flex;flex-wrap:wrap;gap:8px}
 .rchips label{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.2);background:var(--ink-2);color:var(--on-ink);cursor:pointer;font-size:.9rem}
@@ -95,8 +118,7 @@ body.mode-score #fcPanel,body.mode-score #results,body.mode-forecast #scoreBox,b
 .rchips label:has(input:checked){border-color:var(--amber);background:rgba(233,162,75,.15)}
 .rchips label:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
 #roleOtherWrap{margin-top:10px;max-width:360px}
-#roleOther{background:var(--ink);color:var(--on-ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:500 .95rem var(--f-body)}
-#roleOther::placeholder{color:var(--on-ink-muted)}
+
 .xsug{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--amber);border-radius:14px;padding:14px 18px;margin:14px 0;background:var(--warn-soft,rgba(233,162,75,.1))}
 .xsug p{margin:2px 0 0}
 .forq{margin:6px 0 0;font-size:.95rem}
@@ -282,20 +304,20 @@ select.occ.miss{border-color:var(--bad)}
     </section>
     <div id="fcPanel" role="tabpanel" aria-labelledby="tabForecast">
     <h2 class="fhead" id="fcHead" tabindex="-1">See where AI could change your teams</h2>
-    <p class="step"><span>1</span>About you</p>
-    <div class="about">
-      <fieldset class="roles"><legend>Your role</legend><div class="rchips" id="roleChips"></div>
-        <label class="qf" id="roleOtherWrap" for="roleOther" hidden>Your role<input id="roleOther" maxlength="80" autocomplete="organization-title" placeholder="e.g. Head of Strategy"></label></fieldset>
-      <label class="qf" for="decSel">What would you most like to decide?<select id="decSel"></select></label>
-      <p class="note" style="color:var(--on-ink-muted)">Optional. It shapes where your results point you first, and stays on this device.</p>
-    </div>
-    <p class="step"><span>2</span>What do you have to hand?</p>
+    <p class="fsub">Three quick questions, about a minute. Nothing to upload.</p>
+    <fieldset class="roles"><legend class="step"><span>1</span>Your role</legend><div class="rchips" id="roleChips"></div>
+      <label class="qf" id="roleOtherWrap" for="roleOther" hidden>Your role<input id="roleOther" class="tin" maxlength="80" autocomplete="organization-title" placeholder="e.g. Head of Strategy"></label></fieldset>
+    <fieldset class="roles"><legend class="step"><span>2</span>Your biggest concern about how your organisation is using AI</legend><div class="rchips" id="concernChips"></div>
+      <label class="qf" id="concernOtherWrap" for="concernOther" hidden>Your concern<input id="concernOther" class="tin" maxlength="160" placeholder="In a few words"></label></fieldset>
+    <button type="button" class="linkbtn more" id="moreBtn" aria-expanded="false" aria-controls="morePanel">Have your team list or AI tools? Use them for more accurate results</button>
+    <div id="morePanel" hidden>
     <div class="paths" role="group" aria-label="What do you have to hand?">
       <button type="button" class="path" data-have="quick" aria-pressed="true"><span class="tick" aria-hidden="true"></span><b>Quick view</b><span>Nothing to hand. See an example organisation for your industry and size.</span></button>
       <button type="button" class="path" data-have="list" aria-pressed="false"><span class="tick" aria-hidden="true"></span><b>My team list</b><span>Job titles and teams from your HR system or a spreadsheet. Gives your real results.</span></button>
       <button type="button" class="path" data-have="tools" aria-pressed="false"><span class="tick" aria-hidden="true"></span><b>My AI tools</b><span>Which AI tools you pay for, with licences and active users if you know them.</span></button>
     </div>
     <p class="mode" id="modeLine" role="status"></p>
+    </div>
     <p class="step"><span>3</span><span id="step2Text">Tell us about your organisation</span></p>
     <div class="panel" id="panelQuick">
       <div class="qgrid">
@@ -329,6 +351,7 @@ select.occ.miss{border-color:var(--bad)}
     </div>
     <p class="note" id="countryNote" style="color:var(--on-ink-muted);margin-top:10px"></p>
     <p class="msg" id="msg" role="status"></p>
+    <p class="note" style="color:var(--on-ink-muted);margin-top:8px">Questions 1 and 2 are optional. Your answers stay on this device.</p>
     <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your team list never leaves this browser. No names or personal data are needed and salaries are optional. If you download the report, we ask for your email and receive only your contact details and headline results.</span></div>
     </div>
   </div>
@@ -957,7 +980,10 @@ function modeText(){
   if(haveTools) return "Your AI tools, on an example organisation for your industry and size. Add your team list later for real results.";
   return "Quick view: an example organisation for your industry and size. Tick your team list or AI tools instead if you have them.";
 }
+function openMore(on){ $("morePanel").hidden=!on; $("moreBtn").setAttribute("aria-expanded",String(on)); }
+$("moreBtn").addEventListener("click",()=>{ const on=$("morePanel").hidden; openMore(on); if(!on&&(haveList||haveTools)){ haveList=false; haveTools=false; setHave(); } });
 function setHave(){
+  if(haveList||haveTools) openMore(true);
   document.querySelectorAll(".path").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.have==="list"?haveList:b.dataset.have==="tools"?haveTools:(!haveList&&!haveTools))));
   $("panelQuick").hidden=haveList; $("panelList").hidden=!haveList;
   $("step2Text").textContent= haveList? "Add your team list" : "Tell us about your organisation";
@@ -1022,10 +1048,10 @@ $("sampleCo").addEventListener("click",()=>{ markStarted("sample"); load(parseTe
 window.addEventListener("pagehide",()=>{ if(!BR.embedded&&started&&!completedOnce) track("assessment_abandoned",{source:"assessment"}); });
 $("runBtn").addEventListener("click",()=>{
   markStarted(haveList?"own_list":"example");
-  if(!haveList){ runQuick(); return; }
+  if(!haveList){ calcPopup("forecast",()=>runQuick()); return; }
   const t=$("pasteBox").value.trim();
   if(!t){ say("Add your team list first: choose a file or paste it. Or untick “My team list” for a quick view.",true); return; }
-  load(parseText(t)); afterRun();
+  calcPopup("forecast",()=>{ load(parseText(t)); afterRun(); });
 });
 function bannerHTML(){
   if(sampleOn) return `<div class="banner"><p><b>Sample data: Rubi X's illustrative 27-person software company</b> (the same company as the platform demonstration). This quick estimate assumes typical AI adoption in every team; the platform also applies each team's adoption speed, so team figures differ slightly. Add your own team list for real results.</p><button class="btn amber sm" type="button" id="useMine">Add my team list</button></div>`;
@@ -1200,7 +1226,7 @@ function sDraw(focus){
     const miss=[0,1,2].map(j=>sc.page*3+j).find(i=>sc.a[i]===null);
     if(miss!==undefined){ $("sErr").textContent="Answer all three statements, or choose Don't know."; const r=box.querySelector(`input[name=sq${miss}]`); r&&r.focus(); return; }
     if(sc.page<8){ sc.page++; sSave(); sDraw(true); $("scoreBox").scrollIntoView({behavior:"smooth",block:"start"}); return; }
-    sc.done=true; sSave(); track("score_completed",{}); sClose(); sShow(true); setMode("score",{route:false});
+    sc.done=true; sSave(); track("score_completed",{}); calcPopup("score",()=>{ sClose(); sShow(true); setMode("score",{route:false}); });
   });
   if(focus) $("sPillar").focus({preventScroll:true});
 }
@@ -1258,26 +1284,69 @@ function scoreGate(){ const S=scoreOf(); return {
   title:"Get your score report"}; }
 $("scoreStart").addEventListener("click",()=>{ if(sc.done) sc.page=0; sOpen(); });
 $("scoreSeen").addEventListener("click",()=>sShow(true));
+/* ---------- "While we calculate your results": explains the method while the results are prepared ---------- */
+const CALC={
+ forecast:{steps:[
+  ["Match each job title to a standard occupation","Your job titles, or an example organisation's, are matched to O*NET, the US Department of Labor's database of the tasks in each job."],
+  ["Weigh the tasks in each job","Each occupation's tasks are weighted by how important and how frequent they are, across a 40-hour week."],
+  ["Check where AI can help with each task","Research from OpenAI and the University of Pennsylvania shows which tasks AI could speed up. Anthropic's Economic Index shows where AI is already used."],
+  ["Project one and three years ahead","Use grows along an adoption curve towards what is possible. We assume AI halves the time on tasks it supports, and that half of the time saved can realistically be redirected. You can change these assumptions."]],
+  foot:"Results are planning estimates, not predictions. Time saved never means roles to remove."},
+ score:{steps:[
+  ["Score each answer","Not started 0, Discussed 1, Some teams 2, Most teams 3, In place and measured 4. Don't know scores 0, and we count it."],
+  ["Score each area","Each area's three answers out of 12, shown out of 100."],
+  ["Work out your overall score","The average of the 9 areas, equally weighted. 70 and over is on track, 40 to 69 catching up, under 40 falling behind."],
+  ["Find your top three gaps","Your three lowest areas. A tie goes to the area with more Not started or Don't know answers."]],
+  foot:"A self-assessment, not an audit or a benchmark. The areas and cut-offs are Rubi X's judgement."}};
+function calcPopup(kind,done){
+  const C=CALC[kind], back=document.activeElement, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el=document.createElement("div"); el.className="calc";
+  el.innerHTML=`<div class="calc-card" role="dialog" aria-modal="true" aria-labelledby="calcT" aria-describedby="calcL">
+    <div class="spin" aria-hidden="true"></div>
+    <h2 id="calcT" tabindex="-1">While we calculate your results</h2>
+    <p class="lede" id="calcL">Here is how we work them out.</p>
+    <ol class="calc-steps">${C.steps.map(([h,t],i)=>`<li><i aria-hidden="true">${i+1}</i><div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join("")}</ol>
+    <div class="calc-bar" aria-hidden="true"><i></i></div><p class="note" id="calcS" role="status" aria-live="polite" style="color:var(--on-ink-muted)"></p>
+    <p class="calc-foot">${esc(C.foot)}</p>
+    <button type="button" class="btn amber" id="calcGo">Show my results now</button></div>`;
+  document.body.appendChild(el); document.body.style.overflow="hidden";
+  const lis=[...el.querySelectorAll(".calc-steps li")], bar=el.querySelector(".calc-bar i"), st=el.querySelector("#calcS"), go=el.querySelector("#calcGo");
+  let i=0, closed=false, timer=null;
+  const close=()=>{ if(closed) return; closed=true; clearTimeout(timer); el.remove(); document.body.style.overflow=""; track("calc_popup_closed",{kind,steps:i}); done(); };
+  const step=()=>{ lis.forEach((li,k)=>{ li.classList.toggle("done",k<i); li.classList.toggle("on",k===i); });
+    bar.style.width=Math.min(100,(i+1)/lis.length*100)+"%"; st.textContent=i<lis.length?`Step ${i+1} of ${lis.length}: ${C.steps[i][0]}`:"Done";
+    if(i<lis.length){ i++; timer=setTimeout(step,reduce?900:1300); } else { st.textContent="Your results are ready."; go.textContent="Show my results"; timer=setTimeout(close,1400); } };
+  go.addEventListener("click",close);
+  el.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.preventDefault(); close(); } else if(e.key==="Tab"){ e.preventDefault(); go.focus(); } });
+  track("calc_popup_shown",{kind}); el.querySelector("#calcT").focus(); step();
+}
 /* ---------- About you (forecast) ---------- */
 const ROLES=[["ceo","CEO","CEO or founder"],["cfo","CFO","CFO or finance"],["coo","COO","COO or operations"],["chro","CHRO","CHRO, HR or people"],["cio","CIO","CIO, CDO or CTO"],["td","Transformation Director","Transformation director"],["pe","Private equity operating partner","Private equity operating partner"],["other","Other","Other"]];
 const DECS={ceo:"What should our organisation look like in three years?",cfo:"Where should we redirect workforce investment?",coo:"Where can we release operational capacity?",chro:"Which capabilities should we develop internally?",cio:"Where should we prioritise AI investment?",td:"How do we implement the transition?",pe:"Where could AI create value in this business?"};
 const DLOOK={ceo:"the time saving by team and the preview of your full plan",cfo:"where realisable capacity could go, and its pay cost",coo:"the potential time saving by team",chro:"where you might be under-invested",cio:"where to roll out AI next, and the AI spend check",td:"the preview of your full plan",pe:"the time saving by team and where capacity could go"};
-const ABOUT_KEY="rubix-about-v1"; let about={role:"",other:"",dec:""};
+const CONCERNS=[["visibility","We don't know where or how AI is being used","where to roll out AI next"],["spend","Spending on AI tools without clear value","the AI spend check: add your AI tools"],["risk","Data, security or compliance risks","the readiness score's governance questions"],["jobs","Staff worried about their jobs","where realisable capacity could go: it is time, not roles"],["behind","Falling behind competitors","the time saving by team over three years"],["owner","No clear owner or plan","the preview of your full plan"],["skills","Skills we don't have","where you might be under-invested"],["other","Other",""]];
+const ABOUT_KEY="rubix-about-v1"; let about={role:"",other:"",dec:"",concern:"",concernOther:""};
 try{ const a=JSON.parse(localStorage.getItem(ABOUT_KEY)||"null"); if(a) about=Object.assign(about,a); }catch(e){}
 function aboutSave(){ try{ localStorage.setItem(ABOUT_KEY,JSON.stringify(about)); }catch(e){} }
 function roleName(){ if(about.role==="other") return about.other.trim(); const r=ROLES.find(r=>r[0]===about.role); return r?r[1]:""; }
-function forLine(){ const q=about.dec&&DECS[about.dec], who=roleName(); if(!q&&!who) return "";
-  return `<p class="forq">${who?`<b>For ${/^[AEIOU]/.test(who)?"an":"a"} ${esc(who)}</b>`:""}${q?`${who?": ":""}${esc(q)}${DLOOK[about.dec]?` Start with ${esc(DLOOK[about.dec])}.`:""}`:""}</p>`; }
+function forLine(){ const q=DECS[about.role], who=roleName(), C=CONCERNS.find(c=>c[0]===about.concern);
+  const cText=C?(C[0]==="other"?about.concernOther.trim():C[1]):"", cLook=C&&C[2];
+  let h="";
+  if(who||q) h+=`<p class="forq">${who?`<b>For ${/^[AEIOU]/.test(who)?"an":"a"} ${esc(who)}</b>`:""}${q?`${who?": ":""}${esc(q)}${!cLook&&DLOOK[about.role]?` Start with ${esc(DLOOK[about.role])}.`:""}`:""}</p>`;
+  if(cText) h+=`<p class="forq"><b>Your biggest concern:</b> ${esc(cText)}.${cLook?` Start with ${esc(cLook)}.`:""}</p>`;
+  return h; }
 (function(){
   $("roleChips").innerHTML=ROLES.map(([k,l])=>`<label><input type="radio" name="role" value="${k}"${about.role===k?" checked":""}><span>${esc(l)}</span></label>`).join("");
-  $("decSel").innerHTML=`<option value="">Choose one (optional)</option>`+Object.entries(DECS).map(([k,q])=>`<option value="${k}"${about.dec===k?" selected":""}>${esc(q)}</option>`).join("")+`<option value="other"${about.dec==="other"?" selected":""}>Something else</option>`;
+  $("concernChips").innerHTML=CONCERNS.map(([k,l])=>`<label><input type="radio" name="concern" value="${k}"${about.concern===k?" checked":""}><span>${esc(l)}</span></label>`).join("");
+  $("concernOther").value=about.concernOther; $("concernOtherWrap").hidden=about.concern!=="other";
+  $("concernChips").addEventListener("change",e=>{ about.concern=e.target.value; $("concernOtherWrap").hidden=about.concern!=="other"; aboutSave(); track("about_concern",{concern:about.concern}); if(about.concern==="other") $("concernOther").focus(); if(fcRendered) render(); });
+  $("concernOther").addEventListener("input",()=>{ about.concernOther=$("concernOther").value.slice(0,160); aboutSave(); });
+  $("concernOther").addEventListener("change",()=>{ if(fcRendered) render(); });
   $("roleOther").value=about.other; $("roleOtherWrap").hidden=about.role!=="other";
   $("roleChips").addEventListener("change",e=>{ about.role=e.target.value; $("roleOtherWrap").hidden=about.role!=="other";
-    if(DECS[about.role]&&(!about.dec||DECS[about.dec])){ about.dec=about.role; $("decSel").value=about.role; }
     aboutSave(); track("about_role",{role:about.role}); if(about.role==="other") $("roleOther").focus(); if(fcRendered) render(); });
   $("roleOther").addEventListener("input",()=>{ about.other=$("roleOther").value.slice(0,80); aboutSave(); });
   $("roleOther").addEventListener("change",()=>{ if(fcRendered) render(); });
-  $("decSel").addEventListener("change",()=>{ about.dec=$("decSel").value; aboutSave(); track("about_decision",{decision:about.dec||"none"}); if(fcRendered) render(); });
 })();
 /* ---------- two separate assessments: one at a time, each suggests the other ---------- */
 const FC_DONE="rubix-forecast-done";

@@ -28,6 +28,11 @@ a{color:inherit}
 .x{color:var(--amber)}
 /* header */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+.aestrip{background:#0E1626;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.aestrip .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:6px;padding-bottom:6px}
+.aestrip a{color:var(--on-ink);text-decoration:none;font-weight:600}
+.aestrip a:hover,.aestrip a:focus-visible{text-decoration:underline}
+.aestrip span{color:var(--on-ink-muted)}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);color:var(--on-ink);border-bottom:1px solid rgba(255,255,255,.07)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 1.3rem var(--f-display);letter-spacing:-.02em}
@@ -199,7 +204,7 @@ footer .bar{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){.t .fill{transition:none}}
 /* utilities (replace repeated inline styles) */
-.pt-0{padding-top:0}main section[id]{scroll-margin-top:96px}.mt-10{margin-top:10px}.mt-20{margin-top:20px}.u-link{color:inherit;text-decoration:underline}.muted-70{opacity:.75}
+.pt-0{padding-top:0}main section[id]{scroll-margin-top:126px}.mt-10{margin-top:10px}.mt-20{margin-top:20px}.u-link{color:inherit;text-decoration:underline}.muted-70{opacity:.75}
 .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--amber);color:var(--ink);padding:10px 14px;border-radius:8px;font-weight:700}
 .skip:focus{left:12px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -284,6 +289,7 @@ body.xopen{overflow:hidden}
 <body>
 <a class="skip" href="#top">Skip to content</a>
 <header id="siteHeader">
+  <div class="aestrip"><div class="wrap"><a href="/#products">← Back to Agile Elite</a><span class="hide-xs">Rubi X is a product from Agile Elite</span></div></div>
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="Rubi X home">
       <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#22314A"/><rect x="11.6" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="26.8" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="42" y="11.6" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="11.6" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="26.8" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#F4B465" transform="rotate(45 32.6 32.6)"/><rect x="42" y="26.8" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="11.6" y="42" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/><rect x="26.8" y="42" width="11.6" height="11.6" rx="2.8" fill="#fff"/><rect x="42" y="42" width="11.6" height="11.6" rx="2.8" fill="#F4B465"/></svg>
@@ -564,7 +570,7 @@ body.xopen{overflow:hidden}
 
 <footer>
   <div class="wrap bar">
-    <span>© 2026 Rubi X<span id="footContact"></span></span>
+    <span>© 2026 Rubi X, from <a href="/">Agile Elite</a><span id="footContact"></span></span>
     <span>Forecasts are planning estimates based on published research and labelled Rubi X assumptions. Rubik's Cube is a trademark of its owner; Rubi X is not affiliated with or endorsed by it.</span>
   </div>
 </footer>
