@@ -374,6 +374,7 @@ select.occ.miss{border-color:var(--bad)}
 <script src="data/assessment-occupations.js"></script>
 <script src="data/assessment-uk.js"></script>
 <script src="data/assessment-title-index.js"></script>
+<script src="data/assessment-us-pay.js"></script>
 <script>
 "use strict";
 const CFG=window.RUBIX_CONFIG||{}; const BR=window.RubixBridge;
@@ -507,7 +508,10 @@ function parseText(t){ return parseRows(t.split(/\r?\n/).map(splitLine)); }
 let completedOnce=false;
 let entries=[], hz=2, cur="USD", showAllMatches=false;
 const avgSal=()=>{ const v=typeof about!=="undefined"&&+about.avgSal; return v>=1000&&v<=2e6?v:null; };
-const salOf=e=>e.sal || avgSal() || (country==="UK" ? (ukGroup(matchS20.get(e.title)||(e.soc?s20For(e.soc):null))||[])[1]||null : null);
+/* US median annual pay by SOC 2018 (BLS OEWS national), keyed "11-1011"; empty until the dataset is added. */
+const USPAY=(window.RUBIX_US_PAY&&window.RUBIX_US_PAY.pay)||{};
+const usPay=e=>{ if(!e.soc) return null; const c=String(e.soc).slice(0,7); return USPAY[c]||USPAY[c.slice(0,6)+"0"]||null; }; // exact SOC, else the broad group BLS publishes
+const salOf=e=>e.sal || avgSal() || (country!=="UK" ? usPay(e) : null) || (country==="UK" ? (ukGroup(matchS20.get(e.title)||(e.soc?s20For(e.soc):null))||[])[1]||null : null);
 const curSym=()=>({GBP:"£",EUR:"€",USD:"$"})[cur]||cur;
 const money=v=>new Intl.NumberFormat(cur==="USD"?"en-US":cur==="CAD"?"en-CA":cur==="AUD"?"en-AU":"en-GB",{style:"currency",currency:cur,notation:v>=1e6?"compact":"standard",maximumFractionDigits:v>=1e6?1:0,...(v>=1e4&&v<1e6?{maximumSignificantDigits:3}:{})}).format(v);
 function load(rows,label){
@@ -916,7 +920,8 @@ const SOURCES=[
   {g:"What AI is used for today",t:"Which Economic Tasks are Performed with AI? Evidence from Millions of Claude Conversations (Anthropic Economic Index)",by:"Anthropic, 2025",ver:"arXiv:2503.04761; release 2025-03-27, automation_vs_augmentation_by_task",use:"For each task, the share of AI use where AI does the work itself (directive, feedback loop) versus helps a person (iteration, validation, learning). Used in the full product to separate tasks to redesign from tasks to augment.",lic:"Open data (see dataset card)",url:"https://arxiv.org/abs/2503.04761",url2:"https://huggingface.co/datasets/Anthropic/EconomicIndex"},
   {g:"Cross-checks",t:"Working with AI: Measuring the Applicability of Generative AI to Occupations",by:"Tomlinson, Jaffe, Wang, Counts and Suri (Microsoft Research), 2025",ver:"arXiv:2507.07935; ai_applicability_scores.csv",use:"An independent occupation-level score from 200,000 Copilot conversations. Not used in the calculation; kept as a cross-check on the forecast.",lic:"Published research data (see repository)",url:"https://arxiv.org/abs/2507.07935",url2:"https://github.com/microsoft/working-with-ai"},
   {g:"UK data",t:"SOC 2020 Volume 2: the coding index",by:"Office for National Statistics",ver:"Version 14, August 2026",use:"About 24,000 UK job titles mapped to UK occupation codes (SOC 2020), each with its international code (ISCO-08). Used to recognise UK titles and to link UK occupations to the task data.",lic:"Open Government Licence v3.0",url:"https://www.ons.gov.uk/methodology/classificationsandstandards/standardoccupationalclassificationsoc/soc2020/soc2020volume2codingrulesandconventions"},
-  {g:"UK data",t:"Annual Survey of Hours and Earnings (ASHE), Table 14: earnings by occupation",by:"Office for National Statistics",ver:"2026 provisional, Table 14.7a, full-time employees, median gross annual pay by 4-digit SOC 2020",use:"Benchmark UK pay for each occupation when you don't provide salaries.",lic:"Open Government Licence v3.0",url:"https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14"},
+  ...(window.RUBIX_US_PAY&&Object.keys(USPAY).length?[{g:"US data",t:"Occupational Employment and Wage Statistics (OEWS): national estimates",by:"US Bureau of Labor Statistics",ver:(window.RUBIX_US_PAY.release||"")+", median annual wage by detailed SOC 2018 occupation",use:"Benchmark US pay for each occupation when you don't provide salaries.",lic:"Public domain (US government work)",url:"https://www.bls.gov/oes/tables.htm"}]:[]),
+{g:"UK data",t:"Annual Survey of Hours and Earnings (ASHE), Table 14: earnings by occupation",by:"Office for National Statistics",ver:"2026 provisional, Table 14.7a, full-time employees, median gross annual pay by 4-digit SOC 2020",use:"Benchmark UK pay for each occupation when you don't provide salaries.",lic:"Open Government Licence v3.0",url:"https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14"},
   {g:"UK data",t:"The impact of AI on UK jobs and training",by:"Department for Education, Unit for Future Skills, November 2023",ver:"Annex 1 data, AI occupational exposure (AIOE) by SOC 2010, based on Felten, Raj and Seamans",use:"The UK government's exposure ranking for each occupation, shown next to your matches as an independent UK check. Mapped from SOC 2010 to SOC 2020 using the ONS coding index.",lic:"Open Government Licence v3.0",url:"https://www.gov.uk/government/publications/the-impact-of-ai-on-uk-jobs-and-training"},
   {g:"UK data",t:"iscoCrosswalks: crosswalks between classifications of occupations",by:"Kouretsis and Bampouris (2022), based on the concordance by Hardy, Keister and Lewandowski, University of Warsaw (Economics of Transition, doi:10.1111/ecot.12145)",ver:"R package 1.0.0, isco08_soc10 table",use:"Links international occupation codes (ISCO-08) to US occupation codes (SOC 2010), the bridge between UK and US data.",lic:"MIT",url:"https://github.com/eworx-org/iscoCrosswalks"},
   {g:"Rubi X's own rules",t:"Capability gap rules of thumb",by:"Rubi X",ver:"Shown on each gap card",use:"Ratios such as about one product manager per five engineers, or a security owner once you have 20+ people and a technical team. These are planning heuristics, not research findings, and are shown openly so you can judge them.",lic:"—",url:null},
@@ -1344,7 +1349,7 @@ function fcGauge(R){
 /* Hard cash: pay cost of the time AI could save. Pay comes from the team list, else the average salary entered, else ONS UK medians. */
 function cashStrip(A){
   if(!A.hasPay||!A.payTotal) return `<p class="cashnone">Add an average salary, next to Show my results, to see these figures in ${cur==="GBP"?"£":cur==="EUR"?"€":"$"}.</p>`;
-  const R3=A.valTotal[2], pot=R3/REALISE, src=A.ownPay>=A.people*0.8?"your salaries":avgSal()?"the average salary you entered":country==="UK"?"UK median pay (ONS)":"the salaries given";
+  const R3=A.valTotal[2], pot=R3/REALISE, src=A.ownPay>=A.people*0.8?"your salaries":avgSal()?"the average salary you entered":country==="UK"?"UK median pay (ONS)":Object.keys(USPAY).length?`US median pay (BLS, ${esc((window.RUBIX_US_PAY||{}).release||"OEWS")})`:"the salaries given";
   return `<div class="cash"><div><span>Annual pay bill</span><b>${money(A.payTotal)}</b></div><div><span>Pay cost of time AI could save (3 yrs)</span><b>${money(pot)}</b></div><div class="hl"><span>Realistically redirectable</span><b>${money(R3)}</b><small>a year · ${money(R3/Math.max(1,A.mPeople))} per person</small></div></div>
    <p class="note">Pay from ${src}. These are the pay cost of time, not cash savings: money is only saved if spending changes.</p>`;
 }
