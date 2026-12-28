@@ -88,8 +88,9 @@ textarea{width:100%;min-height:118px;resize:vertical;background:rgba(255,255,255
 .modes [role=tab] .mdone{font:700 .72rem var(--f-display);color:var(--ink);background:var(--amber);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
 body.mode-score #fcPanel,body.mode-score #results,body.mode-forecast #scoreBox,body.mode-forecast #scoreOut{display:none!important}
 .fsub{margin:4px 0 0;color:var(--on-ink-muted)}
-.roles legend.step{padding:0;margin:0 0 10px}
-fieldset.roles{margin-top:22px}
+.roles legend.step{padding:0;margin:0 0 10px;color:var(--on-ink);font:700 1rem var(--f-display)}
+fieldset.roles,div.roles{margin-top:22px}
+.dsel{max-width:560px;display:block}
 .more{margin-top:18px;color:var(--amber)}
 .tin{background:var(--ink);color:var(--on-ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:500 .95rem var(--f-body);width:100%}
 .tin::placeholder{color:var(--on-ink-muted)}
@@ -304,10 +305,11 @@ select.occ.miss{border-color:var(--bad)}
     </section>
     <div id="fcPanel" role="tabpanel" aria-labelledby="tabForecast">
     <h2 class="fhead" id="fcHead" tabindex="-1">See where AI could change your teams</h2>
-    <p class="fsub">Three quick questions, about a minute. Nothing to upload.</p>
+    <p class="fsub">Four quick questions, about a minute. Nothing to upload.</p>
     <fieldset class="roles"><legend class="step"><span>1</span>Your role</legend><div class="rchips" id="roleChips"></div>
       <label class="qf" id="roleOtherWrap" for="roleOther" hidden>Your role<input id="roleOther" class="tin" maxlength="80" autocomplete="organization-title" placeholder="e.g. Head of Strategy"></label></fieldset>
-    <fieldset class="roles"><legend class="step"><span>2</span>Your biggest concern about how your organisation is using AI</legend><div class="rchips" id="concernChips"></div>
+    <div class="roles"><label class="step" for="decSel" style="margin-bottom:10px"><span>2</span>What would you most like to decide?</label><select id="decSel" class="tin dsel"></select></div>
+    <fieldset class="roles"><legend class="step"><span>3</span>Your biggest concern about how your organisation is using AI</legend><div class="rchips" id="concernChips"></div>
       <label class="qf" id="concernOtherWrap" for="concernOther" hidden>Your concern<input id="concernOther" class="tin" maxlength="160" placeholder="In a few words"></label></fieldset>
     <button type="button" class="linkbtn more" id="moreBtn" aria-expanded="false" aria-controls="morePanel">Have your team list or AI tools? Use them for more accurate results</button>
     <div id="morePanel" hidden>
@@ -318,7 +320,7 @@ select.occ.miss{border-color:var(--bad)}
     </div>
     <p class="mode" id="modeLine" role="status"></p>
     </div>
-    <p class="step"><span>3</span><span id="step2Text">Tell us about your organisation</span></p>
+    <p class="step"><span>4</span><span id="step2Text">Tell us about your organisation</span></p>
     <div class="panel" id="panelQuick">
       <div class="qgrid">
         <label class="qf" for="indSel">Industry<select id="indSel"></select></label>
@@ -339,7 +341,7 @@ select.occ.miss{border-color:var(--bad)}
       </div>
     </div>
     <div id="panelTools" hidden>
-      <p class="step"><span>4</span>Which AI tools do you use?</p>
+      <p class="step"><span>5</span>Which AI tools do you use?</p>
       <input type="search" id="pickSearch" placeholder="Search, e.g. Copilot, ChatGPT, Gemini" aria-label="Search AI tools">
       <div class="pchips" id="pickChips" role="group" aria-label="AI tools in use"></div>
       <p class="note" id="pickNote" style="color:var(--on-ink-muted);margin-top:10px"></p>
@@ -351,7 +353,7 @@ select.occ.miss{border-color:var(--bad)}
     </div>
     <p class="note" id="countryNote" style="color:var(--on-ink-muted);margin-top:10px"></p>
     <p class="msg" id="msg" role="status"></p>
-    <p class="note" style="color:var(--on-ink-muted);margin-top:8px">Questions 1 and 2 are optional. Your answers stay on this device.</p>
+    <p class="note" style="color:var(--on-ink-muted);margin-top:8px">Questions 1 to 3 are optional. Your answers stay on this device.</p>
     <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your team list never leaves this browser. No names or personal data are needed and salaries are optional. If you download the report, we ask for your email and receive only your contact details and headline results.</span></div>
     </div>
   </div>
@@ -1329,14 +1331,16 @@ const ABOUT_KEY="rubix-about-v1"; let about={role:"",other:"",dec:"",concern:"",
 try{ const a=JSON.parse(localStorage.getItem(ABOUT_KEY)||"null"); if(a) about=Object.assign(about,a); }catch(e){}
 function aboutSave(){ try{ localStorage.setItem(ABOUT_KEY,JSON.stringify(about)); }catch(e){} }
 function roleName(){ if(about.role==="other") return about.other.trim(); const r=ROLES.find(r=>r[0]===about.role); return r?r[1]:""; }
-function forLine(){ const q=DECS[about.role], who=roleName(), C=CONCERNS.find(c=>c[0]===about.concern);
+function forLine(){ const q=DECS[about.dec], who=roleName(), C=CONCERNS.find(c=>c[0]===about.concern);
   const cText=C?(C[0]==="other"?about.concernOther.trim():C[1]):"", cLook=C&&C[2];
   let h="";
-  if(who||q) h+=`<p class="forq">${who?`<b>For ${/^[AEIOU]/.test(who)?"an":"a"} ${esc(who)}</b>`:""}${q?`${who?": ":""}${esc(q)}${!cLook&&DLOOK[about.role]?` Start with ${esc(DLOOK[about.role])}.`:""}`:""}</p>`;
+  if(who||q) h+=`<p class="forq">${who?`<b>For ${/^[AEIOU]/.test(who)?"an":"a"} ${esc(who)}</b>`:""}${q?`${who?": ":""}${esc(q)}${!cLook&&DLOOK[about.dec]?` Start with ${esc(DLOOK[about.dec])}.`:""}`:""}</p>`;
   if(cText) h+=`<p class="forq"><b>Your biggest concern:</b> ${esc(cText)}.${cLook?` Start with ${esc(cLook)}.`:""}</p>`;
   return h; }
 (function(){
   $("roleChips").innerHTML=ROLES.map(([k,l])=>`<label><input type="radio" name="role" value="${k}"${about.role===k?" checked":""}><span>${esc(l)}</span></label>`).join("");
+  $("decSel").innerHTML=`<option value="">Choose one (optional)</option>`+Object.entries(DECS).map(([k,q])=>`<option value="${k}"${about.dec===k?" selected":""}>${esc(q)}</option>`).join("")+`<option value="other"${about.dec==="other"?" selected":""}>Something else</option>`;
+  $("decSel").addEventListener("change",()=>{ about.dec=$("decSel").value; aboutSave(); track("about_decision",{decision:about.dec||"none"}); if(fcRendered) render(); });
   $("concernChips").innerHTML=CONCERNS.map(([k,l])=>`<label><input type="radio" name="concern" value="${k}"${about.concern===k?" checked":""}><span>${esc(l)}</span></label>`).join("");
   $("concernOther").value=about.concernOther; $("concernOtherWrap").hidden=about.concern!=="other";
   $("concernChips").addEventListener("change",e=>{ about.concern=e.target.value; $("concernOtherWrap").hidden=about.concern!=="other"; aboutSave(); track("about_concern",{concern:about.concern}); if(about.concern==="other") $("concernOther").focus(); if(fcRendered) render(); });
@@ -1344,6 +1348,7 @@ function forLine(){ const q=DECS[about.role], who=roleName(), C=CONCERNS.find(c=
   $("concernOther").addEventListener("change",()=>{ if(fcRendered) render(); });
   $("roleOther").value=about.other; $("roleOtherWrap").hidden=about.role!=="other";
   $("roleChips").addEventListener("change",e=>{ about.role=e.target.value; $("roleOtherWrap").hidden=about.role!=="other";
+    if(DECS[about.role]&&(!about.dec||DECS[about.dec])){ about.dec=about.role; $("decSel").value=about.role; }
     aboutSave(); track("about_role",{role:about.role}); if(about.role==="other") $("roleOther").focus(); if(fcRendered) render(); });
   $("roleOther").addEventListener("input",()=>{ about.other=$("roleOther").value.slice(0,80); aboutSave(); });
   $("roleOther").addEventListener("change",()=>{ if(fcRendered) render(); });
