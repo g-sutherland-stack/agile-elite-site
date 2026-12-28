@@ -95,7 +95,7 @@ fieldset.roles,div.roles{margin-top:22px}
 .tin{background:var(--ink);color:var(--on-ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:500 .95rem var(--f-body);width:100%}
 .tin::placeholder{color:var(--on-ink-muted)}
 #concernOtherWrap{margin-top:10px;max-width:520px}
-.gwrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;align-items:center}.gleft{text-align:center}.gauge{width:100%;max-width:260px;display:block;margin:0 auto;color:var(--text)}.gband{font:800 1.5rem var(--f-display);margin:-6px 0 8px}.gtally{display:inline-grid;grid-auto-flow:column;gap:18px;padding:8px 14px;border-radius:12px;background:var(--bg-soft,rgba(127,127,127,.12))}.gtally div{display:grid;gap:2px;justify-items:center}.gtally span{font-size:.75rem;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap}.gtally i{width:8px;height:8px;border-radius:50%;display:inline-block}.gtally b{font:800 1.15rem var(--f-display)}.ghook{font:700 1.3rem/1.35 var(--f-display);margin:0 0 8px}@media(max-width:700px){.gwrap{grid-template-columns:1fr}.gtally{gap:10px;padding:8px 10px}}
+.gwrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;align-items:center}.gleft{text-align:center}.gauge{width:100%;max-width:260px;display:block;margin:0 auto;color:var(--text)}.gband{font:800 1.5rem var(--f-display);margin:-6px 0 8px}.gtally{display:inline-grid;grid-auto-flow:column;gap:18px;padding:8px 14px;border-radius:12px;background:var(--bg-soft,rgba(127,127,127,.12))}.gtally div{display:grid;gap:2px;justify-items:center}.gtally span{font-size:.75rem;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap}.gtally i{width:8px;height:8px;border-radius:50%;display:inline-block}.gtally b{font:800 1.15rem var(--f-display)}.ghook{font:700 1.3rem/1.35 var(--f-display);margin:0 0 8px}.cash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px;font:400 .9rem var(--f-body)}.cash div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.cash span{color:var(--muted);font-size:.78rem}.cash b{font:800 1.35rem var(--f-display)}.cash small{color:var(--muted);font-size:.75rem}.cash .hl{border-color:var(--amber);background:rgba(233,162,75,.1)}.cashnone{font:500 .9rem var(--f-body);color:var(--muted);margin:10px 0 0}@media(max-width:700px){.cash{grid-template-columns:1fr}}@media(max-width:700px){.gwrap{grid-template-columns:1fr}.gtally{gap:10px;padding:8px 10px}}
 .calc{position:fixed;inset:0;z-index:1000;background:rgba(10,16,28,.72);display:grid;place-items:center;padding:16px}
 .calc-card{background:var(--ink-2,#1E2B40);color:var(--on-ink);border:1.5px solid rgba(255,255,255,.16);border-radius:18px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .calc-card h2{margin:10px 0 4px;font-size:1.35rem}
@@ -349,6 +349,7 @@ select.occ.miss{border-color:var(--bad)}
     </div>
     <p class="note" id="sampleRow" style="color:var(--on-ink-muted);margin-top:12px" hidden>No file to hand? <button type="button" class="linkbtn" id="sampleDl">Download an example team list</button> (a 3,474-person UK insurer, one row per employee) and drop it in, or <button type="button" class="linkbtn" id="sampleCo">use the 27-person sample company</button>. Both are sample data.</p>
     <div class="row" style="margin-top:14px;align-items:flex-end">
+      <label class="qf" for="avgSal" style="min-width:200px">Average salary <span class="note" style="color:var(--on-ink-muted)">(optional, for £ and $ figures)</span><input id="avgSal" class="tin" inputmode="numeric" autocomplete="off" placeholder="e.g. 45,000"></label>
       <label class="qf" for="countrySel" style="min-width:200px">Country<select id="countrySel"><option value="US">United States</option><option value="UK">United Kingdom</option></select></label>
       <button class="btn amber" type="button" id="runBtn">Show my results</button>
     </div>
@@ -505,9 +506,10 @@ function parseText(t){ return parseRows(t.split(/\r?\n/).map(splitLine)); }
 /* ---------- state ---------- */
 let completedOnce=false;
 let entries=[], hz=2, cur="USD", showAllMatches=false;
-const salOf=e=>e.sal || (country==="UK" ? (ukGroup(matchS20.get(e.title)||(e.soc?s20For(e.soc):null))||[])[1]||null : null);
+const avgSal=()=>{ const v=typeof about!=="undefined"&&+about.avgSal; return v>=1000&&v<=2e6?v:null; };
+const salOf=e=>e.sal || avgSal() || (country==="UK" ? (ukGroup(matchS20.get(e.title)||(e.soc?s20For(e.soc):null))||[])[1]||null : null);
 const curSym=()=>({GBP:"£",EUR:"€",USD:"$"})[cur]||cur;
-const money=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:cur,notation:v>=1e6?"compact":"standard",maximumFractionDigits:v>=1e6?1:0}).format(v);
+const money=v=>new Intl.NumberFormat(cur==="USD"?"en-US":cur==="CAD"?"en-CA":cur==="AUD"?"en-AU":"en-GB",{style:"currency",currency:cur,notation:v>=1e6?"compact":"standard",maximumFractionDigits:v>=1e6?1:0,...(v>=1e4&&v<1e6?{maximumSignificantDigits:3}:{})}).format(v);
 function load(rows,label){
   if(label!=="example") example=null;
   sampleOn= label==="the 27-person sample company";
@@ -1305,9 +1307,9 @@ function gaugeSVG(v,max,cuts,label,sub){ // v in [0,max]; cuts = band edges, e.g
 function gaugeBlock(o){ // o: {v,max,cuts,band,bandIdx,tally:[[label,n],...],hook,foot}
   return `<div class="gwrap"><div class="gleft">${gaugeSVG(o.v,o.max,o.cuts,o.band,o.sub)}<p class="gband" style="color:${GCOL[o.bandIdx]}">${esc(o.band)}</p>
    <div class="gtally">${o.tally.map(([l,n],i)=>`<div><span><i style="background:${GCOL[i]}"></i>${esc(l)}</span><b>${n}</b></div>`).join("")}</div></div>
-   <div class="gright">${o.hook?`<p class="ghook">${o.hook}</p>`:""}${o.foot?`<p class="note">${o.foot}</p>`:""}</div></div>`;
+   <div class="gright">${o.hook?`<p class="ghook">${o.hook}</p>`:""}${o.extra||""}${o.foot?`<p class="note">${o.foot}</p>`:""}</div></div>`;
 }
-const GCSS=".gwrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;align-items:center}.gleft{text-align:center}.gauge{width:100%;max-width:260px;display:block;margin:0 auto;color:#152031}.gband{font:800 1.5rem Arial,Helvetica,sans-serif;margin:-6px 0 8px}.gtally{display:inline-grid;grid-auto-flow:column;gap:18px;padding:8px 14px;border-radius:12px;background:#EEF1F5}.gtally div{display:grid;gap:2px;justify-items:center}.gtally span{font-size:12px;color:#56627A;display:flex;gap:5px;align-items:center}.gtally i{width:8px;height:8px;border-radius:50%;display:inline-block}.gtally b{font-size:18px}.ghook{font:700 1.35rem/1.35 Arial,Helvetica,sans-serif;margin:0 0 8px}@media(max-width:640px){.gwrap{grid-template-columns:1fr}}";
+const GCSS=".gwrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;align-items:center}.gleft{text-align:center}.gauge{width:100%;max-width:260px;display:block;margin:0 auto;color:#152031}.gband{font:800 1.5rem Arial,Helvetica,sans-serif;margin:-6px 0 8px}.gtally{display:inline-grid;grid-auto-flow:column;gap:18px;padding:8px 14px;border-radius:12px;background:#EEF1F5}.gtally div{display:grid;gap:2px;justify-items:center}.gtally span{font-size:12px;color:#56627A;display:flex;gap:5px;align-items:center}.gtally i{width:8px;height:8px;border-radius:50%;display:inline-block}.gtally b{font-size:18px}.ghook{font:700 1.35rem/1.35 Arial,Helvetica,sans-serif;margin:0 0 8px}.cash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px;font:400 14px Arial,sans-serif}.cash div{border:1px solid #DCE1E8;border-radius:10px;padding:8px 10px;display:grid;gap:2px}.cash span{color:#56627A;font-size:12px}.cash b{font-size:20px}.cash small{color:#56627A;font-size:11px}.cash .hl{border-color:#E9A24B;background:#FDF3E6}.cashnone{color:#56627A;font:400 13px Arial,sans-serif}@media(max-width:640px){.gwrap{grid-template-columns:1fr}}";
 function roleInText(){ const w=roleName(); return about.role&&about.role!=="other"&&/[a-z]/.test(w)? w.toLowerCase() : w; }
 function whoFor(){ const w=roleInText(); return w?`As ${/^[AEIOUaeiou]/.test(w)?"an":"a"} ${w}, `:""; }
 /* Forecast: the 3-year potential time saving on a 0–50% dial; teams counted by band. Bands are a Rubi X guide. */
@@ -1318,6 +1320,15 @@ function fcGauge(R){
   const big=rollout.filter(t=>t.share[2]>=0.2), lowUse=big.filter(t=>t.use<0.5);
   const sorted=[...A.teams].sort((a,b)=>b.s[2]-a.s[2]); let acc=0,k=0; while(k<sorted.length&&acc<A.total[2]*0.5){ acc+=sorted[k].s[2]; k++; }
   const realPay=A.hasPay&&A.payTotal? A.valTotal[2]/A.payTotal : null;
+  const R3=A.valTotal[2], P=A.payTotal, pot=R3/REALISE, valOf=ts=>ts.reduce((a,t)=>a+t.val[2],0);
+  const HC= A.hasPay&&P? {
+   ceo:`${money(R3)} a year of working time could realistically be redirected within three years: ${pct(R3/P)} of your pay bill.`,
+   cfo:`${money(R3)} of your ${money(P)} annual pay bill (${pct(R3/P)}) sits in time AI could realistically free up within three years.`,
+   coo:`${money(R3)} a year of capacity, ${fmt(A.freed[2])} FTE of time, could be released within three years.`,
+   chro:`${gapList.length} of ${A.gaps.length} capabilities look missing or stretched, and ${money(R3)} a year of time could be redirected towards them.`,
+   cio:`${big.length} of ${nT} teams could save a fifth or more of their time with AI, worth ${money(valOf(big))} a year in redirectable time.`,
+   td: k===1? `One team, ${sorted[0].team}, holds half of the potential change, worth ${money(valOf(sorted.slice(0,1)))} a year in redirectable time.` : `${k} of ${nT} teams hold half of the potential change, worth ${money(valOf(sorted.slice(0,k)))} a year in redirectable time.`,
+   pe:`${money(R3)} a year, ${pct(R3/P)} of the pay bill, could realistically be redirected within three years.`} : null;
   const H={
    ceo:`${pct(share[2])} of your organisation's working time could be saved with AI support within three years.`,
    cfo: realPay!=null? `${pct(realPay)} of your pay bill sits in time AI could realistically free up within three years: ${fmt(A.freed[2])} FTE of time.` : `${fmt(A.freed[2])} FTE of time out of ${fmt(people)} people could realistically be redirected within three years.`,
@@ -1326,9 +1337,16 @@ function fcGauge(R){
    cio:`${big.length} of ${nT} teams could save a fifth or more of their time with AI within three years${Object.keys(inUse).length?`, and ${lowUse.length} of them have AI in fewer than half their people today`:""}.`,
    td: k===1? `One team, ${sorted[0].team}, holds half of the potential change: start the transition there.` : `${k} of ${nT} teams hold half of the potential change: start the transition there.`,
    pe:`${pct(share[2])} of working time could be saved with AI support within three years, and ${fmt(A.freed[2])} FTE of time could realistically be redirected.`};
-  const base=H[role]||H.ceo, hook=whoFor()? whoFor()+base.replace(/^([A-Z])(?![A-Z])/,c=>c.toLowerCase()) : base;
+  const base=HC?(HC[role]||HC.ceo):(H[role]||H.ceo), hook=whoFor()? whoFor()+base.replace(/^([A-Z])(?![A-Z])/,c=>c.toLowerCase()) : base;
   return gaugeBlock({v:Math.min(50,v),max:50,cuts:[15,25],band,bandIdx:bi,sub:pct(share[2])+" of working time in 3 years",tally:[["Lower",cnt[0]],["Moderate",cnt[1]],["Higher",cnt[2]]].map(([l,n])=>[l+" teams",n]),
-    hook:esc(hook),foot:`Potential time saving in three years: ${pct(share[2])}. Dial runs from 0 to 50%; bands (under 15%, 15 to 25%, 25% and over) are a Rubi X guide, not research. Time saved is not people.`});
+    hook:esc(hook),extra:cashStrip(A),foot:`Potential time saving in three years: ${pct(share[2])}. Dial runs from 0 to 50%; bands (under 15%, 15 to 25%, 25% and over) are a Rubi X guide, not research. Time saved is not people.`});
+}
+/* Hard cash: pay cost of the time AI could save. Pay comes from the team list, else the average salary entered, else ONS UK medians. */
+function cashStrip(A){
+  if(!A.hasPay||!A.payTotal) return `<p class="cashnone">Add an average salary, next to Show my results, to see these figures in ${cur==="GBP"?"£":cur==="EUR"?"€":"$"}.</p>`;
+  const R3=A.valTotal[2], pot=R3/REALISE, src=A.ownPay>=A.people*0.8?"your salaries":avgSal()?"the average salary you entered":country==="UK"?"UK median pay (ONS)":"the salaries given";
+  return `<div class="cash"><div><span>Annual pay bill</span><b>${money(A.payTotal)}</b></div><div><span>Pay cost of time AI could save (3 yrs)</span><b>${money(pot)}</b></div><div class="hl"><span>Realistically redirectable</span><b>${money(R3)}</b><small>a year · ${money(R3/Math.max(1,A.mPeople))} per person</small></div></div>
+   <p class="note">Pay from ${src}. These are the pay cost of time, not cash savings: money is only saved if spending changes.</p>`;
 }
 /* Score: the overall score on the 0–100 dial; areas counted by band; the hook picks the area that matters most to the role. */
 const RAREA={ceo:0,cfo:4,coo:5,chro:3,cio:6,td:2,pe:1};
@@ -1381,7 +1399,7 @@ const ROLES=[["ceo","CEO","CEO or founder"],["cfo","CFO","CFO or finance"],["coo
 const DECS={ceo:"What should our organisation look like in three years?",cfo:"Where should we redirect workforce investment?",coo:"Where can we release operational capacity?",chro:"Which capabilities should we develop internally?",cio:"Where should we prioritise AI investment?",td:"How do we implement the transition?",pe:"Where could AI create value in this business?"};
 const DLOOK={ceo:"the time saving by team and the preview of your full plan",cfo:"where realisable capacity could go, and its pay cost",coo:"the potential time saving by team",chro:"where you might be under-invested",cio:"where to roll out AI next, and the AI spend check",td:"the preview of your full plan",pe:"the time saving by team and where capacity could go"};
 const CONCERNS=[["visibility","We don't know where or how AI is being used","where to roll out AI next"],["spend","Spending on AI tools without clear value","the AI spend check: add your AI tools"],["risk","Data, security or compliance risks","the readiness score's governance questions"],["jobs","Staff worried about their jobs","where realisable capacity could go: it is time, not roles"],["behind","Falling behind competitors","the time saving by team over three years"],["owner","No clear owner or plan","the preview of your full plan"],["skills","Skills we don't have","where you might be under-invested"],["other","Other",""]];
-const ABOUT_KEY="rubix-about-v1"; let about={role:"",other:"",dec:"",concern:"",concernOther:""};
+const ABOUT_KEY="rubix-about-v1"; let about={role:"",other:"",dec:"",concern:"",concernOther:"",avgSal:""};
 try{ const a=JSON.parse(localStorage.getItem(ABOUT_KEY)||"null"); if(a) about=Object.assign(about,a); }catch(e){}
 function aboutSave(){ try{ localStorage.setItem(ABOUT_KEY,JSON.stringify(about)); }catch(e){} }
 function roleName(){ if(about.role==="other") return about.other.trim(); const r=ROLES.find(r=>r[0]===about.role); return r?r[1]:""; }
@@ -1395,6 +1413,8 @@ function forLine(){ const q=DECS[about.dec], who=roleName(), C=CONCERNS.find(c=>
   $("roleChips").innerHTML=ROLES.map(([k,l])=>`<label><input type="radio" name="role" value="${k}"${about.role===k?" checked":""}><span>${esc(l)}</span></label>`).join("");
   $("decSel").innerHTML=`<option value="">Choose one (optional)</option>`+Object.entries(DECS).map(([k,q])=>`<option value="${k}"${about.dec===k?" selected":""}>${esc(q)}</option>`).join("")+`<option value="other"${about.dec==="other"?" selected":""}>Something else</option>`;
   $("decSel").addEventListener("change",()=>{ about.dec=$("decSel").value; aboutSave(); track("about_decision",{decision:about.dec||"none"}); if(fcRendered) render(); });
+  $("avgSal").value=about.avgSal?new Intl.NumberFormat("en-GB").format(about.avgSal):"";
+  $("avgSal").addEventListener("change",()=>{ const v=Math.round(+String($("avgSal").value).replace(/[^\d.]/g,"")); about.avgSal=v>=1000&&v<=2e6?v:""; $("avgSal").value=about.avgSal?new Intl.NumberFormat("en-GB").format(about.avgSal):""; aboutSave(); track("avg_salary_set",{set:!!about.avgSal}); if(fcRendered) render(); });
   $("concernChips").innerHTML=CONCERNS.map(([k,l])=>`<label><input type="radio" name="concern" value="${k}"${about.concern===k?" checked":""}><span>${esc(l)}</span></label>`).join("");
   $("concernOther").value=about.concernOther; $("concernOtherWrap").hidden=about.concern!=="other";
   $("concernChips").addEventListener("change",e=>{ about.concern=e.target.value; $("concernOtherWrap").hidden=about.concern!=="other"; aboutSave(); track("about_concern",{concern:about.concern}); if(about.concern==="other") $("concernOther").focus(); if(fcRendered) render(); });
