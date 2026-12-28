@@ -95,7 +95,9 @@ fieldset.roles,div.roles{margin-top:22px}
 .tin{background:var(--ink);color:var(--on-ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;font:500 .95rem var(--f-body);width:100%}
 .tin::placeholder{color:var(--on-ink-muted)}
 #concernOtherWrap{margin-top:10px;max-width:520px}
-.gwrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;align-items:center}.gleft{text-align:center}.gauge{width:100%;max-width:260px;display:block;margin:0 auto;color:var(--text)}.gband{font:800 1.5rem var(--f-display);margin:-6px 0 8px}.gtally{display:inline-grid;grid-auto-flow:column;gap:18px;padding:8px 14px;border-radius:12px;background:var(--bg-soft,rgba(127,127,127,.12))}.gtally div{display:grid;gap:2px;justify-items:center}.gtally span{font-size:.75rem;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap}.gtally i{width:8px;height:8px;border-radius:50%;display:inline-block}.gtally b{font:800 1.15rem var(--f-display)}.ghook{font:700 1.3rem/1.35 var(--f-display);margin:0 0 8px}.cash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px;font:400 .9rem var(--f-body)}.cash div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.cash span{color:var(--muted);font-size:.78rem}.cash b{font:800 1.35rem var(--f-display)}.cash small{color:var(--muted);font-size:.75rem}.cash .hl{border-color:var(--amber);background:rgba(233,162,75,.1)}.cashnone{font:500 .9rem var(--f-body);color:var(--muted);margin:10px 0 0}@media(max-width:700px){.cash{grid-template-columns:1fr}}@media(max-width:700px){.gwrap{grid-template-columns:1fr}.gtally{gap:10px;padding:8px 10px}}
+.gwrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;align-items:center}.gleft{text-align:center}.gauge{width:100%;max-width:260px;display:block;margin:0 auto;color:var(--text)}.gband{font:800 1.5rem var(--f-display);margin:-6px 0 8px}.gtally{display:inline-grid;grid-auto-flow:column;gap:18px;padding:8px 14px;border-radius:12px;background:var(--bg-soft,rgba(127,127,127,.12))}.gtally div{display:grid;gap:2px;justify-items:center}.gtally span{font-size:.75rem;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap}.gtally i{width:8px;height:8px;border-radius:50%;display:inline-block}.gtally b{font:800 1.15rem var(--f-display)}.ghook{font:700 1.3rem/1.35 var(--f-display);margin:0 0 8px}.cash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px;font:400 .9rem var(--f-body)}.cash div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.cash span{color:var(--muted);font-size:.78rem}.cash b{font:800 1.35rem var(--f-display)}.cash small{color:var(--muted);font-size:.75rem}.cash .hl{border-color:var(--amber);background:rgba(233,162,75,.1)}.foryou{border:1.5px solid var(--teal)}.fyl{margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:1rem}
+#results .card[data-focus]{border:1.5px solid var(--amber)}#results .card[data-focus]::before{content:attr(data-focus);display:inline-block;font:700 .72rem var(--f-display);color:var(--ink);background:var(--amber);border-radius:99px;padding:3px 10px;margin-bottom:10px}
+.cashnone{font:500 .9rem var(--f-body);color:var(--muted);margin:10px 0 0}@media(max-width:700px){.cash{grid-template-columns:1fr}}@media(max-width:700px){.gwrap{grid-template-columns:1fr}.gtally{gap:10px;padding:8px 10px}}
 .calc{position:fixed;inset:0;z-index:1000;background:rgba(10,16,28,.72);display:grid;place-items:center;padding:16px}
 .calc-card{background:var(--ink-2,#1E2B40);color:var(--on-ink);border:1.5px solid rgba(255,255,255,.16);border-radius:18px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .calc-card h2{margin:10px 0 4px;font-size:1.35rem}
@@ -597,6 +599,7 @@ function render(){
    <div class="sumhead"><div><span class="eyebrow" style="color:var(--teal)">Your results</span><h2>How AI could reshape your organisation</h2>${forLine()}</div>
      <div class="row"><label class="note" for="curSel" style="display:flex;gap:6px;align-items:center">Currency<select id="curSel" class="cur">${["USD","GBP","EUR","AUD","CAD"].map(c=>`<option ${c===cur?"selected":""}>${c}</option>`).join("")}</select></label><button class="btn amber sm" type="button" id="dlReport">Download report</button><button class="btn line sm" type="button" id="reset">Start again</button></div></div>
    <div class="card" id="gaugeCard"></div>
+   <div class="card foryou" id="forYouCard" hidden></div>
    <div id="banner"></div>
    ${xSugForecast()}
    <div class="card" id="assumeCard"></div>
@@ -700,6 +703,7 @@ function refresh(){
      ${sorted.length>LIMIT?`<div class="row" style="margin-top:10px"><button type="button" class="btn line sm" id="toggleMatches">${showAllMatches?"Show fewer":"Show all "+fmt(sorted.length)+" titles"}</button><span class="note">Unmatched titles and matches to check are listed first.</span></div>`:""}`;
   $("matchCard").querySelectorAll("input.occ").forEach(inp=>inp.addEventListener("change",()=>{ const code=OCC_BY_TITLE.get(inp.value.trim().toLowerCase())||null; if(inp.value.trim()&&!code){ inp.classList.add("miss"); return; } entries[+inp.dataset.i].soc=code; entries[+inp.dataset.i].userSet=true; refresh(); }));
   const tg=$("toggleMatches"); if(tg) tg.addEventListener("click",()=>{ showAllMatches=!showAllMatches; refresh(); });
+  tailor(R);
   persist();
 }
 /* ---------- AI spend check (free) ----------
@@ -1346,6 +1350,76 @@ function fcGauge(R){
   return gaugeBlock({v:Math.min(50,v),max:50,cuts:[15,25],band,bandIdx:bi,sub:pct(share[2])+" of working time in 3 years",tally:[["Lower",cnt[0]],["Moderate",cnt[1]],["Higher",cnt[2]]].map(([l,n])=>[l+" teams",n]),
     hook:esc(hook),extra:cashStrip(A),foot:`Potential time saving in three years: ${pct(share[2])}. Dial runs from 0 to 50%; bands (under 15%, 15 to 25%, 25% and over) are a Rubi X guide, not research. Time saved is not people.`});
 }
+/* ---------- Results tailored to the role, decision and concern ---------- */
+const RVIEW={
+ ceo:{kpis:["time3","redir","topteam","gaps"],order:["planCard","teamsCard","gapsCard","flowCard","toolsCard"]},
+ cfo:{kpis:["paybill","potval","redir","tools"],order:["flowCard","teamsCard","toolsCard","assumeCard","planCard","gapsCard"]},
+ coo:{kpis:["fte","bigteams","topteam","time1"],order:["teamsCard","flowCard","planCard","toolsCard","gapsCard"]},
+ chro:{kpis:["gaps","changing","fte","time3"],order:["gapsCard","flowCard","teamsCard","planCard","toolsCard"]},
+ cio:{kpis:["bigteams","tools","today","topteam"],order:["toolsCard","teamsCard","gapsCard","planCard","flowCard"]},
+ td:{kpis:["half","time1","time3","fte"],order:["planCard","teamsCard","flowCard","gapsCard","toolsCard"]},
+ pe:{kpis:["redir","time3","fte","gaps"],order:["flowCard","teamsCard","planCard","gapsCard","toolsCard"]}};
+const CFOCUS={visibility:"teamsCard",spend:"toolsCard",jobs:"flowCard",behind:"teamsCard",owner:"planCard",skills:"gapsCard"};
+const DFOCUS={ceo:"planCard",cfo:"flowCard",coo:"teamsCard",chro:"gapsCard",cio:"toolsCard",td:"planCard",pe:"flowCard"};
+function facts(R){
+  const {A,T,gapList,share,rollout}=R, nT=A.teams.length, P=A.hasPay?A.payTotal:0, R3=A.valTotal[2], pot=R3/REALISE;
+  const big=rollout.filter(t=>t.share[2]>=0.2), top=A.teams[0]||{team:"—",share:[0,0,0]};
+  const sorted=[...A.teams].sort((a,b)=>b.s[2]-a.s[2]); let acc=0,k=0; while(k<sorted.length&&acc<A.total[2]*0.5){ acc+=sorted[k].s[2]; k++; }
+  const changing=A.teams.filter(t=>t.share[2]>=0.25).reduce((a,t)=>a+t.n,0), hasTools=Object.keys(inUse).length>0, C=hasTools?spendCheck(T):null;
+  const names=a=>a.slice(0,3).map(t=>t.team).join(", ").replace(/, ([^,]*)$/," and $1");
+  return {A,T,gapList,share,rollout,nT,P,R3,pot,big,top,sorted,k,changing,hasTools,C,names};
+}
+function kpiTile(key,F){
+  const {A,share,P,R3,pot,big,top,nT,k,changing,hasTools,C,gapList,T}=F, t=(l,b,sub,hl)=>`<div class="kpi${hl?" hl":""}"><span>${l}</span><b>${b}</b><span>${sub}</span></div>`;
+  const cap=pct(A.freed[2]/Math.max(1,A.mPeople));
+  switch(key){
+   case "time3": return t("Potential time saving in 3 years",pct(share[2]),`of working time · ${fmt(A.freed[2])} FTE realistically redeployable`,1);
+   case "time1": return t("Potential time saving in 1 year",pct(share[1]),"of working time: your first wave");
+   case "today": return hasTools? t(T.anyActive?"Actively using AI":"Have an AI tool",pct((T.anyActive?T.peopleActive:T.peopleWithAccess)/Math.max(1,T.people)),T.anyActive?"of people, last 30 days":"of people have access") : t("Potential time saving today",pct(share[0]),"of working time AI could support now");
+   case "paybill": return P? t("Annual pay bill",money(P),"the base for every figure here") : t("Annual pay bill","Add salary","enter an average salary to see cash figures");
+   case "potval": return P? t("Pay cost of time AI could save",money(pot),"a year, in three years") : t("Time AI could save",pct(share[2]),"of working time in three years");
+   case "redir": return P? t("Realistically redirectable",money(R3),`a year · ${pct(R3/P)} of the pay bill · not a cash saving`,1) : t("Realistically redirectable",fmt(A.freed[2])+" FTE","of time within three years",1);
+   case "fte": return t("Capacity that could be released",fmt(A.freed[2])+" FTE",`of time · ${cap} of capacity`,1);
+   case "bigteams": return t("Teams that could save 20%+",`${big.length} of ${nT}`,"of their time within three years",1);
+   case "topteam": return t("Most-changed team",esc(top.team),`${pct(top.share[2])} potential time saving`);
+   case "half": return t("Teams holding half the change",`${k} of ${nT}`,esc(F.names(F.sorted.slice(0,k))),1);
+   case "changing": return t("People in fast-changing teams",fmt(changing),"teams where AI could change 25%+ of the work");
+   case "gaps": return t("Capabilities missing or stretched",`${gapList.length} of ${A.gaps.length}`,`${A.gaps.filter(g=>g.status==="none").length} with no clear owner`);
+   case "tools": return C&&C.hasCost? t("AI tool spend",money(C.spend)+"/mo",C.util!=null?`${pct(C.util)} of licences used`:"add active users to see use") : hasTools? t("AI tools in use",String(T.per.length),C&&C.util!=null?`${pct(C.util)} of licences used`:"add licences and cost for spend") : t("AI tool spend","Not added","add your AI tools to see spend against use");
+  }
+  return "";
+}
+function bullets(role,F){
+  const {A,share,P,R3,pot,big,top,nT,k,changing,hasTools,C,gapList,T,rollout,sorted,names}=F;
+  const red=P?`${money(R3)} a year (${pct(R3/P)} of the pay bill)`:`${fmt(A.freed[2])} FTE of time`;
+  const gapNames=gapList.slice(0,3).map(g=>g.k).join(", ").replace(/, ([^,]*)$/," and $1");
+  const B={
+   ceo:[`${pct(share[2])} of working time could change within three years. ${esc(top.team)} changes most (${pct(top.share[2])}).`,`${esc(red)} could realistically be redirected to growth, quality or the capabilities you may be missing.`,`The plan below shows the steps, team by team, so you can see what the organisation could look like in three years.`],
+   cfo:[P?`Your pay bill is ${money(P)}. ${money(pot)} a year of it pays for time AI could save in three years.`:`Add an average salary to put a cash value on the time AI could save.`,`${esc(red)} is realistically redirectable. It only becomes a saving if spending changes.`,C&&C.hasCost?`AI tools cost ${money(C.spend)} a month${C.util!=null?`, and ${pct(C.util)} of licences are used`:""}.`:`Add your AI tools to see spend against use.`],
+   coo:[`${fmt(A.freed[2])} FTE of time, ${pct(A.freed[2]/Math.max(1,A.mPeople))} of capacity, could be released within three years.`,`${big.length} of ${nT} teams could save a fifth or more of their time. Start with ${esc(names(big))}.`,`AI could already support ${pct(share[0])} of working time today.`],
+   chro:[`${gapList.length} of ${A.gaps.length} capabilities look missing or stretched${gapNames?`: ${esc(gapNames)}`:""}.`,`${fmt(changing)} people work in teams where AI could change a quarter or more of the work.`,`${fmt(A.freed[2])} FTE of time could be redeployed into those capabilities, reskilling before hiring.`],
+   cio:[`${big.length} of ${nT} teams could save a fifth or more of their time. Roll out to ${esc(names(rollout))} first.`,hasTools?`${pct((T.anyActive?T.peopleActive:T.peopleWithAccess)/Math.max(1,T.people))} of people ${T.anyActive?"actively use":"have"} AI today${C&&C.util!=null?`, and ${pct(C.util)} of licences are used`:""}.`:`Add your AI tools to compare where AI could help with where it is used.`,`AI could already support ${pct(share[0])} of working time today.`],
+   td:[k===1?`One team, ${esc(sorted[0].team)}, holds half of the potential change: start there.`:`${k} of ${nT} teams hold half of the potential change: ${esc(names(sorted.slice(0,k)))}.`,`${pct(share[1])} in year one, ${pct(share[2])} by year three: plan the transition in waves.`,`${gapList.length} capabilities to build alongside the change.`],
+   pe:[`${esc(red)} could realistically be redirected within three years.`,`${pct(share[2])} potential time saving. ${esc(top.team)} changes most.`,`${gapList.length} capability gaps could slow value creation.`]};
+  return B[role]||null;
+}
+function tailor(R){
+  const role=about.role, V=RVIEW[role], F=facts(R), who=roleInText(), card=$("forYouCard");
+  if(V){ $("kpis").innerHTML=V.kpis.map(k=>kpiTile(k,F)).join(""); }
+  const C=CONCERNS.find(c=>c[0]===about.concern), cText=C?(C[0]==="other"?about.concernOther.trim():C[1]):"";
+  const bl=bullets(role,F)||(cText?[]:null);
+  if(card){
+    if(bl){ const items=[...bl]; if(cText) items.push(`Your concern, ${esc(cText.charAt(0).toLowerCase()+cText.slice(1))}${C&&C[2]?`: see ${esc(C[2])}`:""}.`);
+      card.hidden=false; card.innerHTML=`<div class="card-h"><div><span class="eyebrow" style="color:var(--teal)">${who?`For ${/^[AEIOUaeiou]/.test(who)?"an":"a"} ${esc(who)}`:"For you"}</span><h3>What matters to you</h3>${DECS[about.dec]?`<p>${esc(DECS[about.dec])}</p>`:""}</div></div><ul class="fyl">${items.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
+    else card.hidden=true;
+  }
+  const first=[CFOCUS[about.concern],DFOCUS[about.dec],...(V?V.order:[])].filter(Boolean), seen=new Set(), order=first.filter(id=>!seen.has(id)&&seen.add(id));
+  const anchor=$("kpis"), fy=$("forYouCard");
+  if(anchor&&fy&&(V||!fy.hidden)) fy.after(anchor);
+  document.querySelectorAll("#results .card[data-focus]").forEach(c=>c.removeAttribute("data-focus"));
+  if(order.length&&anchor){ let after=anchor; order.forEach(id=>{ const el=$(id); if(!el) return; after.after(el); after=el; if(id==="toolsCard"){ const tr=$("toolResults"); if(tr){ el.after(tr); after=tr; } } });
+    const lead=$(order[0]); if(lead) lead.setAttribute("data-focus",who?`Most relevant to you as ${/^[AEIOUaeiou]/.test(who)?"an":"a"} ${who}`:"Most relevant to your concern"); }
+}
 /* Hard cash: pay cost of the time AI could save. Pay comes from the team list, else the average salary entered, else ONS UK medians. */
 function cashStrip(A){
   if(!A.hasPay||!A.payTotal) return `<p class="cashnone">Add an average salary, next to Show my results, to see these figures in ${cur==="GBP"?"£":cur==="EUR"?"€":"$"}.</p>`;
@@ -1403,7 +1477,7 @@ function calcPopup(kind,done){
 const ROLES=[["ceo","CEO","CEO or founder"],["cfo","CFO","CFO or finance"],["coo","COO","COO or operations"],["chro","CHRO","CHRO, HR or people"],["cio","CIO","CIO, CDO or CTO"],["td","Transformation Director","Transformation director"],["pe","Private equity operating partner","Private equity operating partner"],["other","Other","Other"]];
 const DECS={ceo:"What should our organisation look like in three years?",cfo:"Where should we redirect workforce investment?",coo:"Where can we release operational capacity?",chro:"Which capabilities should we develop internally?",cio:"Where should we prioritise AI investment?",td:"How do we implement the transition?",pe:"Where could AI create value in this business?"};
 const DLOOK={ceo:"the time saving by team and the preview of your full plan",cfo:"where realisable capacity could go, and its pay cost",coo:"the potential time saving by team",chro:"where you might be under-invested",cio:"where to roll out AI next, and the AI spend check",td:"the preview of your full plan",pe:"the time saving by team and where capacity could go"};
-const CONCERNS=[["visibility","We don't know where or how AI is being used","where to roll out AI next"],["spend","Spending on AI tools without clear value","the AI spend check: add your AI tools"],["risk","Data, security or compliance risks","the readiness score's governance questions"],["jobs","Staff worried about their jobs","where realisable capacity could go: it is time, not roles"],["behind","Falling behind competitors","the time saving by team over three years"],["owner","No clear owner or plan","the preview of your full plan"],["skills","Skills we don't have","where you might be under-invested"],["other","Other",""]];
+const CONCERNS=[["visibility","We don't know where or how AI is being used","where to roll out AI next"],["spend","Spending on AI tools without clear value","the AI spend check (add your AI tools)"],["risk","Data, security or compliance risks","the readiness score's governance questions"],["jobs","Staff worried about their jobs","where realisable capacity could go (time, not roles)"],["behind","Falling behind competitors","the time saving by team over three years"],["owner","No clear owner or plan","the preview of your full plan"],["skills","Skills we don't have","where you might be under-invested"],["other","Other",""]];
 const ABOUT_KEY="rubix-about-v1"; let about={role:"",other:"",dec:"",concern:"",concernOther:"",avgSal:""};
 try{ const a=JSON.parse(localStorage.getItem(ABOUT_KEY)||"null"); if(a) about=Object.assign(about,a); }catch(e){}
 function aboutSave(){ try{ localStorage.setItem(ABOUT_KEY,JSON.stringify(about)); }catch(e){} }
