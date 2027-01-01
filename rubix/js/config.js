@@ -11,7 +11,9 @@ window.RUBIX_CONFIG = Object.assign({
   LEAD_ENDPOINT: "",
   // Privacy-conscious analytics. provider: "none" | "plausible" | "umami".
   // plausible: set domain (and src if self-hosted). umami: set src and websiteId.
-  ANALYTICS: { provider: "none", domain: "", src: "", websiteId: "" },
+  // Umami Cloud (free, no cookies): paste the Website ID from cloud.umami.is to switch tracking on.
+  // It covers the Agile Elite home page too (index.html at the site root loads this file).
+  ANALYTICS: { provider: "umami", domain: "", src: "https://cloud.umami.is/script.js", websiteId: "" },
   // Shown in preview mode and on errors so people can still reach you. Not set yet.
   CONTACT_EMAIL: "admin@agileelite.org",
   // Public address of the hosted site, e.g. "https://rubix.example". Used for share links.
